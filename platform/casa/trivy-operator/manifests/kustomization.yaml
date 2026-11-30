@@ -5,3 +5,4 @@ resources:
   - networkpolicy.yaml
   - networkpolicy-metrics.yaml
   - networkpolicy-server.yaml
+  - networkpolicy-egress.yaml

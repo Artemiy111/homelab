@@ -14,6 +14,9 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/managed-by: trivy-operator
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: trivy-operator
       ports:
         - port: 4954
           protocol: TCP
