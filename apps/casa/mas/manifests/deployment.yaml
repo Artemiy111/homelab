@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mas
-          image: "ghcr.io/element-hq/matrix-authentication-service:1.27.1@sha256:02712e68c90f3743fedbd5e3343517481b2b4f246a9fd9e2f050dc2553033847"
+          image: "ghcr.io/element-hq/matrix-authentication-service:1.30.0@sha256:9252ed4ae66a172864c73550eedb1e805ad52586cf1949d8172b9e6f0db44918"
           args:
             - server
             - --config
