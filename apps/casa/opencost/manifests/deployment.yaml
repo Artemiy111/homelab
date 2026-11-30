@@ -20,7 +20,7 @@ spec:
       serviceAccountName: opencost
       containers:
         - name: opencost
-          image: "ghcr.io/opencost/opencost:1.121.3@sha256:4cdd173253e5abba048dfe2cfa968707a5b59d774157d5356940d0d923a6c281"
+          image: "ghcr.io/opencost/opencost:1.121.5@sha256:29e7becb7b04b935d85031c7fb43bb3731b53899b3f05353c83c5850619ade3e"
           ports:
             - name: http
               containerPort: 9003
