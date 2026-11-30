@@ -18,6 +18,8 @@
 global:
   domain: argocd.biplane.casa
   priorityClassName: platform-critical
+  networkPolicy:
+    create: false
 
 configs:
   # → argocd-cmd-params-cm. Ключ = имя флага без "--".
@@ -205,6 +207,8 @@ configs:
       [forgejo.biplane.casa]:2222 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC/4+4Ua3E7xflXffOuPbj+WIAFNcFqGWCD33kUeZ5fMXa1mu1HCh3TKpHTdmW7HZHjmmKSsaBteD7s2VheCpk2J0WkNttZ4iBjwpoQiErEmzlBt3o5Tap5DYcZkvIsT6jMw+pBT2l6mfM1KJJtzIWM0nQP83Sm0lSWfzW0csgmAgB+W+YpARZV1HY49Q9aLXYJVEhjeIexFHmTPwIQQj382DppgSQtLVuHnvAGL7rKxOLeVD8oJF6bcnLWoPWBhYlbG3mXvwvbZJQ/HaUCBvZVvEzgEjXc4KJpa15C27cTO5K1d2+LhuUGDzVQs+9xhUaeOQs1szVZoCXitRyBzqiF2HysAr3PfoR4jNY6WK7u5B4m8+7Qcpuvg1mRCmQ3QB287N+3df0BqUpvbRE9XbRWl4I1muCHWP+Dm1i4Xa6dgSrDl+cV5op1kZls25GNh90bTUUqdmrC3bZ0K5vZHjJhR3ZRfHxnlv7nTkmy6VCIh5Ez7NrOyuz3k/iSuc0M27+t8D8w+yuAtGIyCtv3m3M4sAqGNgiwDg0QFo/85vLboWcJYcri9hLG2PROa3c+j3YwapyIyYt/eaOnoONCuo0wUtfYEZdRmq2yzLfsna91EMMGd5TOjTokatjtsbajgB9GgXIfr/VpKXod7fT3BVywC9D7ZoYmVUnjgnzT9gEtiQ==
 
 controller:
+  networkPolicy:
+    create: true
   resources:
     requests:
       cpu: 100m
@@ -221,6 +225,8 @@ server:
       memory: 512Mi
 
 repoServer:
+  networkPolicy:
+    create: true
   # Внутренний CA нужен `helm pull`, а не только самому Argo.
   #
   # `argocd-tls-certs-cm` (его монтирует том tls-certs в /app/config/tls)
@@ -254,6 +260,8 @@ applicationSet:
       memory: 128Mi
 
 redis:
+  networkPolicy:
+    create: true
   resources:
     requests:
       cpu: 25m

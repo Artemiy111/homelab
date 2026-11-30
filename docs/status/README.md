@@ -69,17 +69,11 @@ namespace'ов закрыто NetworkPolicy. Все они считаются и
 Список исключений пересчитывается генератором и лежит в `status.json`, здесь —
 разбор каждого.
 
-- **Namespace без NetworkPolicy:**
-  - `traefik`, `cert-manager`, `argocd`, `cnpg-system`, `elastic-system`,
-    `mariadb-system`, `vault-secrets-operator` — control plane и операторы.
-    Причина исключения в репозитории не зафиксирована: для `traefik` и
-    `cert-manager` ограничение идёт через правила самого Traefik и через
-    NetworkPolicy на webhook (`security.networking.k8s.io/v1`), но решение
-    «NetworkPolicy здесь не нужен» нигде не записано. Это кандидат на ADR, а не
-    на молчание в документации;
-  - `kube-system`, `local-path-storage` — системные, ими управляет k0s, а не
-    манифесты репозитория;
-  - `gitlab` — тестовый стенд, применяется вручную, вне Argo.
+- **Control plane:** `argocd`, `cert-manager` и `traefik` ограничивают входящие
+  соединения NetworkPolicy; обоснование и ограничения — в
+  [ADR 0017](../adr/0017-control-plane-networkpolicy.md).
+- **Остальные исключения:** список в `status.json` требует сверки с живым
+  кластером: наличие политики не гарантирует покрытия всех pod и портов.
 - **Services** — `apps/casa/elk` заменён на Loki и Alloy, манифесты остались в
   репозитории. Удаление — отдельная задача.
 
