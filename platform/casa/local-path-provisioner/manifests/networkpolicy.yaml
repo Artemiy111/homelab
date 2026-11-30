@@ -1,0 +1,12 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-provisioner-ingress
+  namespace: local-path-storage
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: local-path-provisioner
+      app.kubernetes.io/instance: local-path-provisioner
+  policyTypes:
+    - Ingress
