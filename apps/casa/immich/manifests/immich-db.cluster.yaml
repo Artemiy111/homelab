@@ -25,6 +25,7 @@ kind: Cluster
 metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/sync-wave: "1"
   name: immich-db
   namespace: immich
 spec:
