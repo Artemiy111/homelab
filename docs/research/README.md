@@ -107,6 +107,7 @@
 | [`kubernetes-metrics-stack.md`](k8s/kubernetes-metrics-stack.md) | метрики в Kubernetes: операторы, CRD, готовые дашборды | 2026-09-18 |
 | [`linting-tools-comparison.md`](k8s/linting-tools-comparison.md) | линтеры и валидаторы манифестов | 2026-08-31 |
 | [`manifest-field-ordering.md`](k8s/manifest-field-ordering.md) | порядок полей в манифестах, форматтеры, CRD | 2026-09-25 |
+| [`oci.md`](k8s/oci.md) | OCI: образы, runtime, registry и связь с Kubernetes | 2026-11-30 |
 | [`remote-access-metallb-solutions.md`](k8s/remote-access-metallb-solutions.md) | удалённый доступ к сервисам при MetalLB L2 | — |
 | [`storage-classes-and-csi-provisioners.md`](k8s/storage-classes-and-csi-provisioners.md) | StorageClass и CSI-провижионеры | — |
 | [`yandex-cloud-kubernetes.md`](k8s/yandex-cloud-kubernetes.md) | Kubernetes в Yandex Cloud: managed-сервис, StorageClass, CRD | — |
