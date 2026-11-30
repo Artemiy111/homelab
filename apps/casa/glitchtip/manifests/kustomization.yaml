@@ -8,7 +8,6 @@ resources:
   - web.service.yaml
   - valkey.service.yaml
   - web.deployment.yaml
-  - worker.deployment.yaml
   - valkey.deployment.yaml
   - valkey.pvc.yaml
   - uploads.pvc.yaml
@@ -17,4 +16,3 @@ resources:
   - vaultauth.yaml
   - vaultstaticsecret.yaml
   - glitchtip.vpa.yaml
-  - glitchtip-worker.vpa.yaml

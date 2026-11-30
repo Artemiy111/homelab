@@ -4,6 +4,8 @@ metadata:
   name: glitchtip
   namespace: glitchtip
 spec:
+  strategy:
+    type: Recreate
   revisionHistoryLimit: 1
   replicas: 1
   selector:
@@ -18,7 +20,7 @@ spec:
         fsGroup: 5000
       initContainers:
         - name: migrate
-          image: "glitchtip/glitchtip:6@sha256:a3d8eb1b36c1e1603d55ab32711ea3dd8115874742a781a57391a62a16e0dff6"
+          image: "glitchtip/glitchtip:7@sha256:c245745b4179667da3aebd73fb8d4f1fd918f7d68ba07d1fd73ea688933b6e01"
           env:
             - name: DOMAIN
               valueFrom:
@@ -76,7 +78,7 @@ spec:
               memory: 512Mi
       containers:
         - name: glitchtip
-          image: "glitchtip/glitchtip:6@sha256:a3d8eb1b36c1e1603d55ab32711ea3dd8115874742a781a57391a62a16e0dff6"
+          image: "glitchtip/glitchtip:7@sha256:c245745b4179667da3aebd73fb8d4f1fd918f7d68ba07d1fd73ea688933b6e01"
           ports:
             - containerPort: 8000
               name: http
@@ -129,6 +131,8 @@ spec:
               value: "true"
             - name: SOCIAL_AUTH_BLOCK_PRIVATE_IPS
               value: "false"
+            - name: SKIP_INIT
+              value: "true"
           startupProbe:
             httpGet:
               path: /_health/
@@ -165,10 +169,10 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 128Mi
+              memory: 256Mi
             limits:
-              cpu: 500m
-              memory: 768Mi
+              cpu: 800m
+              memory: 1Gi
       volumes:
         - name: bootstrap
           configMap:

@@ -23,8 +23,36 @@ kubectl -n glitchtip get pods
 kubectl -n glitchtip logs deploy/glitchtip -c migrate --tail=5
 ```
 
-Ожидается `Ready` у web, worker и valkey; в логах init-контейнера —
+Ожидается `Ready` у web и valkey; в логах init-контейнера —
 `Partition maintenance complete` и `OIDC: Zitadel application is up to date`.
+
+## Обновление версии
+
+Renovate поднимает мажор образа вместе с дайджестом, Argo накатывает под. Мажор
+читается по release notes: 7.0 требует PostgreSQL 15+ (в CNPG `shared` — 18),
+не запускает отдельный worker и отвергает `SERVER_ROLE`, а старые имена
+переменных retention игнорирует и удаляет старые события.
+
+После синка:
+
+```sh
+kubectl -n glitchtip rollout status deploy/glitchtip --timeout=300s
+kubectl -n glitchtip logs deploy/glitchtip -c migrate --tail=20
+```
+
+Ожидается `successfully rolled out`; в логах — применённые миграции,
+`Partition maintenance complete` и `OIDC: Zitadel application is up to date`.
+Неудачная миграция видна как `Error` у init-контейнера и рестарт пода; тогда
+база пересоздаётся по разделу ниже.
+
+Регрессии после мажора, которых не видно по health:
+
+- вход через Zitadel — строка `zitadel` в `/api/settings/` и кнопка на странице
+  входа;
+- загрузка source maps из `petri-nets` — счётчик в разделе «Загруженные
+  артефакты» растёт;
+- API-токен: с 7.0 скоупы сверяются с ролью владельца, поэтому
+  `sourcemaps-token` может потребовать перевыпуска с теми же скоупами.
 
 ## Первый вход и администратор
 
@@ -61,23 +89,23 @@ PY
 
 ## Загруженные артефакты
 
-Source maps и DIF складываются в том `glitchtip-uploads`, смонтированный в web и
-worker. Проверка, что артефакт доехал:
+Source maps и DIF складываются в том `glitchtip-uploads`, смонтированный в web.
+Проверка, что артефакт доехал:
 
 ```sh
 KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n databases exec shared-1 -- \
   psql -U postgres -d glitchtip -Atc "select count(*) from sourcecode_debugsymbolbundle"
 ```
 
-Ноль после успешной загрузки означает, что сломан assemble. Смотреть логи воркера:
+Ноль после успешной загрузки означает, что сломан assemble. Смотреть логи:
 
 ```sh
-KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n glitchtip logs deploy/glitchtip-worker --since=15m | grep -iE "assemble|FileNotFoundError"
+KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n glitchtip logs deploy/glitchtip --since=15m | grep -iE "assemble|FileNotFoundError"
 ```
 
-`FileNotFoundError` на `/code/uploads/file_blobs/...` значит, что web и worker не
-делят том: чанки остались в файловой системе web-пода. Лечится монтированием
-`glitchtip-uploads` в оба деплоймента, а не повторной загрузкой.
+`FileNotFoundError` на `/code/uploads/file_blobs/...` значит, что задача сборки
+попала в под без чанков: том `ReadWriteOnce`, и при нескольких репликах воркер
+выбирает любую из них. Лечится RWX или S3-хранилищем, а не повторной загрузкой.
 
 ## Пересоздание базы с нуля
 
@@ -105,8 +133,7 @@ kubectl -n databases get databases.postgresql.cnpg.io/glitchtip
 
 ```sh
 kubectl -n glitchtip delete pod -l app=glitchtip
-kubectl -n glitchtip delete pod -l app=glitchtip-worker
-kubectl -n glitchtip wait --for=condition=Ready pod -l 'app in (glitchtip,glitchtip-worker)' --timeout=300s
+kubectl -n glitchtip wait --for=condition=Ready pod -l app=glitchtip --timeout=300s
 ```
 
 Сессии и очередь Valkey ссылаются на удалённые строки, поэтому чистится и он:
@@ -123,5 +150,5 @@ kubectl -n databases exec shared-1 -c postgres -- \
   'select (select count(*) from users_user), (select count(*) from django_migrations)'
 ```
 
-Ожидается `0|169` (число миграций растёт с версией образа). После первого входа
-первое число — `1`. Дальше — раздел «Проверка».
+Ожидается `0|169` или больше (число миграций растёт с версией образа). После
+первого входа первое число — `1`. Дальше — раздел «Проверка».
