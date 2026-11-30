@@ -1,4 +1,8 @@
-# Homelab
+<p align="center">
+  <img src="docs/assets/biplane-casa-logo.png" alt="Biplane Casa logo" width="120">
+</p>
+
+<h1 align="center">Homelab</h1>
 
 **A home Kubernetes platform run like production: sixty services, one operator, no manual deploys.**
 Photos and media, files, mail, chat and video calls, identity, Git with CI, secrets and monitoring run on
