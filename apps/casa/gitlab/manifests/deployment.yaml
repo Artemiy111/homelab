@@ -10,6 +10,8 @@ kind: Deployment
 metadata:
   name: gitlab
   namespace: gitlab
+  annotations:
+    ignore-check.kube-linter.io/ssh-port: "SSH GitLab не опубликован через Service; контейнерный порт указан для конфигурации (#1789)"
 spec:
   strategy:
     type: Recreate

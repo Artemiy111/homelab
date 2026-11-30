@@ -58,6 +58,7 @@ spec:
               cpu: 1m
               memory: 16Mi
             limits:
+              cpu: "100m"
               memory: 32Mi
           volumeMounts:
             - name: content

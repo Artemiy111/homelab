@@ -4,6 +4,7 @@ metadata:
   name: alloy-profiler
   namespace: monitoring
   annotations:
+    ignore-check.kube-linter.io/drop-net-raw-capability: "NET_RAW нужен eBPF socket filters (#1789)"
     # hostPID обязателен: без него Alloy не видит процессы соседних
     # контейнеров на узле. Привилегированный контейнер не используется —
     # хватает перечисленных capabilities.

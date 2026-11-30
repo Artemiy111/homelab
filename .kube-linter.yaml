@@ -1,6 +1,11 @@
+customChecks:
+  - name: cpu-limit-required
+    template: cpu-requirements
+    params:
+      requirementsType: limit
+      upperBoundMillis: 0
+    remediation: Set a CPU limit for each container.
 checks:
-  # allow-list вместо addAllBuiltIn+exclude: включаем только проверки с
-  # редкими однозначными срабатываниями. Новые проверки добавляются осознанно.
   doNotAutoAddDefaults: true
   ignorePaths:
     - "**/values.yaml"
@@ -16,3 +21,25 @@ checks:
     - latest-tag
     - writable-host-mount
     - sensitive-host-mounts
+    - dangling-service
+    - deprecated-service-account-field
+    - duplicate-env-var
+    - env-var-secret
+    - invalid-target-ports
+    - job-ttl-seconds-after-finished
+    - liveness-port
+    - mismatching-selector
+    - no-anti-affinity
+    - no-extensions-v1beta
+    - non-existent-service-account
+    - pdb-max-unavailable
+    - pdb-min-available
+    - pdb-unhealthy-pod-eviction-policy
+    - readiness-port
+    - startup-port
+    - unset-cpu-requirements
+    - unset-memory-requirements
+    - drop-net-raw-capability
+    - ssh-port
+    - unsafe-sysctls
+    - cpu-limit-required

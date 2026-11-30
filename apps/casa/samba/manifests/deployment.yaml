@@ -63,6 +63,13 @@ spec:
               add: ["SETUID", "SETGID", "CHOWN", "FOWNER", "DAC_OVERRIDE"]
             seccompProfile:
               type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: "500m"
+              memory: 128Mi
           volumeMounts:
             - name: ntfs1
               mountPath: /mnt/ntfs1
