@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: kube-system
 resources:
   - vpa.yaml
+  - networkpolicy.yaml
