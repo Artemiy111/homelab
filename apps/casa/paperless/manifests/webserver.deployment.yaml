@@ -123,6 +123,9 @@ spec:
             httpGet:
               path: /api/health/
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 5
             timeoutSeconds: 10
             failureThreshold: 30
@@ -130,6 +133,9 @@ spec:
             httpGet:
               path: /api/health/
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 3
@@ -137,6 +143,9 @@ spec:
             httpGet:
               path: /api/health/
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 3
