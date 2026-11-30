@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - networkpolicy-metrics.yaml
+  - networkpolicy-ui.yaml
   - oauth2-proxy.middleware.yaml
   - route.yaml
   - secure-headers.middleware.yaml

@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "scripts/status-badges.sh",
   "services": 64,
-  "manifests": 689,
+  "manifests": 690,
   "images": {
     "pinned": 116,
     "total": 116,
@@ -10,7 +10,7 @@
     "exceptions": []
   },
   "network_policy": {
-    "objects": 165,
+    "objects": 166,
     "namespaces": 65,
     "namespaces_total": 67,
     "percent": 97,
