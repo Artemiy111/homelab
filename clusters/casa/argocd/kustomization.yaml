@@ -72,6 +72,7 @@ resources:
   - platform/cert-manager.yaml
   - platform/cloudnative-pg.yaml
   - platform/cnpg.yaml
+  - platform/coredns.yaml
   - platform/dns01-webhook.yaml
   - platform/eck-operator.yaml
   - platform/falco.yaml
