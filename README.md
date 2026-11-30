@@ -60,7 +60,6 @@ Each unit has a README and a RUNBOOK under [`apps/casa/`](apps/casa/) and
 - **No SLOs.** Alerting is symptom-based rather than driven by error budgets.
 - **No admission policy controller.** NetworkPolicies are hand-written, and nothing stops a manifest from
   shipping without one.
-- **Terraform state is local**, with no lock and no drift detection.
 - **Images are pinned but unsigned.** No SBOM, no signature check, and trivy runs in report-only mode.
 
 Deeper: [`docs/adr/`](docs/adr/) for decisions, [`docs/incidents/`](docs/incidents/) for what broke,
