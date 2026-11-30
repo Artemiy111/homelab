@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: cron
-          image: "nextcloud:34.0.5-apache@sha256:1f9212adecae32010cdbf137d7e0db78d08c696dc3e77f1eddcbf902d10209b4"
+          image: "nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c"
           command: ["/cron.sh"]
           env:
             - name: DOMAIN
