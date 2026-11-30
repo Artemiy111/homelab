@@ -131,6 +131,7 @@ ingressRoute:
     # entrypoint traefik (внутренний, не опубликован), поэтому явно указываем
     # websecure — тот же, что слушает 443 и остальные маршруты.
     enabled: true
+    matchRule: 'Host(`traefik.biplane.casa`) && PathPrefix(`/ping`)'
     entryPoints:
       - websecure
     # TLS берётся из TLSStore default, как и у остальных маршрутов.
