@@ -11,6 +11,7 @@ metadata:
   namespace: samba
   annotations:
     ignore-check.kube-linter.io/hostpath: "томы NTFS отдаются клиентам по SMB по замыслу; на узле они лежат в /mnt, а не в /storage"
+    ignore-check.kube-linter.io/writable-host-mount: "Samba предоставляет NTFS-диск клиентам на запись; hostPath использует systemd mount (#166)"
 spec:
   # RWO-том состояния и hostPort 445: два пода при rolling update делили бы
   # один hostPort и одну базу паролей.

@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: jellyfin
   namespace: jellyfin
+  annotations:
+    ignore-check.kube-linter.io/writable-host-mount: "доступ к /dev/dri нужен для аппаратного декодирования; это device mount (#166)"
 spec:
   # RWO-том конфига: два пода при rolling update пишут в одну БД.
   strategy:

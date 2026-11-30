@@ -14,9 +14,5 @@ checks:
     - host-ipc
     - docker-sock
     - latest-tag
-  # Phase 2 (issue #161): writable-host-mount (14 findings) и
-  # sensitive-host-mounts (6 findings) — в этом homelab hostPath на
-  # /storage/apps/... writable по замыслу (данные БД/медиа), а node-exporter и
-  # netdata монтируют /proc,/sys,/ по необходимости. Шумные и неоднозначные,
-  # включаются отдельным PR с разбором. schema-validation не включаем: она
-  # тянет схемы из сети, их уже валидирует kubeconform.
+    - writable-host-mount
+    - sensitive-host-mounts
