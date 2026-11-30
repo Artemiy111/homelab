@@ -1,16 +1,3 @@
-# Трафик к SMB идёт напрямую с хостов LAN и узла через hostPort, а не через
-# Traefik, поэтому разрешать вход от traefik здесь незачем — это была бы
-# дыра: любой маршрут в кластере получил бы доступ к дискам. Веб-морда над
-# шарой — не маршрут Traefik, а самостоятельный SMB-клиент, и они перечислены
-# поимённо: селектор по метке пустил бы к дискам любой namespace, который эту
-# метку себе поставит.
-#
-# Вход разрешён с адресов локальной сети и CGNAT-диапазона Tailscale:
-# `smb.<домен>` резолвится в адрес узла, и клиенты ходят по имени. Адрес узла
-# не дублируется — правило описывает подсеть, поэтому переезд узла его не
-# ломает.
-#
-# Egress не ограничивается: см. apps/casa/technitium/manifests/networkpolicy.yaml.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -36,12 +23,6 @@ spec:
             cidr: 192.168.0.0/16
         - ipBlock:
             cidr: 100.64.0.0/10
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: filestash
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: openlist
       ports:
         - port: 445
           protocol: TCP

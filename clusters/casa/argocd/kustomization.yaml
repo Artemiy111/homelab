@@ -20,7 +20,6 @@ resources:
   - apps/db-exporters.yaml
   - apps/element-admin.yaml
   - apps/element.yaml
-  - apps/filestash.yaml
   - apps/forgejo.yaml
   - apps/gatus.yaml
   - apps/gitlab.yaml
@@ -46,7 +45,6 @@ resources:
   - apps/oauth2-proxy.yaml
   - apps/open-webui.yaml
   - apps/opencost.yaml
-  - apps/openlist.yaml
   - apps/otel-collector.yaml
   - apps/paperless.yaml
   - apps/pdf.yaml
