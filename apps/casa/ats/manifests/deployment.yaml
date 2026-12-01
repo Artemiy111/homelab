@@ -4,7 +4,6 @@ metadata:
   name: ats
   namespace: ats
   annotations:
-    ignore-check.kube-linter.io/no-read-only-root-fs: "run.sh копирует конфиги в /opt/etc/trafficserver поверх образа на старте (#1813)"
     ignore-check.kube-linter.io/run-as-non-root: "traffic_server сбрасывает права на user_id сам, а entrypoint пишет в /opt (#1813)"
 spec:
   # RWO-том
@@ -27,6 +26,28 @@ spec:
       securityContext:
         fsGroup: 65534
       enableServiceLinks: false
+      initContainers:
+        - name: prepare-config
+          image: "trafficserver/trafficserver:10.2.1@sha256:32157dcd003229774b23dd06d5a68343fd107cc49e2095bc26f44aac653559e6"
+          command: ["/bin/sh", "-ec", "cp -a /opt/etc/trafficserver/. /work/config/"]
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: ats-config
+              mountPath: /work/config
       containers:
         - name: ats
           image: "trafficserver/trafficserver:10.2.1@sha256:32157dcd003229774b23dd06d5a68343fd107cc49e2095bc26f44aac653559e6"
@@ -63,6 +84,8 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 3
+          securityContext:
+            readOnlyRootFilesystem: true
           resources:
             requests:
               cpu: 100m
@@ -81,6 +104,14 @@ spec:
               readOnly: true
             - name: cache
               mountPath: /var/cache/trafficserver
+            - name: ats-config
+              mountPath: /opt/etc/trafficserver
+            - name: ats-logs
+              mountPath: /opt/var/log/trafficserver
+            - name: ats-state
+              mountPath: /opt/var/trafficserver
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
@@ -88,3 +119,11 @@ spec:
         - name: cache
           persistentVolumeClaim:
             claimName: ats-cache
+        - name: ats-config
+          emptyDir: {}
+        - name: ats-logs
+          emptyDir: {}
+        - name: ats-state
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
