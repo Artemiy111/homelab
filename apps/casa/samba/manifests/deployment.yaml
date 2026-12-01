@@ -97,7 +97,7 @@ spec:
           volumeMounts:
             - name: etc
               mountPath: /etc
-            - name: smb-cache
+            - name: cache-samba
               mountPath: /var/cache/samba
             - name: ntfs1
               mountPath: /mnt/ntfs1
@@ -189,12 +189,6 @@ spec:
             - name: etc
               mountPath: /etc
               readOnly: true
-            - name: smb-cache
-              mountPath: /var/cache/samba
-            - name: smb-log
-              mountPath: /var/log/samba
-            - name: smb-run
-              mountPath: /run/samba
             # Том смонтирован на хосте на запись, поэтому смонтирован в под
             # на запись: `read only = yes` в секции шары тут не нужен, режим
             # задаёт монтирование.
@@ -229,12 +223,6 @@ spec:
               mountPath: /var/cache/samba
       volumes:
         - name: etc
-          emptyDir: {}
-        - name: smb-cache
-          emptyDir: {}
-        - name: smb-log
-          emptyDir: {}
-        - name: smb-run
           emptyDir: {}
         # type: Directory — точка обязана существовать, и это осознанно.
         # DirectoryOrCreate создал бы пустой каталог на корневом разделе
