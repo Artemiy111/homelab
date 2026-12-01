@@ -18,7 +18,7 @@ spec:
         - name: mermaid-live-editor
           # Приложение внутри образа слушает :8080 (nginx), а не :80.
           # Образ = nginx; entrypoint стартует и делает chown cache-директорий на uid 101.
-          image: "ghcr.io/mermaid-js/mermaid-live-editor:latest@sha256:60fc722f35465655e604e339769524b17c4778bd3a4cfdec60f513cbe93d4186"
+          image: "ghcr.io/mermaid-js/mermaid-live-editor:latest@sha256:dbfb45eba41cc447f1bdb22903a8abce776076eb70bb07022ad8e8f95710ee11"
           ports:
             - containerPort: 8080
               name: http
