@@ -57,6 +57,8 @@ spec:
               mountPath: /lute_backup
             - name: tmp
               mountPath: /tmp
+            - name: home
+              mountPath: /root
       volumes:
         - name: data
           persistentVolumeClaim:
