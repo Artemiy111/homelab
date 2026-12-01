@@ -5,6 +5,7 @@ metadata:
   namespace: paperless
   annotations:
     ignore-check.kube-linter.io/run-as-non-root: "entrypoint стартует как root и понижает права до USERMAP_UID (#1813)"
+    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint ставит языковой пакет OCR через пакетный менеджер в /usr/share (#1813)"
 spec:
   strategy:
     type: Recreate
@@ -28,7 +29,6 @@ spec:
             runAsGroup: 70
             runAsNonRoot: true
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:

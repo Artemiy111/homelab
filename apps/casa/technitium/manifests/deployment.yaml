@@ -97,6 +97,8 @@ spec:
               mountPath: /var/lib/dns
             - name: tmp
               mountPath: /tmp
+            - name: log
+              mountPath: /var/log/technitium
       volumes:
         - name: etc
           persistentVolumeClaim:
@@ -105,4 +107,6 @@ spec:
           persistentVolumeClaim:
             claimName: technitium-data
         - name: tmp
+          emptyDir: {}
+        - name: log
           emptyDir: {}
