@@ -11,7 +11,7 @@ metadata:
   namespace: samba
   annotations:
     ignore-check.kube-linter.io/run-as-non-root: "smbd слушает 445 и сбрасывает права на учётку шары через setuid (#1813)"
-    ignore-check.kube-linter.io/no-read-only-root-fs: "provision добавляет учётку шары через addgroup в /etc/group (#1813)"
+    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint заводит учётку шары через addgroup в /etc/group (#1813)"
     ignore-check.kube-linter.io/hostpath: "томы NTFS отдаются клиентам по SMB по замыслу; на узле они лежат в /mnt, а не в /storage"
     ignore-check.kube-linter.io/writable-host-mount: "Samba предоставляет NTFS-диск клиентам на запись; hostPath использует systemd mount (#166)"
 spec:
@@ -153,7 +153,6 @@ spec:
             # с файлами и клиент получает отказ. CHOWN/FOWNER/DAC_OVERRIDE —
             # запись на том.
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE", "SETUID", "SETGID", "CHOWN", "FOWNER", "DAC_OVERRIDE"]
