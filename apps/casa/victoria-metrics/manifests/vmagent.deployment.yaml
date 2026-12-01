@@ -25,7 +25,7 @@ spec:
       serviceAccountName: vmagent
       containers:
         - name: vmagent
-          image: "victoriametrics/vmagent:v1.150.0@sha256:3eff5874d59292714878dcb6aee14f048bf19b7312b727860ba5e7d29e2e0c07"
+          image: "victoriametrics/vmagent:v1.157.0@sha256:cd0b125ac86821cbd6a020fc048908b2fc138d2ac121485c621a40ee63c93070"
           args:
             - -promscrape.config=/etc/vmagent/scrape.yml
             - -remoteWrite.url=http://victoriametrics.monitoring.svc.cluster.local:8428/api/v1/write
