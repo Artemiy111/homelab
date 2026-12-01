@@ -68,3 +68,5 @@ spec:
             claimName: lute-backup
         - name: tmp
           emptyDir: {}
+        - name: home
+          emptyDir: {}
