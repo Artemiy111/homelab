@@ -61,6 +61,7 @@ spec:
             runAsGroup: 10001
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
