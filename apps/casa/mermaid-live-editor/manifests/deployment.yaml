@@ -14,6 +14,12 @@ spec:
       labels:
         app: mermaid-live-editor
     spec:
+      securityContext:
+        runAsUser: 101
+        runAsGroup: 101
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: mermaid-live-editor
           # Приложение внутри образа слушает :8080 (nginx), а не :80.
@@ -41,9 +47,6 @@ spec:
             # Максимальный харденнинг. Не root (nginx uid 101), без повышения прав,
             # read-only rootfs, seccomp RuntimeDefault. Все capability сброшены,
             # добавлена только строго необходимая.
-            runAsUser: 101
-            runAsGroup: 101
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             # Только CAP_CHOWN: entrypoint делает chown /var/cache/nginx/* на nginx (uid 101).
@@ -51,8 +54,6 @@ spec:
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 1m

@@ -16,6 +16,12 @@ spec:
         app: dawarich-redis-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -40,15 +46,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -89,6 +90,12 @@ spec:
         app: element-valkey-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -113,15 +120,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -162,6 +164,12 @@ spec:
         app: glitchtip-valkey-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -186,15 +194,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -235,6 +238,12 @@ spec:
         app: immich-valkey-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -259,15 +268,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -308,6 +312,12 @@ spec:
         app: nextcloud-redis-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -332,15 +342,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -381,6 +386,12 @@ spec:
         app: paperless-broker-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -405,15 +416,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -454,6 +460,12 @@ spec:
         app: sure-redis-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 59000
+        runAsGroup: 59000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis-exporter
           image: "docker.io/oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
@@ -478,15 +490,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 59000
-            runAsGroup: 59000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m

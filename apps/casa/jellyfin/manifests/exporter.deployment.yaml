@@ -15,6 +15,12 @@ spec:
         app: jellyfin-exporter
     spec:
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 65534
+        runAsGroup: 65534
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: jellyfin-exporter
           image: "rebelcore/jellyfin-exporter:v1.6.0@sha256:d1985ef9ad50b8924e74ee1dd12accd64936a65150375a8e190c2293b6e2678c"
@@ -51,15 +57,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 65534
-            runAsGroup: 65534
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m

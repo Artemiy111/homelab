@@ -16,6 +16,10 @@ spec:
       labels:
         app: postgres-pgweb
     spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         # pgweb падает с exit 1, если БД ещё не готова (в compose это
         # depends_on: service_healthy).
@@ -25,13 +29,10 @@ spec:
           securityContext:
             runAsUser: 70
             runAsGroup: 70
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -83,13 +84,10 @@ spec:
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m

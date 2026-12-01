@@ -20,6 +20,11 @@ spec:
       securityContext:
         fsGroup: 10001
         supplementalGroups: [190]
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: alloy
           image: "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189"
@@ -62,15 +67,10 @@ spec:
             - name: http
               containerPort: 12345
           securityContext:
-            runAsUser: 10001
-            runAsGroup: 10001
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 50m

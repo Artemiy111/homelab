@@ -38,18 +38,19 @@ spec:
           # readOnlyRootFilesystem, drop ALL, seccomp RuntimeDefault. Скретчей
           # хватает — пустые тома оператор монтирует сам в /var/lib/grafana,
           # /var/log/grafana и /tmp, а данные лежат в Postgres.
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             # Имя контейнера обязано совпадать с тем, что создаёт оператор:
             # списки в CR мержатся по ключу `name`.
             - name: grafana
               securityContext:
-                runAsUser: 10001
-                runAsGroup: 10001
-                runAsNonRoot: true
                 allowPrivilegeEscalation: false
                 privileged: false
-                seccompProfile:
-                  type: RuntimeDefault
                 capabilities:
                   drop: ["ALL"]
               env:

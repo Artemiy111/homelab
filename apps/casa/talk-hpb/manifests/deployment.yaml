@@ -22,6 +22,12 @@ spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: talk-hpb
           image: "ghcr.io/nextcloud-releases/aio-talk:20260817_082005@sha256:6f9cc6a535175b27184af59b330bdc9b98469cff1e8dab198cd6e1864c71e805"
@@ -106,15 +112,10 @@ spec:
             - name: TALK_MAX_SCREEN_BITRATE
               value: "26214400"
           securityContext:
-            runAsUser: 1000
-            runAsGroup: 1000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 200m

@@ -25,6 +25,11 @@ spec:
         # fsGroup даёт групповую запись в том Longhorn под uid/gid 10001
         # (uid пользователя verdaccio в образе).
         fsGroup: 10001
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: verdaccio
           image: "verdaccio/verdaccio:7.0.2@sha256:b31af41ced1bda71181ed5e27b047087ad48dd573a12e7af6e9ef3072ddf2b35"
@@ -57,15 +62,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 10001
-            runAsGroup: 10001
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 50m

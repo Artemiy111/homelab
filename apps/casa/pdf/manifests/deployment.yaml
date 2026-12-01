@@ -23,6 +23,8 @@ spec:
       # fsGroup даёт групповую запись в тома Longhorn для процессов под uid 1000.
       securityContext:
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: stirlingpdf
           image: "docker.stirlingpdf.com/stirlingtools/stirling-pdf:2.14.3@sha256:3b3670fce70b396ec56ba380a3cc7858e0abf83fe13f31c88f7737847763a396"
@@ -93,8 +95,6 @@ spec:
             capabilities:
               drop: ["ALL"]
               add: ["SETUID", "SETGID", "CHOWN", "DAC_OVERRIDE"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m

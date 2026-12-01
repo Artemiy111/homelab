@@ -40,6 +40,8 @@ spec:
       enableServiceLinks: false
       securityContext:
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: prepare-etc
           image: "docker.io/crazymax/samba:4.23.8@sha256:b37f7af97c773eddb593537f64da6389e5ee6695bcecf44f3ba1a8a6bcf34125"
@@ -51,8 +53,6 @@ spec:
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -85,8 +85,6 @@ spec:
             capabilities:
               drop: ["ALL"]
               add: ["SETUID", "SETGID", "CHOWN", "FOWNER", "DAC_OVERRIDE"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
@@ -183,8 +181,6 @@ spec:
             capabilities:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE", "SETUID", "SETGID", "CHOWN", "FOWNER", "DAC_OVERRIDE"]
-            seccompProfile:
-              type: RuntimeDefault
           volumeMounts:
             - name: etc
               mountPath: /etc/passwd

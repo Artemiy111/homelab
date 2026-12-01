@@ -22,6 +22,11 @@ spec:
       # тома недоступен пользователю 1000.
       securityContext:
         fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: structurizr
           image: registry.yandexcloud.net/cn1j4anu7cclpi3ept3a/structurizr:2026.06.28@sha256:3e6ca128660e99a269cfbe2d628a87b27863b1cb546939fa399e2e02b5ef89e7
@@ -61,15 +66,10 @@ spec:
             timeoutSeconds: 10
             failureThreshold: 3
           securityContext:
-            runAsUser: 1000
-            runAsGroup: 1000
-            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
           resources:
             requests:
               cpu: 10m
