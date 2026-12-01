@@ -5,7 +5,6 @@ metadata:
   namespace: nextcloud
   annotations:
     ignore-check.kube-linter.io/run-as-non-root: "образ стартует как root и роняет apache до www-data (#1813)"
-    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint удаляет /etc/apache2/conf-enabled/remoteip.conf на старте (#1813)"
 spec:
   # RWO-том html общий с cron: оба пода пишут в один каталог.
   strategy:
@@ -21,6 +20,33 @@ spec:
         app: nextcloud
     spec:
       initContainers:
+        - name: prepare-config
+          image: "nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c"
+          command: ["/bin/sh", "-ec"]
+          args:
+            - cp -a /etc/apache2/conf-enabled/. /work/apache-conf/ && cp -a /usr/local/etc/php/conf.d/. /work/php-conf/ && cp -a /var/lib/apache2/. /work/apache-state/
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: apache-conf
+              mountPath: /work/apache-conf
+            - name: php-conf
+              mountPath: /work/php-conf
+            - name: apache-state
+              mountPath: /work/apache-state
         - name: wait-for-db
           image: "postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5"
           command: ["/bin/sh", "-c", "until pg_isready -h shared-rw.databases.svc.cluster.local -p 5432 -U nextcloud; do echo waiting for db; sleep 2; done"]
@@ -150,6 +176,7 @@ spec:
             # nextcloud-образ стартует как root и роняет apache до www-data (33),
             # каталог /var/www/html принадлежит uid 33.
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
@@ -169,6 +196,12 @@ spec:
               mountPath: /tmp
             - name: apache-run
               mountPath: /var/run/apache2
+            - name: apache-conf
+              mountPath: /etc/apache2/conf-enabled
+            - name: php-conf
+              mountPath: /usr/local/etc/php/conf.d
+            - name: apache-state
+              mountPath: /var/lib/apache2
       volumes:
         - name: html
           persistentVolumeClaim:
@@ -176,4 +209,10 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: apache-run
+          emptyDir: {}
+        - name: apache-conf
+          emptyDir: {}
+        - name: php-conf
+          emptyDir: {}
+        - name: apache-state
           emptyDir: {}

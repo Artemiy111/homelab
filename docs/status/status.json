@@ -4,8 +4,8 @@
   "services": 62,
   "manifests": 668,
   "images": {
-    "pinned": 112,
-    "total": 112,
+    "pinned": 113,
+    "total": 113,
     "percent": 100,
     "exceptions": []
   },
