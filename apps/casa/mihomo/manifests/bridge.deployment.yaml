@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: mihomo-bridge
   namespace: mihomo
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "bridge пишет subscription и слушает порт под root образа (#1813)"
 spec:
   replicas: 1
   revisionHistoryLimit: 1
@@ -41,6 +43,7 @@ spec:
             failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -62,6 +65,8 @@ spec:
             - name: geny
               mountPath: /usr/local/share/geny
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: script
           configMap:
@@ -77,3 +82,5 @@ spec:
           configMap:
             name: mihomo-bridge-geny
             defaultMode: 0444
+        - name: tmp
+          emptyDir: {}

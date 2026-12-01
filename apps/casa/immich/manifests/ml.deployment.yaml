@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: immich-machine-learning
   namespace: immich
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "entrypoint работает под root и chown'ит кэш моделей под PUID (#1813)"
 spec:
   strategy:
     type: Recreate

@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: stirlingpdf
   namespace: pdf
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "entrypoint под root понижает права до uid 1000 через setpriv (#1813)"
 spec:
   # RWO-тома настроек: два пода при rolling update пишут в одни каталоги.
   strategy:
@@ -87,6 +89,7 @@ spec:
           # поэтому runAsUser/runAsNonRoot не задаются
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["SETUID", "SETGID", "CHOWN", "DAC_OVERRIDE"]
@@ -110,6 +113,8 @@ spec:
               mountPath: /pipeline
             - name: custom-files
               mountPath: /customFiles
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: tessdata
           emptyDir: {}
@@ -124,3 +129,5 @@ spec:
         - name: custom-files
           persistentVolumeClaim:
             claimName: pdf-custom-files
+        - name: tmp
+          emptyDir: {}

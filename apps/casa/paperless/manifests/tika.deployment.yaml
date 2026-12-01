@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: paperless-tika
   namespace: paperless
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "образ работает под root (#1813)"
 spec:
   strategy:
     type: Recreate

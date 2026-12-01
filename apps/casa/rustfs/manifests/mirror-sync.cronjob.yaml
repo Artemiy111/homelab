@@ -12,6 +12,8 @@ kind: CronJob
 metadata:
   name: mirror-sync
   namespace: rustfs
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "образ использует aws-cli и собирает схемы под root в /tmp (#1813)"
 spec:
   schedule: "17 4 * * *"
   concurrencyPolicy: Forbid

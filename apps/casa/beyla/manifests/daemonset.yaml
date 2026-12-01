@@ -12,6 +12,7 @@ metadata:
     # Привилегированный контейнер не используется: capabilities ограничены
     # явным списком, allowPrivilegeEscalation=false, rootfs read-only.
     ignore-check.kube-linter.io/privilege-escalation-container: "CAP_SYS_ADMIN обязателен для uprobes в eBPF (#542)"
+    ignore-check.kube-linter.io/run-as-non-root: "eBPF-инструментация требует root: perf_event_open и чтение карт ядра (#1813)"
     ignore-check.kube-linter.io/writable-host-mount: "bpffs должен быть общим writable mount для закреплённых BPF-карт (#166)"
 spec:
   revisionHistoryLimit: 1

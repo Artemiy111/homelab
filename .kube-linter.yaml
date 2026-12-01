@@ -43,3 +43,5 @@ checks:
     - ssh-port
     - unsafe-sysctls
     - cpu-limit-required
+    - no-read-only-root-fs
+    - run-as-non-root

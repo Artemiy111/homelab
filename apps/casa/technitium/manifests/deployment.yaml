@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: technitium
   namespace: technitium
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "порт 53 и каталоги 0750 на томах требуют root и CAP_NET_BIND_SERVICE (#1813)"
 spec:
   # RWO-тома: два пода при rolling update пишут в одни каталоги.
   strategy:
@@ -73,6 +75,7 @@ spec:
             runAsUser: 0
             runAsGroup: 0
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               # NET_BIND_SERVICE — порт 53 <1024 под root с drop ALL.
@@ -92,6 +95,8 @@ spec:
               mountPath: /etc/dns
             - name: data
               mountPath: /var/lib/dns
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: etc
           persistentVolumeClaim:
@@ -99,3 +104,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: technitium-data
+        - name: tmp
+          emptyDir: {}

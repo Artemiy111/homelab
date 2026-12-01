@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: paperless-broker
   namespace: paperless
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "entrypoint стартует как root и понижает права до USERMAP_UID (#1813)"
 spec:
   strategy:
     type: Recreate

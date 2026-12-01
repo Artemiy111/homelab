@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: sure
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "tmp-perms init намеренно root: ставит sticky-бит на emptyDir /tmp для Ruby tmpdir (#1813)"
   namespace: sure
 spec:
   # RWO-том storage общий с worker: оба пода пишут в один каталог.
@@ -22,6 +24,29 @@ spec:
       securityContext:
         fsGroup: 1000
       initContainers:
+        - name: tmp-perms
+          image: "mirror.gcr.io/library/busybox:1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+          command: ["chmod", "1777", "/tmp", "/rails/tmp"]
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: rails-tmp
+              mountPath: /rails/tmp
         - name: wait-for-db
           image: "postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d"
           command: ["/bin/sh", "-c", "until pg_isready -h shared-rw.databases.svc.cluster.local -p 5432 -U sure; do echo waiting for shared-rw; sleep 2; done"]

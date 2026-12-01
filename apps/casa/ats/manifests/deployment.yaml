@@ -3,6 +3,9 @@ kind: Deployment
 metadata:
   name: ats
   namespace: ats
+  annotations:
+    ignore-check.kube-linter.io/no-read-only-root-fs: "run.sh копирует конфиги в /opt/etc/trafficserver поверх образа на старте (#1813)"
+    ignore-check.kube-linter.io/run-as-non-root: "traffic_server сбрасывает права на user_id сам, а entrypoint пишет в /opt (#1813)"
 spec:
   # RWO-том
   strategy:

@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: nextcloud-cron
   namespace: nextcloud
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "cron-образ стартует как root и сбрасывает права до www-data (#1813)"
 spec:
   # RWO-том html общий с app: оба пода пишут в один каталог.
   strategy:

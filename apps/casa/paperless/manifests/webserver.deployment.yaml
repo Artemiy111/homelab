@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: paperless
   namespace: paperless
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "entrypoint стартует как root и понижает права до USERMAP_UID (#1813)"
 spec:
   strategy:
     type: Recreate
@@ -181,9 +183,13 @@ spec:
               subPath: consume
             - name: tmp
               mountPath: /tmp
+            - name: run
+              mountPath: /run
       volumes:
         - name: paperless-data
           persistentVolumeClaim:
             claimName: paperless-data
         - name: tmp
+          emptyDir: {}
+        - name: run
           emptyDir: {}

@@ -15,6 +15,7 @@ metadata:
   name: forgejo-runner
   namespace: forgejo
   annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "dind внутри пода требует root для dockerd (#1813)"
     ignore-check.kube-linter.io/privileged-container: "dind — изолированный dockerd внутри пода; privileged нужен для namespaces/монтирований (#161)"
     ignore-check.kube-linter.io/privilege-escalation-container: "тот же dind: privileged подразумевает escalation, доступа к демону узла нет (#161)"
 spec:
@@ -57,6 +58,7 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -79,12 +81,15 @@ spec:
               readOnly: true
             - name: data
               mountPath: /data
+            - name: tmp
+              mountPath: /tmp
         - name: dind
           image: "docker.io/library/docker:29.9.2-dind@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977"
           # Privileged нужен самому dockerd (создание namespaces, монтирования).
           # Это не доступ к демону узла: внутри пода свой изолированный daemon.
           securityContext:
             privileged: true
+            readOnlyRootFilesystem: true
           env:
             # Пустая строка отключает TLS и оставляет порт 2375 — как ожидает
             # конфиг раннера. Трафик не покидает под, шифровать нечего.
@@ -104,6 +109,10 @@ spec:
               mountPath: /etc/docker/daemon.json
               subPath: daemon.json
               readOnly: true
+            - name: run
+              mountPath: /var/run
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
@@ -119,3 +128,7 @@ spec:
         - name: dind-config
           configMap:
             name: forgejo-runner-dind
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

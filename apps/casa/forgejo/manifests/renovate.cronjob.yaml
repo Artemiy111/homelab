@@ -115,6 +115,7 @@ spec:
                   value: "$(NO_PROXY)"
               securityContext:
                 allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
               resources:
@@ -129,6 +130,8 @@ spec:
                   mountPath: /tmp/renovate
                 - name: cache
                   mountPath: /cache
+                - name: tmp
+                  mountPath: /tmp
           volumes:
             - name: work
               emptyDir:
@@ -136,3 +139,5 @@ spec:
             - name: cache
               persistentVolumeClaim:
                 claimName: forgejo-renovate-cache
+            - name: tmp
+              emptyDir: {}

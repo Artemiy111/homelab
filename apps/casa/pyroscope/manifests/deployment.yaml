@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: pyroscope
   namespace: monitoring
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "образ работает под root и пишет в /var/lib/pyroscope (#1813)"
 spec:
   revisionHistoryLimit: 1
   replicas: 0
@@ -62,6 +64,7 @@ spec:
           securityContext:
             runAsUser: 0
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:

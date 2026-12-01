@@ -6,6 +6,7 @@ metadata:
   annotations:
     ignore-check.kube-linter.io/host-network: "агент слушает unix-сокет, общий с hub, и собирает метрики хоста — нужен hostNetwork (#161)"
     ignore-check.kube-linter.io/docker-sock: "агент читает docker.sock read-only для метрик контейнеров (#161)"
+    ignore-check.kube-linter.io/run-as-non-root: "образ и docker.sock работают под root; UID задаётся на хосте (#1813)"
 spec:
   strategy:
     type: Recreate
@@ -78,6 +79,7 @@ spec:
             runAsUser: 0
             runAsGroup: 0
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -97,6 +99,8 @@ spec:
             - name: docker-sock
               mountPath: /var/run/docker.sock
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: agent
           persistentVolumeClaim:
@@ -108,3 +112,5 @@ spec:
           hostPath:
             path: /var/run/docker.sock
             type: Socket
+        - name: tmp
+          emptyDir: {}

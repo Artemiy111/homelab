@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: lute
   namespace: lute
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "данные и бэкапы на томах принадлежат root, образ работает под ним (#1813)"
 spec:
   revisionHistoryLimit: 1
   replicas: 1
@@ -44,6 +46,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["DAC_OVERRIDE"]
@@ -52,6 +55,8 @@ spec:
               mountPath: /lute_data
             - name: backup
               mountPath: /lute_backup
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -59,3 +64,5 @@ spec:
         - name: backup
           persistentVolumeClaim:
             claimName: lute-backup
+        - name: tmp
+          emptyDir: {}

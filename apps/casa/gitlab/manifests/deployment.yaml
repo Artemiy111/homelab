@@ -12,6 +12,8 @@ metadata:
   namespace: gitlab
   annotations:
     ignore-check.kube-linter.io/ssh-port: "SSH GitLab не опубликован через Service; контейнерный порт указан для конфигурации (#1789)"
+    ignore-check.kube-linter.io/no-read-only-root-fs: "omnibus-образ пишет в /opt/gitlab, /var/opt/gitlab и supervise-каталоги (#1813)"
+    ignore-check.kube-linter.io/run-as-non-root: "omnibus-образ стартует как root и раздаёт права компонентам при сборке конфигурации (#1813)"
 spec:
   strategy:
     type: Recreate

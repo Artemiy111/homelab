@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: mihomo
   namespace: mihomo
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "образ mihomo работает под root и хранит cache в /root/.config (#1813)"
 spec:
   replicas: 1
   revisionHistoryLimit: 1
@@ -39,6 +41,7 @@ spec:
             failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -55,7 +58,11 @@ spec:
               mountPath: /root/.config/mihomo/config.yaml
               subPath: config.yaml
               readOnly: true
+            - name: state
+              mountPath: /root/.config/mihomo
       volumes:
         - name: config
           configMap:
             name: mihomo-config
+        - name: state
+          emptyDir: {}

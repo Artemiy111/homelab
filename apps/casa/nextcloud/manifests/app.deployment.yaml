@@ -3,6 +3,9 @@ kind: Deployment
 metadata:
   name: nextcloud
   namespace: nextcloud
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "образ стартует как root и роняет apache до www-data (#1813)"
+    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint удаляет /etc/apache2/conf-enabled/remoteip.conf на старте (#1813)"
 spec:
   # RWO-том html общий с cron: оба пода пишут в один каталог.
   strategy:
@@ -147,7 +150,6 @@ spec:
             # nextcloud-образ стартует как root и роняет apache до www-data (33),
             # каталог /var/www/html принадлежит uid 33.
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
