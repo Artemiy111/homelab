@@ -75,6 +75,8 @@ spec:
               readOnly: true
             - name: data
               mountPath: /var/loki
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
@@ -82,3 +84,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: loki-data
+        - name: tmp
+          emptyDir: {}
