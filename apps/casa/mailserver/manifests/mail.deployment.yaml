@@ -24,7 +24,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: mail
-          image: "ghcr.io/bulwarkmail/webmail:1.19@sha256:dcb6ef96e3b020fa30d8a161b94ea39431f4a21a97a663cbc980b515e894879b"
+          image: "ghcr.io/bulwarkmail/webmail:1.22@sha256:fa3f75716ebce58fdea0fe31d0202b5d42c5396ad943c774ff311556c433c307"
           ports:
             - name: http
               containerPort: 3000
