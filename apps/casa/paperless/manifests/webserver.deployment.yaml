@@ -153,6 +153,7 @@ spec:
             # Образ стартует как root и роняет процессы до USERMAP_UID=1000;
             # каталоги тома принадлежат uid 1000.
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
@@ -178,7 +179,11 @@ spec:
             - name: paperless-data
               mountPath: /usr/src/paperless/consume
               subPath: consume
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: paperless-data
           persistentVolumeClaim:
             claimName: paperless-data
+        - name: tmp
+          emptyDir: {}

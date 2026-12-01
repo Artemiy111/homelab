@@ -147,6 +147,7 @@ spec:
             # nextcloud-образ стартует как root и роняет apache до www-data (33),
             # каталог /var/www/html принадлежит uid 33.
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
@@ -162,7 +163,15 @@ spec:
           volumeMounts:
             - name: html
               mountPath: /var/www/html
+            - name: tmp
+              mountPath: /tmp
+            - name: apache-run
+              mountPath: /var/run/apache2
       volumes:
         - name: html
           persistentVolumeClaim:
             claimName: nextcloud-html
+        - name: tmp
+          emptyDir: {}
+        - name: apache-run
+          emptyDir: {}

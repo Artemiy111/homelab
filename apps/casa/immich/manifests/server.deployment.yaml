@@ -77,6 +77,7 @@ spec:
             failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
@@ -104,6 +105,8 @@ spec:
             - name: system-config
               mountPath: /etc/immich
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: library
           persistentVolumeClaim:
@@ -123,3 +126,5 @@ spec:
         - name: system-config
           configMap:
             name: immich-system-config
+        - name: tmp
+          emptyDir: {}

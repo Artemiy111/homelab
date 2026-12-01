@@ -63,6 +63,8 @@ spec:
                       name: mirror-sync-egress
                       key: password
                       optional: true
+              securityContext:
+                readOnlyRootFilesystem: true
               resources:
                 requests:
                   cpu: 50m
@@ -74,7 +76,11 @@ spec:
                 - name: scripts
                   mountPath: /scripts
                   readOnly: true
+                - name: tmp
+                  mountPath: /tmp
           volumes:
             - name: scripts
               configMap:
                 name: mirror-sync
+            - name: tmp
+              emptyDir: {}

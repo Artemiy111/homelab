@@ -138,6 +138,7 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -152,7 +153,15 @@ spec:
           volumeMounts:
             - name: storage
               mountPath: /rails/storage
+            - name: tmp
+              mountPath: /tmp
+            - name: rails-tmp
+              mountPath: /rails/tmp
       volumes:
         - name: storage
           persistentVolumeClaim:
             claimName: sure-storage
+        - name: tmp
+          emptyDir: {}
+        - name: rails-tmp
+          emptyDir: {}

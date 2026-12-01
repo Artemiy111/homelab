@@ -68,6 +68,7 @@ spec:
             runAsGroup: 5000
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -162,6 +163,7 @@ spec:
             runAsGroup: 5000
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -169,6 +171,8 @@ spec:
           volumeMounts:
             - name: uploads
               mountPath: /code/uploads
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 10m
@@ -183,3 +187,5 @@ spec:
         - name: uploads
           persistentVolumeClaim:
             claimName: glitchtip-uploads
+        - name: tmp
+          emptyDir: {}

@@ -80,6 +80,7 @@ spec:
               value: 16G
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
@@ -95,7 +96,11 @@ spec:
           volumeMounts:
             - name: html
               mountPath: /var/www/html
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: html
           persistentVolumeClaim:
             claimName: nextcloud-html
+        - name: tmp
+          emptyDir: {}

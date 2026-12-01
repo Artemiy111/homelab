@@ -62,6 +62,7 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
             seccompProfile:
@@ -78,6 +79,8 @@ spec:
               mountPath: /home/coder
             - name: workspace
               mountPath: /home/coder/project
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: home
           persistentVolumeClaim:
@@ -85,3 +88,5 @@ spec:
         - name: workspace
           persistentVolumeClaim:
             claimName: code-server-workspace
+        - name: tmp
+          emptyDir: {}

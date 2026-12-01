@@ -100,6 +100,7 @@ spec:
             failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           resources:
@@ -114,6 +115,8 @@ spec:
               mountPath: /data/data
             - name: shm
               mountPath: /dev/shm
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -122,3 +125,5 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 512Mi
+        - name: tmp
+          emptyDir: {}
