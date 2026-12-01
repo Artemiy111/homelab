@@ -187,7 +187,12 @@ spec:
               type: RuntimeDefault
           volumeMounts:
             - name: etc
-              mountPath: /etc
+              mountPath: /etc/passwd
+              subPath: passwd
+              readOnly: true
+            - name: etc
+              mountPath: /etc/group
+              subPath: group
               readOnly: true
             # Том смонтирован на хосте на запись, поэтому смонтирован в под
             # на запись: `read only = yes` в секции шары тут не нужен, режим
