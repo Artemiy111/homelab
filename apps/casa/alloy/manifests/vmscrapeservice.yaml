@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: alloy
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: alloy
+  endpoints:
+    - port: http

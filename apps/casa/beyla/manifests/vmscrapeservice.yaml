@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: beyla
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: beyla
+  endpoints:
+    - port: metrics
+      path: /internal/metrics

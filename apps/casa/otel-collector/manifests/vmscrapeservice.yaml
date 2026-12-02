@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: otel-collector
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: otel-collector
+  endpoints:
+    - port: prometheus
+      metricRelabelConfigs:
+        - source_labels: [__name__]
+          regex: traces_span_metrics_.*
+          action: drop
+      max_scrape_size: 100MB
+    - port: spanmetrics

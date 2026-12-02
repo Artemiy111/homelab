@@ -1,0 +1,41 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: cert-manager
+  endpoints:
+    - port: http-metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: cert-manager-webhook
+  namespace: cert-manager
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: webhook
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: cert-manager-cainjector
+  namespace: cert-manager
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: cainjector
+  endpoints:
+    - port: http-metrics
