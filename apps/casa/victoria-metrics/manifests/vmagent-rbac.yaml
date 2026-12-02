@@ -54,7 +54,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["vmagent-homelab", "vmagent-main"]
+    resourceNames: ["vmagent-main"]
     verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
