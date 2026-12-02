@@ -80,7 +80,7 @@ kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
 
 Таргет отвечает, но метрики с него не читаются: 401/403 на `/metrics`, битый
 токен, сломанный exporter. Значение `job` в алерте — имя таргета из
-`config/vmagent/scrape.yml` или из `VMStaticScrape`/`VMServiceScrape`.
+`config/vmagent/scrape.yml` или из `VMServiceScrape`.
 
 ```sh
 kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
@@ -88,11 +88,11 @@ kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
 ```
 
 Для цели на CR сначала проверьте, что её вообще выбрал оператор: в статусе
-`VMStaticScrape`/`VMServiceScrape` есть ошибки синхронизации, а в логах
-оператора — причина (обычно отсутствующий Secret или неверный ключ).
+`VMServiceScrape` есть ошибки синхронизации, а в логах оператора — причина
+(обычно отсутствующий Secret или неверный ключ).
 
 ```sh
-kubectl -n monitoring get vmstaticscrape,vmservicescrape
+kubectl -n monitoring get vmservicescrape
 kubectl -n victoria-metrics-operator logs deploy/victoria-metrics-operator --since=10m
 ```
 
