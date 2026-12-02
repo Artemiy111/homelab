@@ -12,9 +12,6 @@ spec:
       app.kubernetes.io/instance: kube-state-metrics
   endpoints:
     - port: http
-      relabelConfigs:
-        - targetLabel: job
-          replacement: kube-state-metrics
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
@@ -29,6 +26,3 @@ spec:
       app: victoriametrics
   endpoints:
     - port: vm
-      relabelConfigs:
-        - targetLabel: job
-          replacement: victoriametrics
