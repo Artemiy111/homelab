@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: prometheus-demo
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  jobName: prometheus-demo
+  targetEndpoints:
+    - targets: ["demo.promlabs.com"]
+      scheme: https
+      path: /metrics

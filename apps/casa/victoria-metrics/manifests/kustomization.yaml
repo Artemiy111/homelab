@@ -11,11 +11,8 @@ resources:
   - vmagent.yaml
   - vmagent.service.yaml
   - vmservicescrape.yaml
+  - vmnodescrape.yaml
+  - vmpodscrape.yaml
+  - vmstaticscrape.yaml
   - scrape-basic-auth-users.secret.yaml
   - vmdata.pvc.yaml
-secretGenerator:
-  - name: vmagent-scrape
-    files:
-      - scrape.yml=config/vmagent/scrape.yml
-    options:
-      disableNameSuffixHash: true

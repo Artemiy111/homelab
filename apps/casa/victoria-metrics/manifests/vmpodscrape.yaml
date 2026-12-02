@@ -1,0 +1,20 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: cnpg
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    any: true
+  selector:
+    matchExpressions:
+      - key: cnpg.io/cluster
+        operator: Exists
+  podMetricsEndpoints:
+    - port: metrics
+      metricRelabelConfigs:
+        - source_labels: [datname]
+          regex: "template0|template1|postgres|app"
+          action: drop

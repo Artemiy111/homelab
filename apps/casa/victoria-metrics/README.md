@@ -22,8 +22,8 @@ vmagent забирает `/metrics` приложений **напрямую** �
 Netdata скрейпится только за метриками хоста и контейнеров.
 
 Оператор управляет vmagent через `VMAgent` и собирает его конфигурацию из
-дополнительных scrape jobs и выбранных `VMServiceScrape`. Ресурсы выбираются
-во всех namespace по метке `monitoring: enabled`. Через `VMServiceScrape`
+ресурсов скрейпа с меткой `monitoring: enabled`. `VMServiceScrape` выбираются
+во всех namespace; остальные типы скрейпов — в namespace `monitoring`. Через `VMServiceScrape`
 собираются `kube-state-metrics`, `victoriametrics`, `oauth2-proxy`, `athens`,
 `zot`, `vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`,
 `technitium`, `dawarich`, `stalwart` и `navidrome`; Service обнаруживается по
@@ -38,18 +38,13 @@ Netdata скрейпится только за метриками хоста и 
 имя job сохранено прежним через `relabelConfigs` (`target_label: job`).
 `navidrome` отдаёт метрики на `/metrics` под basic auth
 (`ND_PROMETHEUS_PASSWORD`, пользователь фиксированный — `navidrome`, креды в
-Vault). Для `gatus` Kubernetes discovery и
-перенос меток endpoints описаны непосредственно в дополнительном
-scrape-конфиге. Для
-discovery ServiceAccount vmagent использует собственный `ClusterRole`
-`vmagent-discovery` с доступом на чтение объектов по всему кластеру. Доступ к
-Secret конфигурации ограничен отдельной Role в namespace `monitoring`.
-
-Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml`
-и **секретов не содержит**. Креды целей на `VMServiceScrape` заданы ссылками на
-Secret: оператор читает их и вставляет значения в генерируемый Secret
-`vmagent-main`. Подстановок `%{VAR}` из окружения в `scrape.yml` нет; в
-`extraEnvs` VMAgent остаётся только `TZ`.
+Vault). `VMServiceScrape`, `VMPodScrape`, `VMNodeScrape` и `VMStaticScrape`
+описывают цели сбора. VMAgent выбирает ресурсы с меткой `monitoring: enabled`.
+Discovery работает от ServiceAccount vmagent с ролью `vmagent-discovery`.
+Доступ к генерируемому оператором Secret конфигурации `vmagent-main` ограничен
+отдельной Role в namespace `monitoring`. Credentials целей задаются ссылками на
+Secret и читаются оператором. CNPG собирается с подов во всех namespace;
+метрики баз `template0`, `template1`, `postgres` и `app` отфильтрованы.
 
 Цели: `victoriametrics`, `vmagent`, `traefik`, `authentik`,
 `gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`,

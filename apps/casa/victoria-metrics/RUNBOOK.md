@@ -79,8 +79,7 @@ kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
 ### `scrape-target-down`
 
 Таргет отвечает, но метрики с него не читаются: 401/403 на `/metrics`, битый
-токен, сломанный exporter. Значение `job` в алерте — имя таргета из
-`config/vmagent/scrape.yml` или из `VMServiceScrape`.
+токен, сломанный exporter. Значение `job` в алерте определяется ресурсом скрейпа и обнаруженной целью.
 
 ```sh
 kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \

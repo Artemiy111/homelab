@@ -13,6 +13,15 @@ spec:
   serviceScrapeSelector:
     matchLabels:
       monitoring: enabled
+  nodeScrapeSelector:
+    matchLabels:
+      monitoring: enabled
+  podScrapeSelector:
+    matchLabels:
+      monitoring: enabled
+  staticScrapeSelector:
+    matchLabels:
+      monitoring: enabled
   podMetadata:
     labels:
       app: vmagent
@@ -21,9 +30,6 @@ spec:
     tag: v1.157.0@sha256:cd0b125ac86821cbd6a020fc048908b2fc138d2ac121485c621a40ee63c93070
   remoteWrite:
     - url: http://victoriametrics.monitoring.svc.cluster.local:8428/api/v1/write
-  additionalScrapeConfigs:
-    name: vmagent-scrape
-    key: scrape.yml
   resources:
     requests:
       cpu: 50m

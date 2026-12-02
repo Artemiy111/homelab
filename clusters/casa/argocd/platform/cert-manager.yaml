@@ -13,14 +13,6 @@
 # которые дописывает контроллер, а RespectIgnoreDifferences не даёт selfHeal
 # переписать их обратно.
 #
-# Метрики: prometheus.enabled оставлен дефолтным true — чарт развешивает
-# аннотации `prometheus.io/scrape` на подах controller, webhook и cainjector.
-# Забирает их vmagent статическими job'ами по Service'ам на порту 9402
-# (apps/casa/victoria-metrics/manifests/config/vmagent/scrape.yml). Pod-discovery по аннотациям
-# в scrape.yml отсутствует, поэтому рассчитывать на него нельзя. CRD
-# prometheus-operator (monitoring.coreos.com) в кластере нет, поэтому никаких
-# PodMonitor/ServiceMonitor не создаём.
-#
 # Значения вынесены из `spec.source.helm.valuesObject` в
 # `platform/casa/cert-manager/values.yaml`, Application подключает их через
 # `$values` — второй источник в `spec.sources`.
