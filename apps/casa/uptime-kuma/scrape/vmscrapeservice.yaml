@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: uptime-kuma
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [uptime-kuma]
+  selector:
+    matchLabels:
+      app: uptime-kuma
+  endpoints:
+    - port: web
+      basicAuth:
+        password:
+          name: vmagent-uptime-kuma
+          key: UPTIME_KUMA_METRICS_API_KEY

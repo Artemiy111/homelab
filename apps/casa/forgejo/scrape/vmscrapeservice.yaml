@@ -1,0 +1,20 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: forgejo
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [forgejo]
+  jobLabel: app
+  selector:
+    matchLabels:
+      app: forgejo
+  endpoints:
+    - port: http
+      authorization:
+        credentials:
+          name: vmagent-forgejo
+          key: FORGEJO_METRICS_TOKEN

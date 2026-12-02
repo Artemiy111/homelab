@@ -1,0 +1,26 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: dawarich
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [dawarich]
+  selector:
+    matchLabels:
+      app: dawarich
+  endpoints:
+    - port: http
+      basicAuth:
+        username:
+          name: vmagent-scrape-users
+          key: dawarich
+        password:
+          name: vmagent-dawarich
+          key: DAWARICH_METRICS_PASSWORD
+      vm_scrape_params:
+        headers:
+          - "Host: dawarich.biplane.casa"
+          - "X-Forwarded-Proto: https"

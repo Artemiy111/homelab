@@ -1,0 +1,26 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: stalwart
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [mailserver]
+  selector:
+    matchLabels:
+      app: mailserver
+  endpoints:
+    - port: http
+      path: /metrics/prometheus
+      basicAuth:
+        username:
+          name: vmagent-scrape-users
+          key: stalwart
+        password:
+          name: vmagent-mailserver
+          key: STALWART_METRICS_PASSWORD
+      relabelConfigs:
+        - target_label: job
+          replacement: stalwart

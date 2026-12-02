@@ -1,0 +1,21 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: local-ai
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [local-ai]
+  selector:
+    matchLabels:
+      app: local-ai
+  endpoints:
+    - port: http
+      authorization:
+        credentials:
+          name: vmagent-local-ai
+          key: LOCALAI_API_KEY
+      vm_scrape_params:
+        disable_compression: true
