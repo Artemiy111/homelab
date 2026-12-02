@@ -13,5 +13,7 @@ spec:
   endpoints:
     - port: metrics
       relabelConfigs:
+        - target_label: __address__
+          replacement: jellyfin-exporter.jellyfin.svc.cluster.local:9594
         - target_label: job
           replacement: jellyfin

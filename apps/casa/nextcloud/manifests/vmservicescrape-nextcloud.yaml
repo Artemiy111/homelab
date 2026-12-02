@@ -13,5 +13,7 @@ spec:
   endpoints:
     - port: metrics
       relabelConfigs:
+        - target_label: __address__
+          replacement: nextcloud-exporter.nextcloud.svc.cluster.local:9205
         - target_label: job
           replacement: nextcloud

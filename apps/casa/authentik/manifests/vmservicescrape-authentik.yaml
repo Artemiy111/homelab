@@ -12,3 +12,6 @@ spec:
       app: authentik
   endpoints:
     - port: metrics
+      relabelConfigs:
+        - target_label: __address__
+          replacement: authentik.authentik.svc.cluster.local:9300

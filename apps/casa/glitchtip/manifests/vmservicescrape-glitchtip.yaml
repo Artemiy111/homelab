@@ -12,3 +12,6 @@ spec:
       app: glitchtip
   endpoints:
     - port: http
+      relabelConfigs:
+        - target_label: __address__
+          replacement: glitchtip.glitchtip.svc.cluster.local

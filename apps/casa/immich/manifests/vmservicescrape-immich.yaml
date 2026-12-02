@@ -12,3 +12,6 @@ spec:
       app: immich
   endpoints:
     - port: metrics
+      relabelConfigs:
+        - target_label: __address__
+          replacement: immich.immich.svc.cluster.local:8081

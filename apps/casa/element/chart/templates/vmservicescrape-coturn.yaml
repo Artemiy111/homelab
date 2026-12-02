@@ -13,5 +13,7 @@ spec:
   endpoints:
     - port: metrics
       relabelConfigs:
+        - target_label: __address__
+          replacement: element-turn-metrics.element.svc.cluster.local:9641
         - target_label: job
           replacement: coturn
