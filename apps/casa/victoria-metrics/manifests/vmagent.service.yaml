@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: vmagent
   namespace: monitoring
+  annotations:
+    ignore-check.kube-linter.io/dangling-service: "Pod создаётся VictoriaMetrics Operator из VMAgent main (#1863)"
 spec:
   type: ClusterIP
   selector:

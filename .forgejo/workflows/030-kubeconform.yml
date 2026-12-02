@@ -8,6 +8,7 @@ on:
       - "platform/casa/**"
       - "clusters/casa/argocd/**"
       - "scripts/kubeconform.sh"
+      - "schemas/kubeconform/**"
       - ".forgejo/workflows/030-kubeconform.yml"
   pull_request:
     paths: *paths

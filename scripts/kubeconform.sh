@@ -95,6 +95,7 @@ fi
 # -cache складывает скачанные схемы на диск: в сетевом режиме без него каждый
 # прогон тянет несколько сотен файлов заново.
 schema_args=(
+  -schema-location "$root/schemas/kubeconform/$crd_schema_name"
   -schema-location "$k8s_local_schema"
   -schema-location "$crd_local_schema"
 )
