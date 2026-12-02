@@ -21,7 +21,11 @@ vmagent забирает `/metrics` приложений **напрямую** �
 лейблы, без netdata-префиксов, поэтому работают готовые дашборды Grafana.
 Netdata скрейпится только за метриками хоста и контейнеров.
 
-Скрейп-конфиг трекается в Git: `config/vmagent/scrape.yml` и **секретов не
+Оператор управляет vmagent через `VMAgent` и собирает его конфигурацию из
+дополнительных scrape jobs и выбранных `VMServiceScrape`. Ресурсы
+`VMServiceScrape` выбираются во всех namespace по метке `monitoring: enabled`.
+
+Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml` и **секретов не
 содержит**. Значения кредов подставляются vmagent из окружения по ссылкам
 `%{VAR}` (env-подстановка в `-promscrape.config`); окружение приходит из k8s
 Secrets и ConfigMap.

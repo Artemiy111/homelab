@@ -1,15 +1,3 @@
-# Скрейп-конфиг vmagent. vmagent забирает /metrics приложений напрямую и
-# пишет в VictoriaMetrics; секретов в файле нет — значения подставляются из
-# окружения по ссылкам %{VAR} (поддержка env в -promscrape.config:
-# https://docs.victoriametrics.com/victoriametrics/vmagent/#how-to-collect-metrics-in-prometheus-format).
-# Окружение приходит из k8s Secrets/ConfigMap (см. apps/casa/victoria-metrics/manifests/vmagent.deployment.yaml).
-#
-# Цели адресуются по именам Service'ов кластера. Приложения без аутентификации
-# отдают метрики внутри кластера открыто; креды нужны только помеченным целям.
-global:
-  scrape_interval: 15s
-
-scrape_configs:
   - job_name: prometheus-demo
     static_configs:
       - targets:

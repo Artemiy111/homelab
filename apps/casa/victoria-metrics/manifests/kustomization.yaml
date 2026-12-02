@@ -8,14 +8,12 @@ resources:
   - victoriametrics.deployment.yaml
   - victoriametrics.service.yaml
   - vmagent-rbac.yaml
-  - vmagent.deployment.yaml
+  - vmagent.yaml
   - vmagent.service.yaml
   - vmdata.pvc.yaml
-configMapGenerator:
-  # scrape.yml собирается в ConfigMap `vmagent-scrape`; kustomize добавляет хэш
-  # содержимого к имени и переписывает ссылку в Deployment, поэтому правка
-  # конфига сама запускает rollout. vmagent не перечитывает файл на ходу
-  # (см. docs.victoriametrics.com/vmagent/#configuration-update).
+secretGenerator:
   - name: vmagent-scrape
     files:
-      - config/vmagent/scrape.yml
+      - scrape.yml=config/vmagent/scrape.yml
+    options:
+      disableNameSuffixHash: true
