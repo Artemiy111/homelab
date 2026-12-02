@@ -5,7 +5,7 @@
 Наличие целей и их состояние:
 
 ```sh
-kubectl exec deploy/victoriametrics -- wget -qO- \
+kubectl exec deploy/vmsingle-main -- wget -qO- \
   'http://127.0.0.1:8428/api/v1/query?query=up' | grep -o '"job":"[^"]*"'
 ```
 
@@ -29,7 +29,7 @@ curl --resolve vm.${DOMAIN}:443:<node1-ip> \
 ближайшие дни. Это предупреждение, а не авария: TSDB ещё пишет.
 
 ```sh
-kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
+kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
   'http://127.0.0.1:8428/api/v1/query?query=vm_data_size_bytes'
 kubectl get pvc victoriametrics-vmdata -n monitoring
 ```
@@ -44,9 +44,9 @@ kubectl patch pvc victoriametrics-vmdata -n monitoring -p \
 ```
 
 Если расширять некуда, снижать retention (см. «Ёмкость и retention» в
-`README.md`): после смены `-retentionPeriod` нужен `kubectl rollout restart
-deploy/victoriametrics`, и данные переживут перезапуск, но временный ряд
-станет короче.
+`README.md`): измените `spec.retentionPeriod` в VMSingle и доставьте изменение через GitOps.
+Оператор перезапустит хранилище; данные переживут перезапуск, но временный
+ряд станет короче.
 
 ### `vm-pending-rows-backlog`
 
@@ -54,7 +54,7 @@ deploy/victoriametrics`, и данные переживут перезапуск
 `vm-storage-read-only`: сброс на диск сначала замедляется, потом падает.
 
 ```sh
-kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
+kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
   'http://127.0.0.1:8428/api/v1/query?query=vm_pending_rows'
 ```
 
@@ -68,12 +68,12 @@ kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
 0003-victoriametrics-pvc-read-only.md`.
 
 ```sh
-kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
+kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
   'http://127.0.0.1:8428/api/v1/query?query=vm_free_disk_space_bytes'
 ```
 
 Порядок действий: расширить PVC, дождаться `vm_storage_is_read_only == 0`,
-и только после этого `kubectl rollout restart deploy/victoriametrics`.
+и только после этого `kubectl rollout restart deploy/vmsingle-main`.
 Рестарт до расширения не поможет — TSDB снова упрётся в тот же предел.
 
 ### `scrape-target-down`
@@ -82,7 +82,7 @@ kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
 токен, сломанный exporter. Значение `job` в алерте определяется ресурсом скрейпа и обнаруженной целью.
 
 ```sh
-kubectl exec deploy/victoriametrics -n monitoring -- wget -qO- \
+kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
   'http://127.0.0.1:8428/api/v1/query?query=up'
 ```
 

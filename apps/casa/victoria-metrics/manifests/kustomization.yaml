@@ -5,7 +5,7 @@ resources:
   - vaultauth.yaml
   - route.yaml
   - vaultstaticsecret.yaml
-  - victoriametrics.deployment.yaml
+  - vmsingle.yaml
   - victoriametrics.service.yaml
   - vmagent-rbac.yaml
   - vmagent.yaml

@@ -5,6 +5,8 @@ metadata:
   namespace: monitoring
   labels:
     app: victoriametrics
+  annotations:
+    ignore-check.kube-linter.io/dangling-service: "Pod создаётся VictoriaMetrics Operator из VMSingle main (#1902)"
 spec:
   type: ClusterIP
   selector:

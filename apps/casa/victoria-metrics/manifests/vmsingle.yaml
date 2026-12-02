@@ -4,7 +4,6 @@ metadata:
   name: main
   namespace: monitoring
 spec:
-  paused: true
   replicaCount: 1
   enableServiceLinks: false
   disableSelfServiceScrape: true
