@@ -49,7 +49,7 @@ spec:
             - name: ND_PROMETHEUS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: navidrome-metrics-path
+                  name: navidrome-metrics
                   key: password
           startupProbe:
             failureThreshold: 18
