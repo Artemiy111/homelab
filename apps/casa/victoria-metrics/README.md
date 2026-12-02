@@ -29,8 +29,11 @@ Netdata скрейпится только за метриками хоста и 
 `technitium`; Service обнаруживается по меткам, а метрики забираются с его
 endpoints. У `local-ai`, `home-assistant`, `uptime-kuma` и `technitium` метка
 `app` стоит на самом Service; у `forgejo` Service размечен чартом, а имя job
-задано через `jobLabel`. Для `gatus` Kubernetes discovery и перенос меток
-endpoints описаны непосредственно в дополнительном scrape-конфиге. Для
+задано через `jobLabel`. Для `home-assistant` выбран `discoveryRole: service`:
+под работает в hostNetwork, endpoint — адрес узла, до которого из пода vmagent
+нет маршрута, поэтому скрейп идёт через ClusterIP Service. Для `gatus`
+Kubernetes discovery и перенос меток endpoints описаны непосредственно в
+дополнительном scrape-конфиге. Для
 discovery ServiceAccount vmagent использует собственный `ClusterRole`
 `vmagent-discovery` с доступом на чтение объектов по всему кластеру. Доступ к
 Secret конфигурации ограничен отдельной Role в namespace `monitoring`.

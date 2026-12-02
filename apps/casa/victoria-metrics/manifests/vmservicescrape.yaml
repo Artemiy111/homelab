@@ -121,6 +121,7 @@ metadata:
 spec:
   namespaceSelector:
     matchNames: [home-assistant]
+  discoveryRole: service
   selector:
     matchLabels:
       app: home-assistant
