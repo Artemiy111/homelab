@@ -10,11 +10,11 @@ spec:
   retentionPeriod: 30d
   storageDataPath: /data
   volumes:
-    - name: vmdata
+    - name: data
       persistentVolumeClaim:
         claimName: victoriametrics-vmdata
   volumeMounts:
-    - name: vmdata
+    - name: data
       mountPath: /data
   podMetadata:
     labels:
