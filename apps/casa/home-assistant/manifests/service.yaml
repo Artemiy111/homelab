@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: home-assistant
   namespace: home-assistant
+  labels:
+    app: home-assistant
   annotations:
     # Под hostNetwork, поэтому endpoint сервиса — адрес узла, и Traefik при
     # dial-е на него попадает сам в себя (node:80 отдаёт 404 от Traefik).

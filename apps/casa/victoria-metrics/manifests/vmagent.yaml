@@ -13,10 +13,6 @@ spec:
   serviceScrapeSelector:
     matchLabels:
       monitoring: enabled
-  staticScrapeNamespaceSelector: {}
-  staticScrapeSelector:
-    matchLabels:
-      monitoring: enabled
   podMetadata:
     labels:
       app: vmagent

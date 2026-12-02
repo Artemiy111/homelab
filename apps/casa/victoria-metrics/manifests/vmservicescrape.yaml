@@ -88,3 +88,108 @@ spec:
       app: vmagent
   endpoints:
     - port: http
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: local-ai
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [local-ai]
+  selector:
+    matchLabels:
+      app: local-ai
+  endpoints:
+    - port: http
+      authorization:
+        credentials:
+          name: vmagent-local-ai
+          key: LOCALAI_API_KEY
+      vm_scrape_params:
+        disable_compression: true
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: home-assistant
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [home-assistant]
+  selector:
+    matchLabels:
+      app: home-assistant
+  endpoints:
+    - port: http
+      path: /api/prometheus
+      authorization:
+        credentials:
+          name: vmagent-home-assistant
+          key: HOME_ASSISTANT_TOKEN
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: uptime-kuma
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [uptime-kuma]
+  selector:
+    matchLabels:
+      app: uptime-kuma
+  endpoints:
+    - port: web
+      basicAuth:
+        password:
+          name: vmagent-uptime-kuma
+          key: UPTIME_KUMA_METRICS_API_KEY
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: forgejo
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [forgejo]
+  jobLabel: app
+  selector:
+    matchLabels:
+      app: forgejo
+  endpoints:
+    - port: http
+      authorization:
+        credentials:
+          name: vmagent-forgejo
+          key: FORGEJO_METRICS_TOKEN
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: technitium
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [technitium]
+  selector:
+    matchLabels:
+      app: technitium
+  endpoints:
+    - port: http
+      path: /api/dashboard/metrics/text
+      authorization:
+        credentials:
+          name: vmagent-technitium
+          key: TECHNITIUM_METRICS_TOKEN

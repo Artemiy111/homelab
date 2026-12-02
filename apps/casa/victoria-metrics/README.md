@@ -22,21 +22,21 @@ vmagent забирает `/metrics` приложений **напрямую** �
 Netdata скрейпится только за метриками хоста и контейнеров.
 
 Оператор управляет vmagent через `VMAgent` и собирает его конфигурацию из
-дополнительных scrape jobs, выбранных `VMServiceScrape` и `VMStaticScrape`.
-Ресурсы выбираются во всех namespace по метке `monitoring: enabled`.
-Через `VMServiceScrape` собираются `kube-state-metrics`, `victoriametrics`,
-`oauth2-proxy`, `athens`, `zot` и `vmagent`; Service обнаруживается по меткам,
-а метрики забираются с его endpoints. `VMStaticScrape` задаёт адрес явно и
-используется там, где у Service нет лейблов для селектора: `local-ai`,
-`home-assistant`, `uptime-kuma`, `forgejo`, `technitium`. Для `gatus`
-Kubernetes discovery и перенос меток endpoints описаны непосредственно в
-дополнительном scrape-конфиге. Для discovery ServiceAccount vmagent использует
-собственный `ClusterRole` `vmagent-discovery` с доступом на чтение объектов по
-всему кластеру. Доступ к Secret конфигурации ограничен отдельной Role в
-namespace `monitoring`.
+дополнительных scrape jobs и выбранных `VMServiceScrape`. Ресурсы выбираются
+во всех namespace по метке `monitoring: enabled`. Через `VMServiceScrape`
+собираются `kube-state-metrics`, `victoriametrics`, `oauth2-proxy`, `athens`,
+`zot`, `vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo` и
+`technitium`; Service обнаруживается по меткам, а метрики забираются с его
+endpoints. У `local-ai`, `home-assistant`, `uptime-kuma` и `technitium` метка
+`app` стоит на самом Service; у `forgejo` Service размечен чартом, а имя job
+задано через `jobLabel`. Для `gatus` Kubernetes discovery и перенос меток
+endpoints описаны непосредственно в дополнительном scrape-конфиге. Для
+discovery ServiceAccount vmagent использует собственный `ClusterRole`
+`vmagent-discovery` с доступом на чтение объектов по всему кластеру. Доступ к
+Secret конфигурации ограничен отдельной Role в namespace `monitoring`.
 
 Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml`
-и **секретов не содержит**. Креды целей на `VMStaticScrape` заданы ссылками на
+и **секретов не содержит**. Креды целей на `VMServiceScrape` заданы ссылками на
 Secret: оператор читает их и вставляет значения в генерируемый Secret
 `vmagent-main`. Для оставшихся в `scrape.yml` целей значения кредов
 подставляются vmagent из окружения по ссылкам `%{VAR}` (env-подстановка в
@@ -46,7 +46,7 @@ Secret: оператор читает их и вставляет значени�
 `gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`,
 `talk-hpb`, `longhorn`, `trivy-operator` (без аутентификации);
 `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`, `technitium`
-(`VMStaticScrape`, креды из Secret);
+(`VMServiceScrape`, креды из Secret);
 `navidrome`, `dawarich`, `stalwart` (креды из окружения).
 
 cert-manager скрейпится отдельными job'ами (`cert-manager`,
@@ -77,7 +77,7 @@ Retention, порог свободного места и размер тома �
 `forgejo`, `technitium`, `mailserver`, `local-ai`, `home-assistant`,
 `navidrome`. Источник правды — Vault; в кластере каждый кред лежит в своём
 Secret, и под каждый отдельная строка в политике `app/vmagent`. Для целей на
-`VMStaticScrape` оператор вставляет значение в генерируемый Secret
+`VMServiceScrape` оператор вставляет значение в генерируемый Secret
 `vmagent-main` и перечитывает его при периодическом resync (по умолчанию раз в
 минуту), поэтому ротация в Vault доезжает до vmagent без ручных действий.
 
