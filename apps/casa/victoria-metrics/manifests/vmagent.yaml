@@ -44,23 +44,8 @@ spec:
         configMapKeyRef:
           name: homelab-config
           key: TZ
-    - name: DOMAIN
-      valueFrom:
-        configMapKeyRef:
-          name: homelab-config
-          key: DOMAIN
     - name: NAVIDROME_SECRET_METRICS_PATH
       valueFrom:
         secretKeyRef:
           name: vmagent-navidrome
           key: NAVIDROME_SECRET_METRICS_PATH
-    - name: DAWARICH_METRICS_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: vmagent-dawarich
-          key: DAWARICH_METRICS_PASSWORD
-    - name: STALWART_METRICS_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: vmagent-mailserver
-          key: STALWART_METRICS_PASSWORD

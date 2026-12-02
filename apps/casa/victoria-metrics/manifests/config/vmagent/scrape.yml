@@ -230,36 +230,14 @@
 
   # Приложения с аутентификацией (креды из окружения).
 
-  # Секретный путь метрик Navidrome (ND_PROMETHEUS_ENABLED).
+  # Секретный путь метрик Navidrome (ND_PROMETHEUS_ENABLED). Путь нельзя
+  # передать через VMServiceScrape: в CRD `path` — литерал, ссылки на Secret
+  # для него нет.
   - job_name: navidrome
     metrics_path: /metrics_%{NAVIDROME_SECRET_METRICS_PATH}
     static_configs:
       - targets:
           - navidrome.navidrome.svc.cluster.local
-
-  # Dawarich проверяет Host по APPLICATION_HOSTS и редиректит не-https на
-  # публичный URL, поэтому имя и схему передаём заголовками, а не адресом.
-  - job_name: dawarich
-    metrics_path: /metrics
-    basic_auth:
-      username: netdata
-      password: "%{DAWARICH_METRICS_PASSWORD}"
-    headers:
-      - "Host: dawarich.%{DOMAIN}"
-      - "X-Forwarded-Proto: https"
-    static_configs:
-      - targets:
-          - dawarich.dawarich.svc.cluster.local:80
-
-  # Stalwart (почта): Telemetry → Metrics → Prometheus, basic auth.
-  - job_name: stalwart
-    metrics_path: /metrics/prometheus
-    basic_auth:
-      username: metrics
-      password: "%{STALWART_METRICS_PASSWORD}"
-    static_configs:
-      - targets:
-          - mailserver.mailserver.svc.cluster.local
 
   # CNPG: встроенный экспортёр instance-manager отдаёт /metrics на порту
   # metrics (9187) каждого пода кластера; цели находятся service discovery

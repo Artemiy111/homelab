@@ -25,15 +25,19 @@ Netdata скрейпится только за метриками хоста и 
 дополнительных scrape jobs и выбранных `VMServiceScrape`. Ресурсы выбираются
 во всех namespace по метке `monitoring: enabled`. Через `VMServiceScrape`
 собираются `kube-state-metrics`, `victoriametrics`, `oauth2-proxy`, `athens`,
-`zot`, `vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo` и
-`technitium`; Service обнаруживается по меткам, а метрики забираются с его
-endpoints. У `local-ai`, `home-assistant`, `uptime-kuma` и `technitium` метка
-`app` стоит на самом Service; у `forgejo` Service размечен чартом, а имя job
-задано через `jobLabel`. Для `home-assistant` выбран `discoveryRole: service`:
-под работает в hostNetwork, endpoint — адрес узла, до которого из пода vmagent
-нет маршрута, поэтому скрейп идёт через ClusterIP Service. Для `gatus`
-Kubernetes discovery и перенос меток endpoints описаны непосредственно в
-дополнительном scrape-конфиге. Для
+`zot`, `vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`,
+`technitium`, `dawarich` и `stalwart`; Service обнаруживается по меткам, а
+метрики забираются с его endpoints. У `local-ai`, `home-assistant`,
+`uptime-kuma`, `technitium`, `dawarich` и `stalwart` метка `app` стоит на самом
+Service; у `forgejo` Service размечен чартом, а имя job задано через `jobLabel`.
+Для `home-assistant` выбран `discoveryRole: service`: под работает в
+hostNetwork, endpoint — адрес узла, до которого из пода vmagent нет маршрута,
+поэтому скрейп идёт через ClusterIP Service. `dawarich` проверяет `Host` по
+`APPLICATION_HOSTS`, поэтому домен и схема передаются заголовками
+(`vm_scrape_params.headers`). У `stalwart` Service называется `mailserver`, а
+имя job сохранено прежним через `relabelConfigs` (`target_label: job`). Для
+`gatus` Kubernetes discovery и перенос меток endpoints описаны непосредственно
+в дополнительном scrape-конфиге. Для
 discovery ServiceAccount vmagent использует собственный `ClusterRole`
 `vmagent-discovery` с доступом на чтение объектов по всему кластеру. Доступ к
 Secret конфигурации ограничен отдельной Role в namespace `monitoring`.
@@ -48,9 +52,9 @@ Secret: оператор читает их и вставляет значени�
 Цели: `victoriametrics`, `vmagent`, `traefik`, `authentik`,
 `gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`,
 `talk-hpb`, `longhorn`, `trivy-operator` (без аутентификации);
-`local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`, `technitium`
-(`VMServiceScrape`, креды из Secret);
-`navidrome`, `dawarich`, `stalwart` (креды из окружения).
+`local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`, `technitium`,
+`dawarich`, `stalwart` (`VMServiceScrape`, креды из Secret);
+`navidrome` (секретный путь метрик, креды из окружения).
 
 cert-manager скрейпится отдельными job'ами (`cert-manager`,
 `cert-manager-webhook`, `cert-manager-cainjector`) по Service'ам.
@@ -83,6 +87,11 @@ Secret, и под каждый отдельная строка в политик
 `VMServiceScrape` оператор вставляет значение в генерируемый Secret
 `vmagent-main` и перечитывает его при периодическом resync (по умолчанию раз в
 минуту), поэтому ротация в Vault доезжает до vmagent без ручных действий.
+
+`basicAuth.username` в CRD — тоже `SecretKeySelector`, литерал там не
+принимается. Имя пользователя при этом не credential: у `dawarich` и `stalwart`
+оно лежит в манифесте, в Secret `vmagent-scrape-users`. Пароли остаются в
+Vault.
 
 ## Алёрты
 

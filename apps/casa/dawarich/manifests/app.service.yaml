@@ -5,6 +5,8 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
   name: dawarich
   namespace: dawarich
+  labels:
+    app: dawarich
 spec:
   type: ClusterIP
   selector:

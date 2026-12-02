@@ -194,3 +194,57 @@ spec:
         credentials:
           name: vmagent-technitium
           key: TECHNITIUM_METRICS_TOKEN
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: dawarich
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [dawarich]
+  selector:
+    matchLabels:
+      app: dawarich
+  endpoints:
+    - port: http
+      basicAuth:
+        username:
+          name: vmagent-scrape-users
+          key: dawarich
+        password:
+          name: vmagent-dawarich
+          key: DAWARICH_METRICS_PASSWORD
+      vm_scrape_params:
+        headers:
+          - "Host: dawarich.biplane.casa"
+          - "X-Forwarded-Proto: https"
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: stalwart
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [mailserver]
+  selector:
+    matchLabels:
+      app: mailserver
+  endpoints:
+    - port: http
+      path: /metrics/prometheus
+      basicAuth:
+        username:
+          name: vmagent-scrape-users
+          key: stalwart
+        password:
+          name: vmagent-mailserver
+          key: STALWART_METRICS_PASSWORD
+      relabelConfigs:
+        - target_label: job
+          replacement: stalwart
