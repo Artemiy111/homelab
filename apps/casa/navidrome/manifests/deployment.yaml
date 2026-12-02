@@ -36,11 +36,6 @@ spec:
             - configMapRef:
                 name: homelab-config
           env:
-            - name: NAVIDROME_METRICS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: navidrome-metrics-path
-                  key: password
             - name: ND_DATAFOLDER
               value: /data
             - name: ND_MUSICFOLDER
@@ -55,7 +50,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: navidrome-metrics-path
-                  key: NAVIDROME_METRICS_PASSWORD
+                  key: password
           startupProbe:
             failureThreshold: 18
             httpGet:
