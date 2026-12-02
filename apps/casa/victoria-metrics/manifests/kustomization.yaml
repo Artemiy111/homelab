@@ -11,6 +11,7 @@ resources:
   - vmagent.yaml
   - vmagent.service.yaml
   - vmservicescrape.yaml
+  - vmstaticscrape.yaml
   - vmdata.pvc.yaml
 secretGenerator:
   - name: vmagent-scrape

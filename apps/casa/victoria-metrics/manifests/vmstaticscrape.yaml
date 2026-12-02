@@ -1,0 +1,88 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: local-ai
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  jobName: local-ai
+  targetEndpoints:
+    - targets:
+        - local-ai.local-ai.svc.cluster.local
+      authorization:
+        credentials:
+          name: vmagent-local-ai
+          key: LOCALAI_API_KEY
+      vm_scrape_params:
+        disable_compression: true
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: home-assistant
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  jobName: home-assistant
+  targetEndpoints:
+    - targets:
+        - home-assistant.home-assistant.svc.cluster.local
+      path: /api/prometheus
+      authorization:
+        credentials:
+          name: vmagent-home-assistant
+          key: HOME_ASSISTANT_TOKEN
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: uptime-kuma
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  jobName: uptime-kuma
+  targetEndpoints:
+    - targets:
+        - uptime-kuma.uptime-kuma.svc.cluster.local
+      basicAuth:
+        password:
+          name: vmagent-uptime-kuma
+          key: UPTIME_KUMA_METRICS_API_KEY
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: forgejo
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  jobName: forgejo
+  targetEndpoints:
+    - targets:
+        - forgejo-http.forgejo.svc.cluster.local
+      authorization:
+        credentials:
+          name: vmagent-forgejo
+          key: FORGEJO_METRICS_TOKEN
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: technitium
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  jobName: technitium
+  targetEndpoints:
+    - targets:
+        - technitium.technitium.svc.cluster.local
+      path: /api/dashboard/metrics/text
+      authorization:
+        credentials:
+          name: vmagent-technitium
+          key: TECHNITIUM_METRICS_TOKEN
