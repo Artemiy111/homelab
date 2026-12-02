@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: victoriametrics
   namespace: monitoring
+  labels:
+    app: victoriametrics
 spec:
   type: ClusterIP
   selector:

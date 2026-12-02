@@ -10,6 +10,7 @@ resources:
   - vmagent-rbac.yaml
   - vmagent.yaml
   - vmagent.service.yaml
+  - vmservicescrape.yaml
   - vmdata.pvc.yaml
 secretGenerator:
   - name: vmagent-scrape

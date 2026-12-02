@@ -24,6 +24,8 @@ Netdata скрейпится только за метриками хоста и 
 Оператор управляет vmagent через `VMAgent` и собирает его конфигурацию из
 дополнительных scrape jobs и выбранных `VMServiceScrape`. Ресурсы
 `VMServiceScrape` выбираются во всех namespace по метке `monitoring: enabled`.
+Через `VMServiceScrape` собираются `kube-state-metrics` и `victoriametrics`;
+Service обнаруживается по меткам, а метрики забираются с его endpoints.
 
 Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml` и **секретов не
 содержит**. Значения кредов подставляются vmagent из окружения по ссылкам

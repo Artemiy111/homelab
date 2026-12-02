@@ -1,0 +1,34 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: kube-state-metrics
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kube-state-metrics
+      app.kubernetes.io/instance: kube-state-metrics
+  endpoints:
+    - port: http
+      relabelConfigs:
+        - targetLabel: job
+          replacement: kube-state-metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: victoriametrics
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: victoriametrics
+  endpoints:
+    - port: vm
+      relabelConfigs:
+        - targetLabel: job
+          replacement: victoriametrics

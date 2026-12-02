@@ -8,12 +8,6 @@
       - targets:
           - node-exporter.monitoring.svc.cluster.local:9100
 
-  # Состояние объектов кластера (kube_*): реплики, статусы Pod, Job, PVC.
-  - job_name: kube-state-metrics
-    static_configs:
-      - targets:
-          - kube-state-metrics.monitoring.svc.cluster.local:8080
-
   # kubelet и встроенный в него cAdvisor: ресурсы контейнеров и Pod'ов
   # (container_*). Цели находятся через service discovery (role: node) — по
   # одной на каждую ноду, поэтому кластер может расти. kubelet на :10250
@@ -51,12 +45,6 @@
         regex: "(.+)"
         target_label: __address__
         replacement: "${1}:10250"
-
-  # Собственные метрики стека.
-  - job_name: victoriametrics
-    static_configs:
-      - targets:
-          - victoriametrics.monitoring.svc.cluster.local:8428
 
   - job_name: vmagent
     static_configs:
