@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: node-exporter
   namespace: monitoring
+  labels:
+    app: node-exporter
 spec:
   type: ClusterIP
   selector:

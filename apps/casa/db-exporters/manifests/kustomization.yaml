@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - mysql.exporters.yaml
   - redis.exporters.yaml
+  - vmscrapeservice.yaml

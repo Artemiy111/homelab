@@ -1,9 +1,8 @@
 # DB exporters
 
 Prometheus-экспортеры для баз homelab, которые ещё не переехали в CloudNativePG:
-по одному маленькому поду на каждый инстанс. Метрики забирает vmagent (job'ы
-`postgres`, `redis`, `mysql` в `apps/casa/victoria-metrics/manifests/config/vmagent/scrape.yml`)
-и пишет в VictoriaMetrics.
+по одному маленькому поду на каждый инстанс. Метрики собирает vmagent через
+`VMServiceScrape` каждого экспортёра и пишет в VictoriaMetrics.
 
 Каждый экспортер живёт в namespace своего сервиса.
 

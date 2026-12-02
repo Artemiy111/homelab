@@ -1,0 +1,111 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: dawarich-redis-exporter
+  namespace: dawarich
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: dawarich-redis-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: element-valkey-exporter
+  namespace: element
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: element-valkey-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: glitchtip-valkey-exporter
+  namespace: glitchtip
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: glitchtip-valkey-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: immich-valkey-exporter
+  namespace: immich
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: immich-valkey-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: nextcloud-redis-exporter
+  namespace: nextcloud
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: nextcloud-redis-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: paperless-broker-exporter
+  namespace: paperless
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: paperless-broker-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: sure-redis-exporter
+  namespace: sure
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: sure-redis-exporter
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: uptime-kuma-mariadb-exporter
+  namespace: uptime-kuma
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: uptime-kuma-mariadb-exporter
+  endpoints:
+    - port: metrics

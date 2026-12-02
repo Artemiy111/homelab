@@ -8,7 +8,6 @@
 Дублирует часть того, что уже собирает netdata, но `node_*` — это то, на что
 написаны готовые Grafana-дашборды и Prometheus-правила.
 
-Скрейпится vmagent'ом (job `node-exporter` в
-`apps/casa/victoria-metrics/manifests/config/vmagent/scrape.yml`).
+vmagent обнаруживает каждый под через `VMServiceScrape` и Service.
 
 Проверка — в `RUNBOOK.md`.

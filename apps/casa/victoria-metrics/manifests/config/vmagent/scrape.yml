@@ -3,11 +3,6 @@
       - targets:
           - https://demo.promlabs.com/metrics
 
-  - job_name: node-exporter
-    static_configs:
-      - targets:
-          - node-exporter.monitoring.svc.cluster.local:9100
-
   # kubelet и встроенный в него cAdvisor: ресурсы контейнеров и Pod'ов
   # (container_*). Цели находятся через service discovery (role: node) — по
   # одной на каждую ноду, поэтому кластер может расти. kubelet на :10250
@@ -178,26 +173,6 @@
       - source_labels: [datname]
         regex: "template0|template1|postgres|app"
         action: drop
-
-  # Базы вне CNPG: экспортёры по одному на инстанс (apps/casa/db-exporters).
-  # instance = адрес цели, т.е. какая это база. PostgreSQL-экспортёров больше
-  # нет: все базы переехали в CNPG, метрики отдаёт встроенный instance-manager
-  # (job `cnpg` выше).
-  - job_name: redis
-    static_configs:
-      - targets:
-          - dawarich-redis-exporter.dawarich.svc.cluster.local:9121
-          - element-valkey-exporter.element.svc.cluster.local:9121
-          - glitchtip-valkey-exporter.glitchtip.svc.cluster.local:9121
-          - immich-valkey-exporter.immich.svc.cluster.local:9121
-          - nextcloud-redis-exporter.nextcloud.svc.cluster.local:9121
-          - paperless-broker-exporter.paperless.svc.cluster.local:9121
-          - sure-redis-exporter.sure.svc.cluster.local:9121
-
-  - job_name: mysql
-    static_configs:
-      - targets:
-          - uptime-kuma-mariadb-exporter.uptime-kuma.svc.cluster.local:9104
 
   - job_name: loki
     static_configs:

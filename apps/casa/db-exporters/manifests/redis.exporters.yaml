@@ -63,6 +63,8 @@ kind: Service
 metadata:
   name: dawarich-redis-exporter
   namespace: dawarich
+  labels:
+    app: dawarich-redis-exporter
 spec:
   type: ClusterIP
   selector:
@@ -137,6 +139,8 @@ kind: Service
 metadata:
   name: element-valkey-exporter
   namespace: element
+  labels:
+    app: element-valkey-exporter
 spec:
   type: ClusterIP
   selector:
@@ -211,6 +215,8 @@ kind: Service
 metadata:
   name: glitchtip-valkey-exporter
   namespace: glitchtip
+  labels:
+    app: glitchtip-valkey-exporter
 spec:
   type: ClusterIP
   selector:
@@ -285,6 +291,8 @@ kind: Service
 metadata:
   name: immich-valkey-exporter
   namespace: immich
+  labels:
+    app: immich-valkey-exporter
 spec:
   type: ClusterIP
   selector:
@@ -359,6 +367,8 @@ kind: Service
 metadata:
   name: nextcloud-redis-exporter
   namespace: nextcloud
+  labels:
+    app: nextcloud-redis-exporter
 spec:
   type: ClusterIP
   selector:
@@ -433,6 +443,8 @@ kind: Service
 metadata:
   name: paperless-broker-exporter
   namespace: paperless
+  labels:
+    app: paperless-broker-exporter
 spec:
   type: ClusterIP
   selector:
@@ -507,6 +519,8 @@ kind: Service
 metadata:
   name: sure-redis-exporter
   namespace: sure
+  labels:
+    app: sure-redis-exporter
 spec:
   type: ClusterIP
   selector:

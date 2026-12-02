@@ -69,6 +69,8 @@ kind: Service
 metadata:
   name: uptime-kuma-mariadb-exporter
   namespace: uptime-kuma
+  labels:
+    app: uptime-kuma-mariadb-exporter
 spec:
   type: ClusterIP
   selector:
