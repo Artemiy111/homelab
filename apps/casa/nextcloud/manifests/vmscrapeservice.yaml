@@ -1,19 +1,17 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: jellyfin
-  namespace: jellyfin
+  name: nextcloud
+  namespace: nextcloud
   labels:
     monitoring: enabled
 spec:
   discoveryRole: service
   selector:
     matchLabels:
-      app: jellyfin-exporter
+      app: nextcloud-exporter
   endpoints:
     - port: metrics
       relabelConfigs:
-        - target_label: __address__
-          replacement: jellyfin-exporter.jellyfin.svc.cluster.local:9594
         - target_label: job
-          replacement: jellyfin
+          replacement: nextcloud

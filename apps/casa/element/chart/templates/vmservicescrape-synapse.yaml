@@ -13,6 +13,3 @@ spec:
   endpoints:
     - port: metrics
       path: /_synapse/metrics
-      relabelConfigs:
-        - target_label: __address__
-          replacement: synapse.element.svc.cluster.local:9009

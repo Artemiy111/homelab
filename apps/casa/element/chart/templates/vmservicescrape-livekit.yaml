@@ -12,6 +12,3 @@ spec:
       app: livekit
   endpoints:
     - port: metrics
-      relabelConfigs:
-        - target_label: __address__
-          replacement: livekit.element.svc.cluster.local:6789

@@ -1,17 +1,14 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: authentik
-  namespace: authentik
+  name: talk-hpb
+  namespace: talk-hpb
   labels:
     monitoring: enabled
 spec:
   discoveryRole: service
   selector:
     matchLabels:
-      app: authentik
+      app: talk-hpb
   endpoints:
     - port: metrics
-      relabelConfigs:
-        - target_label: __address__
-          replacement: authentik.authentik.svc.cluster.local:9300

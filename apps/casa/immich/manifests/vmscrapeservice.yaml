@@ -1,17 +1,14 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: talk-hpb
-  namespace: talk-hpb
+  name: immich
+  namespace: immich
   labels:
     monitoring: enabled
 spec:
   discoveryRole: service
   selector:
     matchLabels:
-      app: talk-hpb
+      app: immich
   endpoints:
     - port: metrics
-      relabelConfigs:
-        - target_label: __address__
-          replacement: talk-hpb.talk-hpb.svc.cluster.local:9105
