@@ -36,11 +36,11 @@ spec:
             - configMapRef:
                 name: homelab-config
           env:
-            - name: NAVIDROME_SECRET_METRICS_PATH
+            - name: NAVIDROME_METRICS_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: navidrome-metrics-path
-                  key: NAVIDROME_SECRET_METRICS_PATH
+                  key: NAVIDROME_METRICS_PASSWORD
             - name: ND_DATAFOLDER
               value: /data
             - name: ND_MUSICFOLDER
@@ -51,8 +51,11 @@ spec:
               value: "false"
             - name: ND_PROMETHEUS_ENABLED
               value: "true"
-            - name: ND_PROMETHEUS_METRICSPATH
-              value: "/metrics_$(NAVIDROME_SECRET_METRICS_PATH)"
+            - name: ND_PROMETHEUS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navidrome-metrics-path
+                  key: NAVIDROME_METRICS_PASSWORD
           startupProbe:
             failureThreshold: 18
             httpGet:

@@ -44,8 +44,3 @@ spec:
         configMapKeyRef:
           name: homelab-config
           key: TZ
-    - name: NAVIDROME_SECRET_METRICS_PATH
-      valueFrom:
-        secretKeyRef:
-          name: vmagent-navidrome
-          key: NAVIDROME_SECRET_METRICS_PATH

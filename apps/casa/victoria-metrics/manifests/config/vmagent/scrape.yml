@@ -228,16 +228,8 @@
       - targets:
           - nextcloud-exporter.nextcloud.svc.cluster.local:9205
 
-  # Приложения с аутентификацией (креды из окружения).
-
-  # Секретный путь метрик Navidrome (ND_PROMETHEUS_ENABLED). Путь нельзя
-  # передать через VMServiceScrape: в CRD `path` — литерал, ссылки на Secret
-  # для него нет.
-  - job_name: navidrome
-    metrics_path: /metrics_%{NAVIDROME_SECRET_METRICS_PATH}
-    static_configs:
-      - targets:
-          - navidrome.navidrome.svc.cluster.local
+  # Приложения с аутентификацией собраны через VMServiceScrape, в этом файле
+  # их нет.
 
   # CNPG: встроенный экспортёр instance-manager отдаёт /metrics на порту
   # metrics (9187) каждого пода кластера; цели находятся service discovery

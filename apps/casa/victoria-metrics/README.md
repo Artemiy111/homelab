@@ -26,18 +26,20 @@ Netdata скрейпится только за метриками хоста и 
 во всех namespace по метке `monitoring: enabled`. Через `VMServiceScrape`
 собираются `kube-state-metrics`, `victoriametrics`, `oauth2-proxy`, `athens`,
 `zot`, `vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`,
-`technitium`, `dawarich` и `stalwart`; Service обнаруживается по меткам, а
-метрики забираются с его endpoints. У `local-ai`, `home-assistant`,
-`uptime-kuma`, `technitium`, `dawarich` и `stalwart` метка `app` стоит на самом
-Service; у `forgejo` Service размечен чартом, а имя job задано через `jobLabel`.
-Для `home-assistant` выбран `discoveryRole: service`: под работает в
-hostNetwork, endpoint — адрес узла, до которого из пода vmagent нет маршрута,
-поэтому скрейп идёт через ClusterIP Service. `dawarich` проверяет `Host` по
-`APPLICATION_HOSTS`, поэтому домен и схема передаются заголовками
+`technitium`, `dawarich`, `stalwart` и `navidrome`; Service обнаруживается по
+меткам, а метрики забираются с его endpoints. У `local-ai`, `home-assistant`,
+`uptime-kuma`, `technitium`, `dawarich`, `stalwart` и `navidrome` метка `app`
+стоит на самом Service; у `forgejo` Service размечен чартом, а имя job задано
+через `jobLabel`. Для `home-assistant` выбран `discoveryRole: service`: под
+работает в hostNetwork, endpoint — адрес узла, до которого из пода vmagent нет
+маршрута, поэтому скрейп идёт через ClusterIP Service. `dawarich` проверяет
+`Host` по `APPLICATION_HOSTS`, поэтому домен и схема передаются заголовками
 (`vm_scrape_params.headers`). У `stalwart` Service называется `mailserver`, а
-имя job сохранено прежним через `relabelConfigs` (`target_label: job`). Для
-`gatus` Kubernetes discovery и перенос меток endpoints описаны непосредственно
-в дополнительном scrape-конфиге. Для
+имя job сохранено прежним через `relabelConfigs` (`target_label: job`).
+`navidrome` отдаёт метрики на `/metrics` под basic auth (`ND_PROMETHEUS_PASSWORD`,
+пользователь фиксированный — `navidrome`). Для `gatus` Kubernetes discovery и
+перенос меток endpoints описаны непосредственно в дополнительном
+scrape-конфиге. Для
 discovery ServiceAccount vmagent использует собственный `ClusterRole`
 `vmagent-discovery` с доступом на чтение объектов по всему кластеру. Доступ к
 Secret конфигурации ограничен отдельной Role в namespace `monitoring`.
@@ -45,16 +47,14 @@ Secret конфигурации ограничен отдельной Role в na
 Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml`
 и **секретов не содержит**. Креды целей на `VMServiceScrape` заданы ссылками на
 Secret: оператор читает их и вставляет значения в генерируемый Secret
-`vmagent-main`. Для оставшихся в `scrape.yml` целей значения кредов
-подставляются vmagent из окружения по ссылкам `%{VAR}` (env-подстановка в
-`-promscrape.config`); окружение приходит из k8s Secrets и ConfigMap.
+`vmagent-main`. Подстановок `%{VAR}` из окружения в `scrape.yml` нет; в
+`extraEnvs` VMAgent остаётся только `TZ`.
 
 Цели: `victoriametrics`, `vmagent`, `traefik`, `authentik`,
 `gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`,
 `talk-hpb`, `longhorn`, `trivy-operator` (без аутентификации);
 `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`, `technitium`,
-`dawarich`, `stalwart` (`VMServiceScrape`, креды из Secret);
-`navidrome` (секретный путь метрик, креды из окружения).
+`dawarich`, `stalwart`, `navidrome` (`VMServiceScrape`, креды из Secret).
 
 cert-manager скрейпится отдельными job'ами (`cert-manager`,
 `cert-manager-webhook`, `cert-manager-cainjector`) по Service'ам.
@@ -89,9 +89,14 @@ Secret, и под каждый отдельная строка в политик
 минуту), поэтому ротация в Vault доезжает до vmagent без ручных действий.
 
 `basicAuth.username` в CRD — тоже `SecretKeySelector`, литерал там не
-принимается. Имя пользователя при этом не credential: у `dawarich` и `stalwart`
-оно лежит в манифесте, в Secret `vmagent-scrape-users`. Пароли остаются в
-Vault.
+принимается. Имя пользователя при этом не credential: у `dawarich`, `stalwart`
+и `navidrome` оно лежит в манифесте, в Secret `vmagent-scrape-users`. Пароли
+остаются в Vault.
+
+`navidrome` держит в том же пути Vault, что и раньше
+(`navidrome/@monitoring/navidrome-metrics-path`), пароль метрик в ключе
+`NAVIDROME_METRICS_PASSWORD`. Ключ `NAVIDROME_SECRET_METRICS_PATH` больше не
+используется: путь метрик теперь обычный `/metrics`, защищённый basic auth.
 
 ## Алёрты
 
