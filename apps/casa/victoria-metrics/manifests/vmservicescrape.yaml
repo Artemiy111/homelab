@@ -26,3 +26,65 @@ spec:
       app: victoriametrics
   endpoints:
     - port: vm
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: oauth2-proxy
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [oauth2-proxy]
+  selector:
+    matchLabels:
+      app: oauth2-proxy
+  endpoints:
+    - port: metrics
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: athens
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [athens]
+  selector:
+    matchLabels:
+      app: athens
+  endpoints:
+    - port: http
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: zot
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [zot]
+  selector:
+    matchLabels:
+      app: zot
+  endpoints:
+    - port: http
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: vmagent
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  selector:
+    matchLabels:
+      app: vmagent
+  endpoints:
+    - port: http

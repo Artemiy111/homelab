@@ -24,8 +24,10 @@ Netdata скрейпится только за метриками хоста и 
 Оператор управляет vmagent через `VMAgent` и собирает его конфигурацию из
 дополнительных scrape jobs и выбранных `VMServiceScrape`. Ресурсы
 `VMServiceScrape` выбираются во всех namespace по метке `monitoring: enabled`.
-Через `VMServiceScrape` собираются `kube-state-metrics` и `victoriametrics`;
-Service обнаруживается по меткам, а метрики забираются с его endpoints.
+Через `VMServiceScrape` собираются `kube-state-metrics`, `victoriametrics`,
+`oauth2-proxy`, `athens`, `zot` и `vmagent`; Service обнаруживается по меткам,
+а метрики забираются с его endpoints. Для `gatus` Kubernetes discovery и
+перенос меток endpoints описаны непосредственно в дополнительном scrape-конфиге.
 
 Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml` и **секретов не
 содержит**. Значения кредов подставляются vmagent из окружения по ссылкам
@@ -33,7 +35,7 @@ Service обнаруживается по меткам, а метрики заб
 Secrets и ConfigMap.
 
 Цели: `victoriametrics`, `vmagent`, `traefik`, `authentik`,
-`gatus`, `synapse`, `immich`, `livekit`, `tempo`, `athens`, `glitchtip`, `zot`,
+`gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`,
 `talk-hpb`, `longhorn`, `trivy-operator` (без аутентификации);
 `uptime-kuma`, `navidrome`, `dawarich`, `forgejo`, `technitium`, `stalwart`
 (креды из Secrets).
