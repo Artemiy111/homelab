@@ -1,0 +1,72 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMSingle
+metadata:
+  name: main
+  namespace: monitoring
+spec:
+  paused: true
+  replicaCount: 1
+  enableServiceLinks: false
+  disableSelfServiceScrape: true
+  retentionPeriod: 30d
+  storageDataPath: /data
+  volumes:
+    - name: vmdata
+      persistentVolumeClaim:
+        claimName: victoriametrics-vmdata
+  volumeMounts:
+    - name: vmdata
+      mountPath: /data
+  podMetadata:
+    labels:
+      app: victoriametrics
+  image:
+    repository: victoriametrics/victoria-metrics
+    tag: v1.150.0@sha256:54467c7764a3e6579199af1914bb779f01ce32265cd552eb5ae0d4f8a2b80a97
+  extraArgs:
+    storage.minFreeDiskSpaceBytes: 2GiB
+  extraEnvs:
+    - name: TZ
+      valueFrom:
+        configMapKeyRef:
+          name: homelab-config
+          key: TZ
+  securityContext:
+    fsGroup: 1000
+    runAsUser: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+  startupProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 10
+    failureThreshold: 18
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
