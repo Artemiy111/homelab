@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: coturn
+  namespace: element
+  labels:
+    monitoring: enabled
+spec:
+  discoveryRole: service
+  selector:
+    matchLabels:
+      app: element-turn
+  endpoints:
+    - port: metrics
+      relabelConfigs:
+        - target_label: job
+          replacement: coturn

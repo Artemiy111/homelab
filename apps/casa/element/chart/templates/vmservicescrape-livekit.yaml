@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: livekit
+  namespace: element
+  labels:
+    monitoring: enabled
+spec:
+  discoveryRole: service
+  selector:
+    matchLabels:
+      app: livekit
+  endpoints:
+    - port: metrics

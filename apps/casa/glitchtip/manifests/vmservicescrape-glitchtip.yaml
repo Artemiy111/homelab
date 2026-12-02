@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: glitchtip
+  namespace: glitchtip
+  labels:
+    monitoring: enabled
+spec:
+  discoveryRole: service
+  selector:
+    matchLabels:
+      app: glitchtip
+  endpoints:
+    - port: http

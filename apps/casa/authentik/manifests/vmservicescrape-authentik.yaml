@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: authentik
+  namespace: authentik
+  labels:
+    monitoring: enabled
+spec:
+  discoveryRole: service
+  selector:
+    matchLabels:
+      app: authentik
+  endpoints:
+    - port: metrics

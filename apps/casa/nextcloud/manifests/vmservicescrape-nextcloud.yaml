@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: nextcloud
+  namespace: nextcloud
+  labels:
+    monitoring: enabled
+spec:
+  discoveryRole: service
+  selector:
+    matchLabels:
+      app: nextcloud-exporter
+  endpoints:
+    - port: metrics
+      relabelConfigs:
+        - target_label: job
+          replacement: nextcloud

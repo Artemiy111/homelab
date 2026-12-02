@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+  labels:
+    monitoring: enabled
+spec:
+  discoveryRole: service
+  selector:
+    matchLabels:
+      app: jellyfin-exporter
+  endpoints:
+    - port: metrics
+      relabelConfigs:
+        - target_label: job
+          replacement: jellyfin
