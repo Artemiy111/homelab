@@ -87,3 +87,9 @@ spec:
     - group: rbac.authorization.k8s.io
       kind: ClusterRoleBinding
       name: vmagent-node-metrics
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: vmagent-discovery
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: vmagent-discovery
