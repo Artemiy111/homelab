@@ -5,7 +5,6 @@ metadata:
   namespace: monitoring
 spec:
   replicaCount: 1
-  port: "8428"
   enableServiceLinks: false
   disableSelfServiceScrape: true
   retentionPeriod: 30d

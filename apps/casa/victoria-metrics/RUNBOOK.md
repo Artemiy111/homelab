@@ -6,7 +6,7 @@
 
 ```sh
 kubectl exec deploy/vmsingle-main -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/query?query=up' | grep -o '"job":"[^"]*"'
+  'http://127.0.0.1:8429/api/v1/query?query=up' | grep -o '"job":"[^"]*"'
 ```
 
 HTTP-маршрут VMUI (ожидаем 302 на oauth2-proxy):
@@ -30,7 +30,7 @@ curl --resolve vm.${DOMAIN}:443:<node1-ip> \
 
 ```sh
 kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/query?query=vm_data_size_bytes'
+  'http://127.0.0.1:8429/api/v1/query?query=vm_data_size_bytes'
 kubectl get pvc victoriametrics-vmdata -n monitoring
 ```
 
@@ -55,7 +55,7 @@ kubectl patch pvc victoriametrics-vmdata -n monitoring -p \
 
 ```sh
 kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/query?query=vm_pending_rows'
+  'http://127.0.0.1:8429/api/v1/query?query=vm_pending_rows'
 ```
 
 Смотреть, растёт ли `type="storage"` монотонно. Если да — места на диске уже
@@ -69,7 +69,7 @@ kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
 
 ```sh
 kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/query?query=vm_free_disk_space_bytes'
+  'http://127.0.0.1:8429/api/v1/query?query=vm_free_disk_space_bytes'
 ```
 
 Порядок действий: расширить PVC, дождаться `vm_storage_is_read_only == 0`,
@@ -83,7 +83,7 @@ kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
 
 ```sh
 kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/query?query=up'
+  'http://127.0.0.1:8429/api/v1/query?query=up'
 ```
 
 Для цели на CR сначала проверьте, что её вообще выбрал оператор: в статусе
