@@ -76,64 +76,6 @@
       - targets:
           - falco-metrics.falco.svc.cluster.local:8765
 
-  # Приложения, отдающие /metrics без аутентификации.
-  - job_name: authentik
-    static_configs:
-      - targets:
-          - authentik.authentik.svc.cluster.local:9300
-
-  - job_name: gatus
-    kubernetes_sd_configs:
-      - role: endpoints
-        namespaces:
-          names: [monitoring]
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_service_label_app]
-        action: keep
-        regex: gatus
-      - source_labels: [__meta_kubernetes_endpoint_port_name]
-        action: keep
-        regex: web
-      - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
-        regex: Node;(.*)
-        target_label: node
-      - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
-        regex: Pod;(.*)
-        target_label: pod
-      - source_labels: [__meta_kubernetes_pod_name]
-        target_label: pod
-      - source_labels: [__meta_kubernetes_pod_container_name]
-        target_label: container
-      - source_labels: [__meta_kubernetes_namespace]
-        target_label: namespace
-      - source_labels: [__meta_kubernetes_service_name]
-        target_label: service
-      - source_labels: [__meta_kubernetes_service_name]
-        target_label: job
-      - target_label: endpoint
-        replacement: web
-
-  - job_name: synapse
-    metrics_path: /_synapse/metrics
-    static_configs:
-      - targets:
-          - synapse.element.svc.cluster.local:9009
-
-  - job_name: immich
-    static_configs:
-      - targets:
-          - immich.immich.svc.cluster.local:8081
-
-  - job_name: livekit
-    static_configs:
-      - targets:
-          - livekit.element.svc.cluster.local:6789
-
-  - job_name: coturn
-    static_configs:
-      - targets:
-          - element-turn-metrics.element.svc.cluster.local:9641
-
   - job_name: grafana
     static_configs:
       - targets:
@@ -163,18 +105,6 @@
           # ручного Service, которого больше нет. Метрики отдаются без токена,
           # см. telemetry в listener (clusters/casa/argocd/platform/vault.yaml).
           - vault.vault.svc.cluster.local:8200
-
-  # Метрики включаются флагом/конфигом самого приложения, аутентификации нет.
-  - job_name: glitchtip
-    static_configs:
-      - targets:
-          - glitchtip.glitchtip.svc.cluster.local
-
-  - job_name: talk-hpb
-    metrics_path: /metrics
-    static_configs:
-      - targets:
-          - talk-hpb.talk-hpb.svc.cluster.local:9105
 
   # OTLP-приёмник: приложения, отдающие метрики push'ем, попадают сюда
   # (resource attributes в лейблах, напр. service_name="rustfs").
@@ -217,16 +147,6 @@
     static_configs:
       - targets:
           - otel-collector.monitoring.svc.cluster.local:8890
-
-  - job_name: jellyfin
-    static_configs:
-      - targets:
-          - jellyfin-exporter.jellyfin.svc.cluster.local:9594
-
-  - job_name: nextcloud
-    static_configs:
-      - targets:
-          - nextcloud-exporter.nextcloud.svc.cluster.local:9205
 
   # Приложения с аутентификацией собраны через VMServiceScrape, в этом файле
   # их нет.
