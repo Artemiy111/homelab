@@ -33,7 +33,7 @@ spec:
         homelab.io/beyla: enabled
       containers:
         - name: beyla
-          image: "grafana/beyla:3.44.0@sha256:c22dec367a4cfd9aa15bd1fe512f0fff1d83162eeeea8d98685056eace0bfad8"
+          image: "grafana/beyla:3.45.0@sha256:c8ed8460690bfbc3ae4a8016eaf16078a39a497aeafd39ad9fbd1c1862742acb"
           env:
             - name: BEYLA_CONFIG_PATH
               value: /config/beyla.yml
