@@ -9,6 +9,9 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: vault
+    matchExpressions:
+      - key: vault-internal
+        operator: DoesNotExist
   endpoints:
     - port: http
       path: /v1/sys/metrics
