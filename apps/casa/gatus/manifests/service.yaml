@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: gatus
   namespace: monitoring
+  labels:
+    app: gatus
 spec:
   type: ClusterIP
   selector:

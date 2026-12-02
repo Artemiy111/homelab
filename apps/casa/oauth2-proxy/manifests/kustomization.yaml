@@ -5,6 +5,7 @@ resources:
   - homelab-config.yaml
   - namespace.yaml
   - service.yaml
+  - vmagent-discovery.yaml
   - deployment.yaml
   - secure-headers.middleware.yaml
   - networkpolicy.yaml

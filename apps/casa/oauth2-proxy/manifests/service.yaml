@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: oauth2-proxy
   namespace: oauth2-proxy
+  labels:
+    app: oauth2-proxy
 spec:
   type: ClusterIP
   selector:
