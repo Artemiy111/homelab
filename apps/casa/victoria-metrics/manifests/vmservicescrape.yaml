@@ -266,8 +266,8 @@ spec:
     - port: http
       basicAuth:
         username:
-          name: vmagent-scrape-users
-          key: navidrome
+          name: vmagent-navidrome
+          key: username
         password:
           name: vmagent-navidrome
-          key: NAVIDROME_METRICS_PASSWORD
+          key: password

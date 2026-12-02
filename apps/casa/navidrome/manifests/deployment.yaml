@@ -40,7 +40,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: navidrome-metrics-path
-                  key: NAVIDROME_METRICS_PASSWORD
+                  key: password
             - name: ND_DATAFOLDER
               value: /data
             - name: ND_MUSICFOLDER

@@ -36,8 +36,9 @@ Netdata скрейпится только за метриками хоста и 
 `Host` по `APPLICATION_HOSTS`, поэтому домен и схема передаются заголовками
 (`vm_scrape_params.headers`). У `stalwart` Service называется `mailserver`, а
 имя job сохранено прежним через `relabelConfigs` (`target_label: job`).
-`navidrome` отдаёт метрики на `/metrics` под basic auth (`ND_PROMETHEUS_PASSWORD`,
-пользователь фиксированный — `navidrome`). Для `gatus` Kubernetes discovery и
+`navidrome` отдаёт метрики на `/metrics` под basic auth
+(`ND_PROMETHEUS_PASSWORD`, пользователь фиксированный — `navidrome`, креды в
+Vault). Для `gatus` Kubernetes discovery и
 перенос меток endpoints описаны непосредственно в дополнительном
 scrape-конфиге. Для
 discovery ServiceAccount vmagent использует собственный `ClusterRole`
@@ -89,14 +90,10 @@ Secret, и под каждый отдельная строка в политик
 минуту), поэтому ротация в Vault доезжает до vmagent без ручных действий.
 
 `basicAuth.username` в CRD — тоже `SecretKeySelector`, литерал там не
-принимается. Имя пользователя при этом не credential: у `dawarich`, `stalwart`
-и `navidrome` оно лежит в манифесте, в Secret `vmagent-scrape-users`. Пароли
-остаются в Vault.
-
-`navidrome` держит в том же пути Vault, что и раньше
-(`navidrome/@monitoring/navidrome-metrics-path`), пароль метрик в ключе
-`NAVIDROME_METRICS_PASSWORD`. Ключ `NAVIDROME_SECRET_METRICS_PATH` больше не
-используется: путь метрик теперь обычный `/metrics`, защищённый basic auth.
+принимается. У `dawarich` и `stalwart` имя пользователя не credential и лежит в
+манифесте, в Secret `vmagent-scrape-users`. У `navidrome` имя и пароль хранятся
+в Vault вместе: путь `navidrome/@monitoring/metrics`, ключи `username` и
+`password`.
 
 ## Алёрты
 
