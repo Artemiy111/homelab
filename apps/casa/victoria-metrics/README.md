@@ -28,6 +28,9 @@ Netdata скрейпится только за метриками хоста и 
 `oauth2-proxy`, `athens`, `zot` и `vmagent`; Service обнаруживается по меткам,
 а метрики забираются с его endpoints. Для `gatus` Kubernetes discovery и
 перенос меток endpoints описаны непосредственно в дополнительном scrape-конфиге.
+Для discovery ServiceAccount vmagent использует собственный `ClusterRole`
+`vmagent-discovery` с доступом на чтение объектов по всему кластеру. Доступ к
+Secret конфигурации ограничен отдельной Role в namespace `monitoring`.
 
 Список дополнительных scrape jobs трекается в Git: `config/vmagent/scrape.yml` и **секретов не
 содержит**. Значения кредов подставляются vmagent из окружения по ссылкам
