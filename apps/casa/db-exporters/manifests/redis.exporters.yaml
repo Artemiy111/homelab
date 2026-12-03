@@ -319,6 +319,7 @@ spec:
       labels:
         app: nextcloud-redis-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
@@ -395,6 +396,7 @@ spec:
       labels:
         app: paperless-broker-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
