@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: verdaccio
-          image: "verdaccio/verdaccio:7.0.2@sha256:b31af41ced1bda71181ed5e27b047087ad48dd573a12e7af6e9ef3072ddf2b35"
+          image: "verdaccio/verdaccio:7.1.3@sha256:6f8eb8bdc7ab31ec9abb7458d5fcd1200b0292dd075b3c648861b3a26377ae26"
           env:
             # Образ по умолчанию слушает [::]; в кластере надёжнее IPv4-any.
             - name: VERDACCIO_ADDRESS
