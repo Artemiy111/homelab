@@ -18,7 +18,6 @@ spec:
       labels:
         app: paperless-gotenberg
     spec:
-      hostUsers: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault
