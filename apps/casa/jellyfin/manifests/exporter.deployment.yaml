@@ -14,6 +14,7 @@ spec:
       labels:
         app: jellyfin-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 65534

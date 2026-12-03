@@ -16,6 +16,7 @@ spec:
       labels:
         app: petri-nets
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
