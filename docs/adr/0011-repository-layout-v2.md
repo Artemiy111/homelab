@@ -27,7 +27,7 @@ plane / платформа / сервисы», а на **кластер и вс�
 
 ```
 homelab/
-├── README.md, AGENTS.md, CONTEXT.md
+├── README.md, AGENTS.md, GLOSSARY.md
 │
 ├── bootstrap/                     # применяется руками, вне рендера root
 │   ├── README.md

@@ -18,7 +18,7 @@
    сначала платформенные контроллеры, потом приложения.
 
 2. **Группировка — по namespace (= владению), не по средам.** Это уже зашито в
-   `CONTEXT.md` и `docs/adr/0001-namespace-ownership.md`: namespace — единица
+   `GLOSSARY.md` и `docs/adr/0001-namespace-ownership.md`: namespace — единица
    владения, среды разводятся отдельными кластерами/машинами. Ни Flux, ни Argo
    не спорят с этим: оба маппят «приложение» на namespace.
 
@@ -213,7 +213,7 @@ values — wrapper не нужен: снаружи есть `valuesFrom`/`values
 | Ось | Что говорит первоисточник | Применимость здесь |
 | --- | --- | --- |
 | **По namespace (владение)** | Flux multi-tenancy: «trust boundary of a tenant is the Kubernetes namespace» | ✅ совпадает с `docs/adr/0001` |
-| **По среде** | Flux monorepo: оверлеи `production`/`staging` внутри одного кластера; Argo: sync-waves | ❌ `CONTEXT.md`: среды — отдельные кластеры, не namespace'ы |
+| **По среде** | Flux monorepo: оверлеи `production`/`staging` внутри одного кластера; Argo: sync-waves | ❌ `GLOSSARY.md`: среды — отдельные кластеры, не namespace'ы |
 | **По кластеру** | `clusters/<name>/` в обоих канонах | ✅ один кластер сейчас, имя `k0s`; второй = новый каталог |
 | **Плоско** | Argo best practices не запрещают, но теряются границы и порядок | ❌ для 60 сервисов не масштабируется по blast radius |
 
@@ -431,8 +431,8 @@ apps                  (HelmRelease + Database + SealedSecret по сервиса
 
 | Решение | Почему |
 | --- | --- |
-| `clusters/` верхним уровнем, один `k0s/` | Канон Flux; появление второй среды (по `CONTEXT.md` — отдельный кластер) = новый каталог, без переписывания |
-| `platform/` вместо `infrastructure/` | Репозиторий уже называет это платформой и платформенными компонентами (`CONTEXT.md`, README) |
+| `clusters/` верхним уровнем, один `k0s/` | Канон Flux; появление второй среды (по `GLOSSARY.md` — отдельный кластер) = новый каталог, без переписывания |
+| `platform/` вместо `infrastructure/` | Репозиторий уже называет это платформой и платформенными компонентами (`GLOSSARY.md`, README) |
 | `platform/{controllers,configs}` | Структурно решает задокументированную боль `k8s/cnpg/README.md` (оператор раньше CR); порядок виден в дереве |
 | `platform/sources` | Общий `HelmRepository`/`OCIRepository` на апстрим, чтобы source-controller не тянул индекс по разу на каждый апп; один источник определений |
 | `apps/<сервис>/` плоско, без `k8s/` | Каталог = единица владения (`docs/adr/0001`); внутри — всё «про сервис»: релиз, values, секрет, маршрут |
@@ -611,7 +611,7 @@ practices; OpenGitOps principles. Следующее **не** подтвержд
 - `docs/adr/0001-namespace-ownership.md`, `docs/adr/0002-cnpg-cluster-grouping.md`,
   `docs/adr/0003-cluster-naming-and-major-upgrade.md` — доменные решения, на
   которые опирается раскладка.
-- `CONTEXT.md` — словарь («сервис», «платформенный компонент», «среда»).
+- `GLOSSARY.md` — словарь («сервис», «платформенный компонент», «среда»).
 - `k8s/cnpg/README.md` — боль с порядком «оператор → CR», которую структурно
   закрывает `platform/{controllers,configs}`.
 

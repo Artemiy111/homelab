@@ -68,7 +68,7 @@ homelab/
 │   └── global/terraform         # аккаунт: tailnet и его ACL
 │
 ├── docs/  scripts/  packages/  .forgejo/  .github/
-└── CONTEXT.md  README.md  AGENTS.md
+└── GLOSSARY.md  README.md  AGENTS.md
 ```
 
 ## Значения
