@@ -20,7 +20,7 @@
     "vault_static_secret": 98
   },
   "docs": {
-    "adr": 17,
+    "adr": 14,
     "postmortems": 18,
     "research": 55
   }

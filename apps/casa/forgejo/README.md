@@ -389,9 +389,6 @@ Zitadel>`. По ней он находит пользователя при ка�
 - **Ключи в Secret задаёт чарт:** `key` и `secret` (env `GITEA_OAUTH_KEY_0` и
   `GITEA_OAUTH_SECRET_0`), а не `OIDC_CLIENT_ID`/`OIDC_CLIENT_SECRET`, как у
   соседних приложений, которые читают их в env.
-- **Список `gitea.oauth` патчится целиком.** Приватный merge-patch обязан
-  повторять его целиком с реальным discovery URL, иначе после patch
-  автосоздание источника уедет на плейсхолдер.
 - **Имя `admin` в Forgejo зарезервировано** («name is reserved») — логин Zitadel
   `admin` (instance-админ) не сможет получить учётку, пока автосоздание
   выключено, и привязаться к существующей тоже не сможет: страница привязки
@@ -421,11 +418,6 @@ push-зеркало в GitHub — git распределённый, и код п
   и хранить его в своём Secret'е, читая существующий объект через `lookup`. Argo
   рендерит чарт без доступа к кластеру, поэтому пароль менялся бы при каждом
   sync. Лечится `gitea.admin.existingSecret` — что и сделано.
-- **Ingress под Argo вечно `Progressing`.** Traefik не пишет
-  `status.loadBalancer.ingress`, а Argo считает такой Ingress нездоровым.
-  Сейчас на Ingress стоит аннотация `argocd.argoproj.io/ignore-healthcheck`;
-  когда Ingress'ов под Argo станет больше, чище завести
-  `resource.customizations.health.networking.k8s.io_Ingress` в `argocd-cm`.
 - **Пины образов: версия в теге, digest для воспроизводимости.** Свои образы и
   образы с версионными тегами пинятся по digest. Для `docker:dind` тег
   версионный только у апстрима: в зеркале `data.forgejo.org/oci/docker` есть

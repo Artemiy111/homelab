@@ -23,7 +23,7 @@ reconfigure) идёт 5–15 минут; `startupProbe` это учитывае�
 ## Проверка
 
 ```sh
-kubectl -n gitlab get pods,pvc,svc,ingress
+kubectl -n gitlab get pods,pvc,svc,httproute
 kubectl -n gitlab logs deploy/gitlab -f
 
 curl -fsS --resolve gitlab.example.com:443:<node1-ip> \

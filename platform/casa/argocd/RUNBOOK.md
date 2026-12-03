@@ -327,7 +327,7 @@ argocd app diff traefik               # пусто
   ```
 - **Ошибка в prune у root стоит дороже, чем кажется.** На 2026-10-10 в 18:37
   UTC за две секунды были пересозданы 22 объекта `Application` и 14 namespace'ов
-  ([инцидент 0009](../incidents/0009-applications-and-namespaces-recreated.md)).
+  ([инцидент 0009](../../../docs/incidents/0009-applications-and-namespaces-recreated.md)).
   Тринадцать namespace'ов вернулись сами — их содержимое лежит в `manifests/`.
   `uptime-kuma` не вернулся: его MariaDB применяется руками (#902), CR исчез
   вместе с namespace, PVC — вместе с ним, сервис стоял 15,5 часов, данные

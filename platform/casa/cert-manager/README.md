@@ -2,7 +2,7 @@
 
 Выпуск и ротация TLS-сертификатов из кластера. Эмитент — Let's Encrypt,
 challenge — **DNS-01 через собственный webhook**
-([`packages/cert-manager-webhook-dns01`](../../packages/cert-manager-webhook-dns01)):
+([`packages/cert-manager-webhook-dns01`](../../../packages/cert-manager-webhook-dns01)):
 webhook публикует TXT-запись через REST API DNS-провайдера. Публичный IP и
 A/AAAA для этого не нужны — валидация идёт целиком через DNS, ACME-сервер до
 узла не стучится.

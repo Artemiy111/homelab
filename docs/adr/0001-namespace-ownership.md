@@ -28,9 +28,8 @@ ClusterRole), общий kernel и узел.
 - `databases` хранит **только** общий кластер `shared`; выделенные кластеры
   (`zitadel`, `immich`, `dawarich`) — в namespace своих сервисов.
 - Объявление общего кластера и его namespace живёт в платформенном юните
-  `clusters/casa/platform/cnpg/`: сервиса-владельца у общего кластера нет, а
-  namespace объявляет тот юнит, в котором лежит `Application`
-  ([0011](0011-repository-layout-v2.md)).
+  `platform/casa/cnpg/`: сервиса-владельца у общего кластера нет, а
+  namespace объявляет платформенный юнит CNPG.
 - Переезд сервиса в свой namespace дорог и делается инкрементально: Ingress,
   TLS-секрет и `VaultStaticSecret` обязаны лежать в namespace сервиса, PVC
   пересоздаётся.
@@ -38,6 +37,6 @@ ClusterRole), общий kernel и узел.
   (`shared-rw.databases.svc`), поэтому пароль нужен в двух namespace — один
   источник правды плюс синхронизация.
 - Cross-namespace доступ разрешается явно: Calico NetworkPolicy работает, но
-  политик пока нет — включить default-deny до переезда.
+  политики определяются для соответствующих потребителей.
 - Наблюдаемость и бэкапы не страдают: Barman настраивается на `Cluster`, а
   vmagent ищет по лейблу `cnpg.io/cluster`, а не по namespace.

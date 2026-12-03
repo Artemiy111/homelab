@@ -75,8 +75,8 @@ git ls-remote https://forgejo.example.com/actions/cache.git | grep -E 'refs/tags
    `client_secret` приложения `Forgejo`. В state и в git секрета нет
    (см. `infra/casa/terraform/zitadel/README.md`), значения живут только в Vault.
 3. Vault: `kv/forgejo/oidc` с ключами `key` и `secret`.
-4. `clusters/casa/argocd/platform/forgejo.yaml`, поверх — приватный merge-patch с
-   реальным discovery URL, затем sync и рестарт пода.
+4. Настроить discovery URL в `clusters/casa/argocd/platform/forgejo.yaml`,
+   затем выполнить sync и рестарт пода.
 5. Привязать учётки (см. ниже) — по одной на логин.
 
 ## Привязка учёток
@@ -90,7 +90,7 @@ git ls-remote https://forgejo.example.com/actions/cache.git | grep -E 'refs/tags
 
 ```sh
 kubectl -n argocd get application forgejo
-kubectl -n forgejo get pods,pvc,svc,ingress
+kubectl -n forgejo get pods,pvc,svc,httproute
 
 curl -fsS --resolve forgejo.example.com:443:<node1-ip> \
   https://forgejo.example.com/api/healthz   # status: pass, database:ping: pass

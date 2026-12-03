@@ -50,7 +50,7 @@ pull-only и отзывается одной командой.
 `structurizr-properties`, который монтируется в
 `/usr/local/structurizr/structurizr.properties`.
 
-Доступ закрыт forward auth (`oauth2-proxy`) на IngressRoute — своей
+Доступ закрыт forward auth (`oauth2-proxy`) на HTTPRoute — своей
 аутентификации у open-core сборки нет.
 
 DNS-запись `structurizr.${DOMAIN} → <node1-ip>` (IP узла) указывает на
