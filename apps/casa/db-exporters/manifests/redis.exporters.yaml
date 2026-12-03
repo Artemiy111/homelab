@@ -15,6 +15,7 @@ spec:
       labels:
         app: dawarich-redis-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
@@ -91,6 +92,7 @@ spec:
       labels:
         app: element-valkey-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
@@ -167,6 +169,7 @@ spec:
       labels:
         app: glitchtip-valkey-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
@@ -243,6 +246,7 @@ spec:
       labels:
         app: immich-valkey-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
@@ -473,6 +477,7 @@ spec:
       labels:
         app: sure-redis-exporter
     spec:
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 59000
