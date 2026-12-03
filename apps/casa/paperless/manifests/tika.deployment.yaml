@@ -18,6 +18,7 @@ spec:
       labels:
         app: paperless-tika
     spec:
+      hostUsers: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault
