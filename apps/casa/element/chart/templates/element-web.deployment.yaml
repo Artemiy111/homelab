@@ -16,6 +16,7 @@ spec:
       labels:
         app: element-web
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
