@@ -105,7 +105,7 @@ PDF и текст лежат на томе приложения.
 | Закладка создаётся, архива нет | логи воркера в том же поде: `grep -i playwright` |
 | Поиск пустой, закладки есть | `/health` у Meilisearch и его логи; переиндексация |
 | `role "linkwarden" does not exist` | не применилась `Database`/роль в `databases` |
-| Meilisearch `OOMKilled`, в логах `Read-only file system (os error 30)` | индексатору нужен writable `/tmp`: проверить `emptyDir` в деплойменте |
+| Meilisearch `OOMKilled`, в логах `Read-only file system (os error 30)` | проверить writable `/tmp` и лимит памяти: пик индексации выше 512 Mi |
 
 ## Удаление
 
