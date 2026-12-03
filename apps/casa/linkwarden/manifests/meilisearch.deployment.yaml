@@ -81,7 +81,11 @@ spec:
           volumeMounts:
             - name: meili-data
               mountPath: /meili_data
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: meili-data
           persistentVolumeClaim:
             claimName: linkwarden-meilisearch
+        - name: tmp
+          emptyDir: {}
