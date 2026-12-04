@@ -25,10 +25,6 @@ kubectl apply -f platform/casa/longhorn/manifests/volumesnapshotclass.yaml
 # 5a. Доступ vmagent к метрикам Longhorn (дополняет чартовую NetworkPolicy)
 kubectl apply -f platform/casa/longhorn/manifests/networkpolicy-metrics.yaml
 
-# 6. Маршрут UI за oauth2-proxy. Argo его не синхронизирует: у Application
-# longhorn в spec.sources только чарт и ref: values, файла маршрута там нет.
-# После правки в git применять руками, иначе разойдётся с кластером (#858).
-kubectl apply -f platform/casa/longhorn/manifests/route.yaml
 ```
 
 DNS трогать не нужно: в зоне есть wildcard `*.example.com`.
@@ -48,6 +44,8 @@ kubectl -n longhorn-system get nodes.longhorn.io \
 
 # default StorageClass в кластере НЕ изменился
 kubectl get storageclass
+
+kubectl create namespace longhorn-test
 
 # Тестовый том: RWO
 kubectl -n longhorn-test apply -f - <<'EOF'
@@ -132,14 +130,15 @@ EOF
 kubectl -n longhorn-test get pvc test-restore    # Bound, данные из снапшота
 ```
 
-Этот сценарий (запись → RWX → снапшот → восстановление → чтение `hello-from-longhorn`
-из восстановленного тома) прогнан на кластере 2026-09-16 целиком.
+Ранее полный сценарий был прогнан 2026-09-16. Приведённые команды не содержат
+проверку RWX двумя подами и чтение восстановленного тома: повторить полный
+сценарий только по этому фрагменту нельзя.
 
 Убирать тестовое за собой: `kubectl delete ns longhorn-test`, затем Released-PV (`kubectl get pv`),
 затем тома в Longhorn (`kubectl -n longhorn-system delete volumes.longhorn.io <name>`) — PV и
 Longhorn-том живут отдельно, удаление PV не удаляет том.
 
-UI открывается через authentik; там же видны состояние томов, нод, дисков и бэкапов.
+UI открывается через oauth2-proxy; там же видны состояние томов, нод, дисков и бэкапов.
 
 ## Возврат тома с `Retain`
 
@@ -273,9 +272,8 @@ kubectl get pv pvc-<uuid>          # обычно уже NotFound
   Для снапшота нужен `type: snap`; для бэкапа — `type: bak` и настроенный backup target.
   Незавершённый `VolumeSnapshot` при этом трудно удалить: у него и у `VolumeSnapshotContent`
   финалайзеры, которые снимаются вручную.
-- **Спека Application живёт в кластере, а не в git.** Argo читает свой `spec` (включая
-  `helm.valuesObject`) из объекта в `argocd`, поэтому после правки манифеста в
-  `clusters/casa/argocd/platform/*.yaml` нужно применить его руками — иначе git изменился, а Argo этого не видит.
+- **Application доставляет root.** После правки Git дождитесь синхронизации
+  root; ручное применение не является штатным способом доставки.
 - **Упавший sync Argo сам не повторяет.** После ошибки контроллер пишет «failed previous sync
   attempt … will not retry» и ждёт нового revision или ручного sync:
   `kubectl -n argocd patch application <name> --type merge -p '{"operation":{"sync":{"prune":true}}}'`

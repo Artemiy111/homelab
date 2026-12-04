@@ -30,13 +30,8 @@ RUSTUP_DIST_SERVER=http://ats.ats.svc.cluster.local/rust             # static.ru
 
 ## Размер кэша и очистка
 
-Том — `longhorn`, 5Gi, без `Retain`. Удалить объект из кэша (токен взять из
-секрета сервиса):
-
-```sh
-curl -X PURGE -H "X-ATS-Purge: $ATS_PURGE_TOKEN" \
-  http://ats.ats.svc.cluster.local/github/<path>
-```
+Том — `longhorn`, 5Gi, без `Retain`. Удаление объекта требует токен PURGE. Проверенная процедура без передачи
+токена в аргументах процесса не описана.
 
 Плагин привязывает PURGE ко всему правилу remap: запрос с секретом удаляет
 содержимое этого origin'а.
@@ -58,8 +53,5 @@ curl -X PURGE -H "X-ATS-Purge: $ATS_PURGE_TOKEN" \
    (`2d03fb5f...2fe452`). Важно, что вернулся **файл**, а не `302`.
 3. Повторный запрос — быстрее, из кэша: `GET2 t≈0.15s` против `GET1 t≈1.0s`,
    счётчик `traffic_ctl metric get proxy.process.http.cache_hit_fresh` растёт.
-4. `curl -X PURGE -H "X-ATS-Purge: <секрет>" <url>` возвращает `200` с телом
-   `PURGED <origin>`, и следующий запрос снова идёт в upstream. Проверить
-   персистентность: `/var/cache/trafficserver/purge-<origin>` на PVC содержит
-   выросший generation id, и после рестарта пода он читается (ошибок
-   `remap_purge` в `diags.log` для этого origin'а нет).
+4. После безопасно выполненного PURGE ответ содержит `PURGED <origin>`, а
+   следующий запрос снова идёт в upstream.

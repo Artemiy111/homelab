@@ -7,9 +7,8 @@
 привязана к ServiceAccount `vso-mihomo` в namespace `mihomo`; и то и другое
 управляется Terraform в `infra/casa/terraform/vault/`.
 
-```sh
-vault kv put kv/mihomo/subscription SUBSCRIPTION_URL='<subscription-url>'
-```
+Значение подписки записывает человек через приватный канал, не передавая его
+в аргументах процесса.
 
 Если секрета нет, под `mihomo-bridge` не стартует: контейнер моста ждёт смонтированный
 файл с ключом `SUBSCRIPTION_URL`.
@@ -61,9 +60,7 @@ kubectl -n mihomo exec deploy/mihomo-bridge -c bridge -- \
 
 ## Обновление подписки
 
-```sh
-vault kv put kv/mihomo/subscription SUBSCRIPTION_URL='<new-url>'
-```
+Новое значение подписки записывает человек через приватный канал.
 
 `VaultStaticSecret` обновит Kubernetes Secret в течение часа, смонтированный файл
 подхватит новое значение, а мост читает его при каждом запросе — рестарт пода

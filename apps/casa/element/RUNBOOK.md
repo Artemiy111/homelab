@@ -12,18 +12,9 @@
 первого входа через провайдера и с тем же localpart, который соберёт шаблон:
 вход подхватит существующую учётку (`allow_existing_users`), и права сохранятся.
 
-```sh
-kubectl exec -i -n element deploy/element-synapse -c synapse -- sh -s <<'EOS'
-set -eu
-SECRET=$(tr -d '\r\n' < /run/secrets/element/registration_shared_secret)
-PW=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
-register_new_matrix_user -k "$SECRET" -u admin -p "$PW" -a --exists-ok http://localhost:8080
-EOS
-```
-
-Ожидаемый результат: `Success!`, при уже существующей учётке —
-`User already exists. Skipping.`. Пароль генерируется случайным и нигде не
-сохраняется: вход только через провайдера.
+Регистрацию выполняет человек через защищённый канал: агент не читает
+`registration_shared_secret` и пароль. Проверенная процедура без передачи
+значений в аргументах процесса здесь не описана.
 
 Проверка — флаг в базе:
 
@@ -38,8 +29,8 @@ kubectl exec -n databases shared-1 -c postgres -- \
 сервера. В списке сеансов останется устройство `register_new_matrix_user` — след
 бутстрапа, сессию надо завершить.
 
-Если база `synapse` пересоздана, администратор пропадает вместе с ней: команду
-надо выполнить снова, до первого входа через провайдера. Если вход случился
+Если база `synapse` пересоздана, администратор пропадает вместе с ней: регистрацию
+нужно выполнить снова, до первого входа через провайдера. Если вход случился
 раньше, появится обычная учётка, и повысить её сможет только другой
 администратор.
 
@@ -60,7 +51,7 @@ kubectl exec -n element deploy/element-synapse -c synapse -- \
   python -m synapse.config -c /etc/synapse/homeserver.yaml
 kubectl exec -n element deploy/element-turn -- \
   grep -c '^static-auth-secret=' /etc/turn/turnserver.conf
-kubectl exec -n element deploy/matrix-rtc-auth -- env | sort | grep LIVEKIT_
+kubectl -n element get deploy matrix-rtc-auth -o go-template='{{range .spec.template.spec.containers}}{{range .env}}{{.name}}{{"\n"}}{{end}}{{end}}' | grep LIVEKIT_
 ```
 
 Ожидаемый результат: `Config parses OK!`; `1`; пути `LIVEKIT_KEY_FROM_FILE` и

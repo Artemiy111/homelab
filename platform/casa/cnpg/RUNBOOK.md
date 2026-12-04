@@ -7,20 +7,21 @@
 `PostgreSQL cannot proceed until the PVC group is enlarged`, а сам PVC не
 трогает (реплики он пересоздаёт, primary — нет). Порядок из трёх шагов:
 
+Новый размер должен быть больше текущего размера PVC и совпадать с `spec.storage.size` в Git.
+
+1. Увеличить `spec.storage.size` в манифесте Cluster, доставить изменение
+   через issue и PR и дождаться синхронизации Argo.
+2. Увеличить PVC до того же размера:
+
 ```sh
-# 1. Увеличить размер в Cluster: правка доезжает приложением владельца.
-#    Общий кластер — platform/cnpg (приложение cnpg), выделенный — юнит сервиса
-#    (apps/<сервис>, приложение <сервис>).
-$EDITOR platform/casa/cnpg/manifests/shared.cluster.yaml
-git commit -m "..." && git push
-argocd app sync cnpg
-
-# 2. Увеличить сам PVC: Longhorn расширяет том на ходу.
 kubectl -n <ns> patch pvc <cluster>-1 --type=merge \
-  -p '{"spec":{"resources":{"requests":{"storage":"3Gi"}}}}'
+  -p '{"spec":{"resources":{"requests":{"storage":"<новый размер>"}}}}'
+```
 
-# 3. Разорвать цикл FS-resize: файловая система расширяется при монтировании,
-#    а под в CrashLoopBackOff смонтировать не может.
+3. Если PVC остаётся в `FileSystemResizePending`, а под не может смонтировать
+   том, пересоздать под для повторного монтирования:
+
+```sh
 kubectl -n <ns> delete pod <cluster>-1
 ```
 

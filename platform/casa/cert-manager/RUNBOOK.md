@@ -7,7 +7,7 @@
 kubectl apply -f clusters/casa/argocd/platform/cert-manager.yaml
 kubectl -n cert-manager get pods    # controller, webhook, cainjector
 
-# 2. Webhook-солвер (нужны repo-creds и imagePullSecret, см. ниже)
+# 2. Webhook-солвер
 kubectl apply -f clusters/casa/argocd/platform/dns01-webhook.yaml
 kubectl -n cert-manager get pods    # dns01-webhook-...
 
@@ -81,9 +81,9 @@ kubectl -n cert-manager annotate vaultstaticsecret dns01-webhook-spaceship \
 
 ## Порядок первого выпуска: staging → prod
 
-1. Применить эмитенты и `Certificate` из чарта.
-2. Для нового домена сначала указать в `certManager.certificates` парный
-   staging-эмитент (`letsencrypt-staging-<зона>`), дождаться `Ready`. Так видно,
+1. Доставить манифесты эмитентов и `Certificate` через GitOps.
+2. Для нового домена сначала указать в манифесте `Certificate` staging-эмитент
+   и дождаться `Ready`. Так видно,
    что DNS-01 и webhook работают, не расходуя лимиты прода. Сертификат каждого
    домена лежит в своём Secret, поэтому подмена не заденет боевые.
 3. Вернуть prod-эмитент, Secret перезапишется боевым сертификатом.

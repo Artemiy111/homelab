@@ -185,7 +185,7 @@ curl --resolve grafana.${DOMAIN}:443:<node1-ip> \
 Ожидаемый ответ: `302` (redirect на oauth2-proxy). Health API напрямую:
 
 ```sh
-kubectl exec deploy/grafana-deployment -- curl -fsS http://127.0.0.1:3000/api/health
+kubectl -n monitoring exec deploy/grafana-deployment -- curl -fsS http://127.0.0.1:3000/api/health
 ```
 
 Что Grafana подключена к Postgres, видно по логу старта (`database: postgres`)

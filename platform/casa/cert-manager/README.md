@@ -73,9 +73,8 @@ Let's Encrypt резолвит `_acme-challenge.<домен>`, идёт по CNA
 Webhook ставится отдельным Argo Application из OCI-чарта, который CI
 репозитория webhook'а публикует в реестр Forgejo.
 
-`ClusterIssuer` и `Certificate` рендерятся **шаблонами общего чарта `homelab`**
-одной командой с маршрутами и общим конфигом; домены берутся из
-`certManager.zones` и `certManager.certificates`.
+`ClusterIssuer` и `Certificate` объявлены отдельными манифестами юнита
+cert-manager и доставляются через Argo.
 
 ## Прокси для Spaceship
 

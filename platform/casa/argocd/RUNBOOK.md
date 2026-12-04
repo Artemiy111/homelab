@@ -682,18 +682,9 @@ argocd app get kube-state-metrics
 argocd app diff kube-state-metrics
 ```
 
-`syncPolicy` автоматический (prune + selfHeal): Argo сам приводит кластер к
-состоянию чарта. Проверка self-heal — увести ресурс в сторону и дождаться
-возврата (сравнимо с ручным `helm upgrade`):
-
-```sh
-kubectl -n default scale deploy kube-state-metrics --replicas=3
-argocd app get kube-state-metrics
-```
-
-Метрики скрейпит vmagent (job `kube-state-metrics` в
-`apps/casa/victoria-metrics/manifests/config/vmagent/scrape.yml`) — после синка нужно
-перезапустить vmagent.
+`syncPolicy` автоматический (prune + selfHeal): Argo приводит кластер к
+состоянию чарта. Сбор метрик объявлен через `VMServiceScrape` в
+`platform/casa/kube-state-metrics/scrape/`.
 
 ## Адопция существующего Helm-релиза
 

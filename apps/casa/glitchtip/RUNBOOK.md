@@ -109,8 +109,10 @@ KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n glitchtip logs deploy/glitcht
 
 ## Пересоздание базы с нуля
 
-Данные не нужны — база удаляется без дампа. Схема, `SocialApp` и всё остальное,
-что объявлено кодом, вернутся сами; пропадут учётные записи, проекты и события.
+Это разрушительное пересоздание пустой базы, не восстановление: без проверенной
+резервной копии будут потеряны учётные записи, проекты и события. `FLUSHALL`
+ниже удаляет данные Valkey, включая сессии и очередь. Перед выполнением
+проверьте резервные копии и последствия для потребителей.
 
 Порядок важен. `Database` не следит за дрейфом: если базу удалить из PostgreSQL,
 объект останется `applied: true` и база не появится. И `databaseReclaimPolicy:
@@ -121,11 +123,10 @@ retain` означает, что удаление объекта базу не �
 kubectl -n databases exec shared-1 -c postgres -- \
   psql -U postgres -d postgres -c 'DROP DATABASE glitchtip WITH (FORCE);'
 kubectl -n databases delete databases.postgresql.cnpg.io/glitchtip
-kubectl apply -f platform/casa/cnpg/manifests/shared.databases.yaml
 kubectl -n databases get databases.postgresql.cnpg.io/glitchtip
 ```
 
-Ожидается `APPLIED true`. Имя ресурса пишется с группой: короткое `database`
+Дождитесь восстановления объекта через GitOps и `APPLIED true`. Имя ресурса пишется с группой: короткое `database`
 резолвится в CRD MariaDB.
 
 Схему накатывает init-контейнер при старте пода, поэтому запущенные поды надо

@@ -108,18 +108,9 @@ Health-статус Argo в этот момент ещё `Progressing`.
 
 ## Удаление
 
-Финалайзера на `Application` нет, поэтому удаление приложения ресурсы не тронет:
-
-```sh
-kubectl delete -f clusters/casa/argocd/platform/falco.yaml
-kubectl -n falco get all,cm,role,rolebinding,sa
-kubectl delete namespace falco
-```
-
-Ожидаемо: после первого шага поды остаются на месте (это и проверяется вторым
-шагом), поэтому namespace удаляется руками. Остатки Helm-релиза, если его не
-забыли на этапе адопции, снимаются `helm uninstall -n falco falco` — до удаления
-namespace.
+Сначала убрать Application из Git и дождаться синхронизации root. Затем
+проверить оставшиеся ресурсы и их владельцев перед ручной очисткой namespace.
+Полная процедура удаления не проверена.
 
 ## Диагностика
 

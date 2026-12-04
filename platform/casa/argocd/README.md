@@ -26,8 +26,9 @@ Argo применяет свой чарт тем же способом, что �
 
 ## Вход
 
-Панель Argo обслуживается `HTTPRoute` на собственном self-managed логине,
-дальше OIDC через authentik. Middleware `oauth2-proxy` к нему **не подключен
+Панель Argo обслуживается `HTTPRoute` и использует собственный вход Argo.
+Активная конфигурация OIDC в отслеживаемых values не обнаружена. Middleware
+`oauth2-proxy` к нему **не подключен
 намеренно**: forward auth поверх сгорает — ломает сессию Argo и его CLI.
 `secure-headers` подключён, `ratelimit-default` нет: UI Argo постоянно опрашивает
 API, и лимит 100/50 срабатывает при обычном просмотре синка.
@@ -116,7 +117,7 @@ kubectl -n <ns> annotate <kind> <name> kubectl.kubernetes.io/last-applied-config
 | 40 | приложения | последними: потребителей у них нет |
 
 Namespace'ы едут вместе со своими юнитами: namespace объявляет тот юнит, в
-котором лежит его `Application` (`docs/adr/0011`), и своей волны у них больше
+котором лежит его `Application` (`docs/adr/0001`), и своей волны у них больше
 нет. Порядок внутри синхронизации это выдерживает: Argo сортирует ресурсы по
 kind, и `Namespace` в этом списке первый — раньше и CRD, и рабочих нагрузок
 (`gitops-engine`, `pkg/sync/sync_tasks.go`).

@@ -97,7 +97,8 @@ namespace `petri-nets` только на 8000. Новому потребител
 
 1. GlitchTip → **User settings → Auth Tokens** → создать токен со scope
    `project:write`.
-2. `vault kv put "kv/glitchtip/@petri-nets/sourcemaps-token" SENTRY_AUTH_TOKEN=<токен>`.
+2. Человек записывает `SENTRY_AUTH_TOKEN` в Vault по пути
+   `kv/glitchtip/@petri-nets/sourcemaps-token` через приватный канал.
    Путь с `@` — правило 3 [ADR 0006](../../../docs/adr/0006-vault-secret-path-layout.md):
    кред выпустил GlitchTip, а читает его другой принципал.
 3. В `infra/casa/terraform/` выполнить `terraform apply` — политика

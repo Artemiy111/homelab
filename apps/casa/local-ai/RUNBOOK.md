@@ -19,7 +19,7 @@
 ```sh
 curl --resolve localai.example.com:443:<node1-ip> \
   https://localai.example.com/readyz
-curl --resolve localai.example.com:443:<node1-ip> \
-  -H "Authorization: Bearer $LOCALAI_API_KEY" \
-  https://localai.example.com/v1/models
 ```
+
+Проверенная процедура проверки API-ключа без передачи токена в аргументах
+процесса не описана.
