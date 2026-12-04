@@ -5,17 +5,9 @@
 Юнит не поднимется, пока в Vault нет двух путей: приложение читает их оба, а
 CNPG — пароль роли из того же `kv/linkwarden/db`.
 
-1. Завести значения (пароль без спецсимволов, чтобы не ломать `DATABASE_URL`):
-
-   ```sh
-   vault kv put kv/linkwarden/db \
-     username=linkwarden \
-     password="$(openssl rand -hex 24)"
-
-   vault kv put kv/linkwarden/secrets \
-     NEXTAUTH_SECRET="$(openssl rand -base64 32)" \
-     MEILI_MASTER_KEY="$(openssl rand -hex 32)"
-   ```
+1. Человек создаёт значения для `kv/linkwarden/db` и `kv/linkwarden/secrets`
+   через приватный канал. Пароль базы должен подходить для `DATABASE_URL`;
+   секреты нельзя передавать в аргументах процесса.
 
 2. Применить роли и политики Vault:
 

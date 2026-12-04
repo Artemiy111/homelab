@@ -71,8 +71,8 @@ git ls-remote https://forgejo.example.com/actions/cache.git | grep -E 'refs/tags
 
 1. `terraform apply` в `infra/casa/terraform/vault` — иначе VSO не прочитает
    `kv/forgejo/oidc` (политика `app/forgejo`).
-2. `terraform apply` в `infra/casa/terraform/zitadel` — создаётся OIDC-приложение `Forgejo`. В state и в git секрета нет
-   (см. `infra/casa/terraform/zitadel/README.md`), значения живут только в Vault.
+2. `terraform apply` в `infra/casa/terraform/zitadel` — создаётся OIDC-приложение `Forgejo`. Секрет может находиться в локальном Terraform state; state чувствителен и
+   не коммитится (см. `infra/casa/terraform/zitadel/README.md`).
 3. Vault: `kv/forgejo/oidc` с ключами `key` и `secret`.
 4. Настроить discovery URL в `clusters/casa/argocd/platform/forgejo.yaml`,
    затем выполнить sync и рестарт пода.
@@ -142,9 +142,8 @@ Settings → Collaborators → `renovate-bot` с доступом **Write**.
 
 ## Секрет Renovate в Vault
 
-```sh
-vault kv put kv/forgejo/@renovate/token RENOVATE_TOKEN=<pat>
-```
+Человек записывает `RENOVATE_TOKEN` в `kv/forgejo/@renovate/token` через
+приватный канал, не передавая токен в аргументах процесса.
 
 Право чтения даёт политика `app/forgejo`; её текст — в
 `infra/casa/terraform/vault/policies/issued.tf`, применяется с macOS:
@@ -184,9 +183,8 @@ KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo logs -f job/renovate-
 достаточно, а лишние права ни к чему. Подойдёт и fine-grained с одним
 разрешением «Public repositories → read».
 
-```sh
-vault kv put kv/github/api-token RENOVATE_GITHUB_COM_TOKEN=<pat>
-```
+Человек записывает `RENOVATE_GITHUB_COM_TOKEN` в `kv/github/api-token` через
+приватный канал.
 
 Право чтения — в политике `app/forgejo`, применяется с macOS:
 
@@ -206,10 +204,8 @@ Renovate ходит наружу через HTTP-прокси `xui-egress`: ре
 прокси отдельная на потребителя и заводится в панели 3x-ui вручную (как для
 `gatus` и `dns01-webhook`), в базу панели, а не в окружение.
 
-```sh
-vault kv put kv/3x-ui/@renovate/egress \
-  username=renovate password=<пароль>
-```
+Человек записывает имя и пароль в `kv/3x-ui/@renovate/egress` через приватный
+канал, не передавая пароль в аргументах процесса.
 
 Пароль подставляется в URL прокси, поэтому допустимы только буквы, цифры и
 `-`, `_`, `.`: `@`, `:`, `/`, `#`, `%` и пробелы ломают разбор. Право чтения —
@@ -262,7 +258,7 @@ KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo delete pvc forgejo-re
 ## Ротация токена бота
 
 1. Отозвать PAT под ботом: Settings → Applications → Revoke.
-2. Выпустить новый и положить тем же `vault kv put` (см. выше).
+2. Выпустить новый и записать в Vault через приватный канал (см. выше).
 3. Следующий прогон возьмёт новое значение: Secret обновляет VSO, а само задание
    читает токен при старте.
 
@@ -342,7 +338,9 @@ crane digest data.forgejo.org/forgejo/forgejo:<версия>-rootless
 
 2. Бэкап: дамп базы и снапшот тома с репозиториями и вложениями.
 
-   Дамп пишется в файл внутри пода, а не в поток на macOS: поток через
+   До создания дампа проверьте свободное место на томе primary и в месте
+   приёма. Дамп содержит данные сервиса; человек обрабатывает его в приватном
+   контексте. Дамп пишется в файл внутри пода, а не в поток на macOS: поток через
    `kubectl exec` рвётся на этом канале, а оборванный `pg_dump` остаётся жить в
    базе и держит блокировки — так миграция на старте новой версии встаёт в
    ожидании `ALTER TABLE`.
@@ -356,8 +354,9 @@ crane digest data.forgejo.org/forgejo/forgejo:<версия>-rootless
      -c postgres ./forgejo-$(date +%F).dump
    ```
 
-   Файл остаётся в томе базы до удаления руками, поэтому копию на macOS можно
-   снять и позже. Дальше — снапшот тома:
+   После проверки целостности и сохранности копии на macOS удалите временный
+   файл на томе primary, чтобы он не заполнил диск. Восстановление из копии
+   нужно проверять отдельно. Дальше — снапшот тома:
 
    ```sh
    kubectl apply -f - <<EOF

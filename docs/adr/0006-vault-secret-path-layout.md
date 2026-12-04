@@ -91,9 +91,8 @@ kv/<сервис>/@<потребитель>/<секрет>      # кред, вы
 AI-ключи в homelab не настроены и удалены, а `SECRET_KEY_BASE` с
 `OIDC_CLIENT_SECRET` ротируются вместе при переустановке приложения.
 
-`home-assistant` — три ключа, и это одна вещь: токен и пара
-`OIDC_CLIENT_ID`/`OIDC_CLIENT_SECRET` от Zitadel выданы вместе, отзываются
-вместе, ротируются вместе. Один путь, три ключа.
+`home-assistant` использует пару `OIDC_CLIENT_ID`/`OIDC_CLIENT_SECRET` от
+Zitadel в одном пути.
 
 `seafile` и `element` — ключи вроде `LIVEKIT_API_KEY`/`LIVEKIT_API_SECRET`
 или `ONLYOFFICE_JWT_SECRET` эти приложения не «используют», а **выдали**
@@ -108,8 +107,7 @@ kv/sure/db                                  username, password
 kv/sure/secrets                             SECRET_KEY_BASE,
                                             OIDC_CLIENT_SECRET
 
-kv/home-assistant/oidc                      HOME_ASSISTANT_TOKEN,
-                                            OIDC_CLIENT_ID,
+kv/home-assistant/oidc                      OIDC_CLIENT_ID,
                                             OIDC_CLIENT_SECRET
 
 kv/element/db                               username, password

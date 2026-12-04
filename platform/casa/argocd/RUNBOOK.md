@@ -63,12 +63,8 @@ curl --resolve argocd.example.com:443:<node1-ip> \
 
 ## Вход
 
-Пароль admin генерируется один раз при установке:
-
-```sh
-kubectl -n argocd get secret argocd-initial-admin-secret \
-  -o jsonpath='{.data.password}' | base64 -d; echo
-```
+Пароль admin генерируется один раз при установке. Человек получает и сохраняет
+его в приватном контексте; агент значение секрета не читает.
 
 Дальше https://argocd.example.com, логин `admin`.
 
@@ -172,12 +168,8 @@ Deploy key для этого добавляется в Forgejo (Настройк
 Настройки и версия чарта меняются правкой в git — приложение `argocd` ставит их
 само:
 
-```sh
-$EDITOR platform/casa/argocd/values.yaml
-git commit -m "..." && git push
-argocd app sync argocd
-argocd app diff argocd          # пусто
-```
+Внести правку в `platform/casa/argocd/values.yaml` через issue и PR, дождаться
+синхронизации и проверить `argocd app diff argocd`.
 
 Первая адопция уже стоящего релиза делается по рецепту из раздела «Адопция
 существующего Helm-релиза» ниже, и там обязателен `--force-conflicts`: по нему
@@ -365,8 +357,8 @@ argocd app diff traefik               # пусто
 
 - **Упавший sync не повторяется сам.** После ошибки контроллер логирует
   `failed previous sync attempt ... will not retry` и ждёт новый revision или ручной sync,
-  даже при включённом `automated`. У `root` это компенсировано полем `retry`; у 18
-  платформенных `Application` — пока нет, там выкручивается вручную. Форсировать
+  даже при включённом `automated`. У `root` это компенсировано полем `retry`;
+  наличие retry у конкретного Application проверяется в его конфигурации. Форсировать
   из кластера (без CLI):
   ```sh
   kubectl -n argocd patch application local-path-provisioner --type merge \

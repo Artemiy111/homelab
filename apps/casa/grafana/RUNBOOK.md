@@ -2,38 +2,10 @@
 
 ## Проверка после смены образа
 
-Проверять после смены версии образа и после любой смены образа вообще:
-
-```sh
-kubectl -n monitoring exec deploy/grafana-deployment -c grafana -- sh -c \
-  'curl -s -u "admin:$GF_SECURITY_ADMIN_PASSWORD" \
-     "http://127.0.0.1:3000/api/datasources/uid/victoriametrics/health"'
-```
-
-Ожидается `{"status":"OK",...}`. Ответ `plugin.notRegistered` означает, что
-плагины выпали из реестра, и алертинг молча слепой.
-
-Drilldown проверяется отдельно — наличием приложений в реестре:
-
-```sh
-kubectl -n monitoring exec deploy/grafana-deployment -c grafana -- sh -c \
-  'curl -s -u "admin:$GF_SECURITY_ADMIN_PASSWORD" \
-     "http://127.0.0.1:3000/api/plugins?embedded=0"' | jq -r '.[].id' | grep app
-```
-
-Ожидаются все пять `*-app`. Пусто — меню Drilldown будет пустым, и алертинг
-при этом выглядит исправным.
-
-## Проверка datasource
-
-Проверка после правки CR:
-
-```sh
-kubectl -n monitoring get grafanadatasource
-kubectl -n monitoring exec deploy/grafana-deployment -c grafana -- sh -c \
-  'curl -s -u "admin:$GF_SECURITY_ADMIN_PASSWORD" \
-     "http://127.0.0.1:3000/api/datasources/uid/victoriametrics/health"'
-```
+После смены образа или настройки datasource проверьте в интерфейсе Grafana
+состояние datasource VictoriaMetrics и наличие приложений Drilldown. Ошибка
+`plugin.notRegistered` указывает на отсутствие плагина. Проверенной команды
+API без передачи пароля в аргументах процесса здесь нет.
 
 ## Проверка дашбордов
 

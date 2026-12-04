@@ -162,7 +162,7 @@ homelab/
 
 ## Следствия
 
-| Было (0011) | Стало |
+| Было | Стало |
 | --- | --- |
 | `clusters/casa/{apps,platform}` | `apps/casa/`, `platform/casa/` |
 | `clusters/casa/apps/<сервис>/app.yaml` | `clusters/casa/argocd/apps/<сервис>.yaml` |
@@ -175,7 +175,7 @@ homelab/
 - Пути зашиты не только в файлы, но и в правила, которые на них смотрят:
   `paths:` в workflow (`kubeconform`, `kube-linter`, `status`, `tflint`,
   `ansible`), `.gitleaks.toml`, `.kube-linter.yaml`, `scripts/*`. Полный
-  инвентарь — в issue переезда, порядок проверки тот же, что был у 0011.
+  инвентарь — в issue переезда.
 - `.gitignore` держит `infra/terraform/*/terraform.tfvars`: после переезда
   приватный файл выходит из-под игнора, и `git add -A` коммитит его в публичное
   зеркало. Пути игнора правятся в том же коммите, что и переезд.

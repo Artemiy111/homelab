@@ -18,14 +18,9 @@ kubectl apply -f clusters/casa/argocd/platform/longhorn.yaml
 kubectl -n argocd get application longhorn -o wide
 kubectl -n longhorn-system get pods --watch
 
-# 5. Классы и снапшот-класс
-kubectl apply -f platform/casa/longhorn/manifests/storageclasses.yaml
-kubectl apply -f platform/casa/longhorn/manifests/volumesnapshotclass.yaml
-
-# 5a. Доступ vmagent к метрикам Longhorn (дополняет чартовую NetworkPolicy)
-kubectl apply -f platform/casa/longhorn/manifests/networkpolicy-metrics.yaml
-
 ```
+
+StorageClass, VolumeSnapshotClass и NetworkPolicy доставляются через GitOps.
 
 DNS трогать не нужно: в зоне есть wildcard `*.example.com`.
 
@@ -315,8 +310,8 @@ kubectl get pv pvc-<uuid>          # обычно уже NotFound
 Настройки Longhorn (включая backup target и пороги) — это CR `settings.longhorn.io` в
 `longhorn-system`, а не ConfigMap чарта: изменение values после установки их не перепишет.
 
-Полезно для наблюдаемости: чарт умеет `ServiceMonitor` (`longhornManager.serviceMonitor.enabled`)
-под VictoriaMetrics/vmagent, если понадобятся алерты по диску и томам.
+Сбор метрик Longhorn объявлен через `VMServiceScrape` в манифестах юнита.
+Наличие декларации не подтверждает состояние скрейпа на стенде.
 
 ## Удаление
 
