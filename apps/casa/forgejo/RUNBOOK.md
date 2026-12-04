@@ -6,7 +6,7 @@
 
 ```sh
 SECRET=$(openssl rand -hex 20)   # 40 hex-символов
-kubectl -n forgejo exec -i deploy/forgejo -c forgejo -- \
+printf %s "$SECRET" | kubectl -n forgejo exec -i deploy/forgejo -c forgejo -- \
   forgejo forgejo-cli actions register --name homelab-runner \
   --secret-stdin --scope ""
 ```
@@ -71,8 +71,7 @@ git ls-remote https://forgejo.example.com/actions/cache.git | grep -E 'refs/tags
 
 1. `terraform apply` в `infra/casa/terraform/vault` — иначе VSO не прочитает
    `kv/forgejo/oidc` (политика `app/forgejo`).
-2. `terraform apply` в `infra/casa/terraform/zitadel` — в выводе `client_id` и
-   `client_secret` приложения `Forgejo`. В state и в git секрета нет
+2. `terraform apply` в `infra/casa/terraform/zitadel` — создаётся OIDC-приложение `Forgejo`. В state и в git секрета нет
    (см. `infra/casa/terraform/zitadel/README.md`), значения живут только в Vault.
 3. Vault: `kv/forgejo/oidc` с ключами `key` и `secret`.
 4. Настроить discovery URL в `clusters/casa/argocd/platform/forgejo.yaml`,

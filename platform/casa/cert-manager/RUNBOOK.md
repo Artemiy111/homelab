@@ -11,8 +11,8 @@ kubectl -n cert-manager get pods    # controller, webhook, cainjector
 kubectl apply -f clusters/casa/argocd/platform/dns01-webhook.yaml
 kubectl -n cert-manager get pods    # dns01-webhook-...
 
-# 3. Эмитенты и Certificate
-kubectl apply -f platform/casa/cert-manager/manifests
+# 3. Эмитенты и Certificate доставляет Application cert-manager
+kubectl -n cert-manager get clusterissuer,certificate
 ```
 
 ## Секреты
@@ -39,7 +39,6 @@ VSO через `VaultStaticSecret`. Единственная копия знач
 Применение и проверка доставки:
 
 ```sh
-kubectl apply -f platform/casa/cert-manager/
 kubectl -n cert-manager get vaultstaticsecret
 kubectl -n cert-manager get secret dns01-webhook-dynv6-token dns01-webhook-spaceship
 ```
@@ -78,11 +77,7 @@ kubectl -n cert-manager annotate vaultstaticsecret dns01-webhook-spaceship \
   vso.secrets.hashicorp.com/force-sync="$(date +%s)" --overwrite
 ```
 
-Проверка прав без вывода значений:
-
-```sh
-vault read kv/dns01-webhook/spaceship -format=json | jq -r '.data.data | keys'
-```
+Проверяйте доставку по статусу `VaultStaticSecret` и событиям, не читая значения.
 
 ## Порядок первого выпуска: staging → prod
 
@@ -97,7 +92,7 @@ vault read kv/dns01-webhook/spaceship -format=json | jq -r '.data.data | keys'
 
 ```sh
 kubectl -n traefik get certificate
-kubectl -n traefik describe certificate wildcard          # Renewal Time
+kubectl -n traefik describe certificate wildcard-casa          # Renewal Time
 kubectl -n cert-manager get challenge,order,certificaterequest
 kubectl -n cert-manager logs deploy/cert-manager --since=10m
 kubectl -n cert-manager logs deploy/dns01-webhook --since=10m

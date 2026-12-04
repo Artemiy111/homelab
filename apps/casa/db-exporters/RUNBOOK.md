@@ -4,10 +4,10 @@
 
 ## Проверка экспортеров
 
-Проверка, что все экспортеры живы:
+Проверка пода экспортера MariaDB uptime-kuma:
 
 ```sh
-kubectl get pods -l 'app in (uptime-kuma-mariadb-exporter)'
+kubectl -n uptime-kuma get pods -l app=uptime-kuma-mariadb-exporter
 ```
 
 Состояние целей в VictoriaMetrics (ожидаем `1` для всех инстансов):
@@ -20,5 +20,5 @@ kubectl -n monitoring exec deploy/vmsingle-main -- wget -qO- \
 Экспортер, вернувший `mysql_up 0` при `up 1`, означает, что сам экспортер жив, но не может подключиться к базе — смотреть его логи:
 
 ```sh
-kubectl logs deploy/uptime-kuma-mariadb-exporter
+kubectl -n uptime-kuma logs deploy/uptime-kuma-mariadb-exporter
 ```

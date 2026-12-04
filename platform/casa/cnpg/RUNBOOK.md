@@ -114,27 +114,8 @@ argocd app get cnpg             # секреты ролей, кластеры, �
 kubectl get cluster,database -A
 ```
 
-Поднять, когда Argo ещё не работает:
-
-```sh
-kubectl apply -f platform/casa/cloudnative-pg/manifests/namespace.yaml   # cnpg-system
-kubectl apply -f platform/casa/cnpg/manifests/namespace.yaml            # databases
-kubectl apply -f clusters/casa/argocd/platform/cloudnative-pg.yaml          # оператор
-kubectl -n cnpg-system get pods -w
-
-kubectl apply -f platform/casa/cnpg/manifests/db-auth.vaultauth.yaml           # SA и VaultAuth ролей
-kubectl apply -f platform/casa/cnpg/manifests/db-auth.vaultstaticsecrets.yaml  # пароли ролей из Vault
-kubectl apply -f platform/casa/cnpg/manifests/shared.cluster.yaml
-kubectl get cluster -A -w                                # ждём healthy
-
-kubectl apply -f platform/casa/cnpg/manifests/shared.databases.yaml
-kubectl get cluster,database -A
-
-# Выделенные кластеры поднимаются своими юнитами:
-#   kubectl apply -k apps/casa/immich/manifests
-#   kubectl apply -k apps/casa/zitadel/manifests
-#   kubectl apply -k apps/casa/dawarich/manifests
-```
+Восстановление оператора без работающего Argo этой процедурой не проверено.
+Объект Application сам по себе не устанавливает оператор без контроллера Argo.
 
 ## Проверка
 
@@ -146,9 +127,9 @@ kubectl get database -A
 # Под с базой и его контейнеры
 kubectl -n databases exec -it shared-1 -c postgres -- psql -U postgres -c '\l'
 # Расширения Immich на месте (должны быть vector, vchord, earthdistance, cube)
-kubectl -n immich exec -it immich-1 -c postgres -- psql -U postgres -d immich -c '\dx'
+kubectl -n immich exec -it immich-db-1 -c postgres -- psql -U postgres -d immich -c '\dx'
 # vchord загружен в postmaster
-kubectl -n immich exec -it immich-1 -c postgres -- \
+kubectl -n immich exec -it immich-db-1 -c postgres -- \
   psql -U postgres -c 'show shared_preload_libraries'
 # Метрики на месте (порт 9187, отдаёт instance manager)
 kubectl -n databases exec shared-1 -c postgres -- \

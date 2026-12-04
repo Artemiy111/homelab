@@ -20,4 +20,5 @@ Secret'а `postgres-db-auth`, а pgweb — из своего Secret'а `postgres
 service discovery (job `cnpg`). Отдельный таргет и сайдкар-экспортёр больше не
 нужны.
 
-Эксплуатация — в `RUNBOOK.md`.
+Вход в pgweb защищён HTTP Basic Auth: логин и пароль заданы ключами
+`PGWEB_AUTH_USER` и `PGWEB_AUTH_PASS` в конфигурации сервиса.

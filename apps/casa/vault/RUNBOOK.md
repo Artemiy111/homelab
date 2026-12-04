@@ -11,10 +11,11 @@ kubectl -n vault exec vault-0 -- vault operator init
 ```
 
 Команда выдаёт unseal-ключи и root token. **Сохранить их вне репозитория.**
-Для unseal нужны 3 ключа из 5:
+Для unseal нужны 3 ключа из 5. Человек вводит каждый ключ в интерактивном
+запросе; агент не выполняет команды, которые раскрывают ключи:
 
 ```sh
-kubectl -n vault exec -i vault-0 -- vault operator unseal <ключ>
+kubectl -n vault exec -it vault-0 -- vault operator unseal
 # повторить трижды, затем:
 kubectl -n vault exec -i vault-0 -- vault status
 ```

@@ -53,12 +53,12 @@ kubectl auth can-i list vulnerabilityreports.aquasecurity.github.io \
 
 ```sh
 kubectl -n trivy-operator-dashboard get httproute trivy-operator-dashboard
-kubectl -n traefik get middleware oauth2-proxy 2>/dev/null || \
-  kubectl -n monitoring get middleware oauth2-proxy
+kubectl -n trivy-operator-dashboard get middleware oauth2-proxy
 ```
 
-`Accepted=True` и смонтированная цепочка middleware означают, что проблема не в
-маршруте, а в сессии: чистится удалением cookie домена.
+`Accepted=True` подтверждает принятие маршрута, но не работу авторизации.
+Проверяйте ошибки middleware и oauth2-proxy; цикл входа может быть связан
+с сессией или cookie.
 
 ## Обновление версии
 
@@ -90,12 +90,6 @@ curl -sI -H "Authorization: Bearer <token>" \
 
 ## Удаление
 
-```sh
-kubectl -n argocd delete application trivy-operator-dashboard
-kubectl delete ns trivy-operator-dashboard
-kubectl delete clusterrole,clusterrolebinding trivy-operator-dashboard
-```
-
-Namespace помечен `Prune=false`, поэтому Argo его не удаляет — это делается
-руками. ClusterRole и ClusterRoleBinding принадлежат чарту и удаляются вместе с
-Application; отдельная команда нужна, если Application удалили без каскада.
+Сначала убрать Application из Git и дождаться синхронизации root. Затем проверить
+оставшиеся namespace и cluster-scoped RBAC и их владельцев. Namespace защищён
+`Prune=false`; полная процедура ручной очистки не проверена.

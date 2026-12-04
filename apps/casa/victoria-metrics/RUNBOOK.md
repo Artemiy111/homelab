@@ -5,7 +5,7 @@
 Наличие целей и их состояние:
 
 ```sh
-kubectl exec deploy/vmsingle-main -- wget -qO- \
+kubectl -n monitoring exec deploy/vmsingle-main -- wget -qO- \
   'http://127.0.0.1:8429/api/v1/query?query=up' | grep -o '"job":"[^"]*"'
 ```
 
@@ -43,6 +43,9 @@ kubectl patch pvc victoriametrics-vmdata -n monitoring -p \
   '{"spec":{"resources":{"requests":{"storage":"<новый размер, больше текущего>"}}}}'
 ```
 
+После аварийного расширения внесите тот же размер в `manifests/vmdata.pvc.yaml`
+и доставьте изменение через GitOps: у Application включён selfHeal.
+
 Если расширять некуда, снижать retention (см. «Ёмкость и retention» в
 `README.md`): измените `spec.retentionPeriod` в VMSingle и доставьте изменение через GitOps.
 Оператор перезапустит хранилище; данные переживут перезапуск, но временный
@@ -73,7 +76,7 @@ kubectl exec deploy/vmsingle-main -n monitoring -- wget -qO- \
 ```
 
 Порядок действий: расширить PVC, дождаться `vm_storage_is_read_only == 0`,
-и только после этого `kubectl rollout restart deploy/vmsingle-main`.
+и только после этого `kubectl -n monitoring rollout restart deploy/vmsingle-main`.
 Рестарт до расширения не поможет — TSDB снова упрётся в тот же предел.
 
 ### `scrape-target-down`

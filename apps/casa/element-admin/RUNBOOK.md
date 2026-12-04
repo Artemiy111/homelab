@@ -110,10 +110,9 @@ curl -sS -D- -o /dev/null \
 
 ## Удаление
 
-```sh
-kubectl -n argocd delete application element-admin
-kubectl delete ns element-admin
-```
+Сначала убрать Application из Git и дождаться синхронизации root. Ручное
+удаление оставшегося namespace выполняется после проверки его ресурсов;
+процедура полного удаления не проверена.
 
 Namespace помечен `Prune=false`, поэтому Argo его не удаляет — это делается
 руками. Ресурс `adminapi` в MAS можно оставить: он ничего не открывает без

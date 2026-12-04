@@ -71,8 +71,8 @@ cross-namespace** на `shared-rw.databases.svc.cluster.local`, а секрет 
 синхронизация. Её даёт Vault: `VaultStaticSecret` читает один путь `kv/<app>/db`
 в каждый namespace отдельно (ADR 0006, правило 2).
 
-Доступ приложение → база придётся разрешать явно: Calico NetworkPolicy
-работает, но политик пока нет.
+Доступ приложения к базе ограничен NetworkPolicy; разрешения потребителей
+общего кластера объявлены в `manifests/networkpolicy.yaml`.
 
 ## Устройство кластера
 
@@ -189,32 +189,13 @@ CRI-O 1.31+, чарт CNPG 0.26.0+. Расширение объявляется 
   кластера**. При миграции у сервиса меняется только хост. Значения лежат в
   Vault (`kv/<app>/db`), в манифестах — `VaultStaticSecret`.
 
-## Что ещё не сделано
+## Метрики и резервное копирование
 
-- **Метрики.** У оператора нет CRD prometheus-operator, поэтому PodMonitor не
-  используется. Вместо него — job `cnpg` в
-  `apps/casa/victoria-metrics/manifests/config/vmagent/scrape.yml`: service discovery по подам,
-  keep по порту `metrics`, лейблы `cluster`/`role` из `cnpg.io/cluster` и
-  `cnpg.io/podRole`, служебные базы (`template*`, `postgres`, `app`) отброшены
-  по `datname`. Для баз на CNPG отдельные экспортёры больше не нужны: они сняты
-  для `immich`, `dawarich`, `zitadel`, `paperless`, `glitchtip`,
-  `playground`, `authentik`, `forgejo`, `sure`, `nextcloud` и `element`.
-- **Бэкапы.** Ради них всё и затевается: ObjectStore/ScheduledBackup в rustfs
-  (S3-совместимый) + **Barman Cloud Plugin** дают непрерывные бэкапы и PITR
-  вместо текущего «dump перед restic». В `standard`-образах бинарей Barman нет
-  (они только в устаревшем `system`), поэтому путь — именно плагин. Настроить
-  до переноса реальных данных.
-- **Namespace'ы сервисов.** Пока переехали только кластеры баз; сами сервисы
-  остаются в `default` и ходят cross-namespace. Переезд инкрементальный:
-  манифесты и Secret'ы пересоздать, Ingress и TLS-секрет положить в свой
-  namespace, PVC пересоздать.
-- **NetworkPolicy.** Default-deny в каждом namespace плюс явные разрешения
-  «сервис → его база» в обе стороны. Сейчас политик нет вообще.
-- **Helm-чарты.** Сервисы переезжают на чарты (Immich — официальный
-  `oci://ghcr.io/immich-app/immich-charts/immich`, Forgejo — `forgejo-helm`).
-  У чартов **выключается встроенная база** и указывается внешний хост, иначе
-  консолидация отменяется и чарты поднимают по случайному Postgres'у.
-- **Second node.** При появлении второй ноды: `instances: 3` для `zitadel-db`
-  (и, возможно, `shared`), anti-affinity уже дефолтная.
+Метрики кластеров CNPG собираются через `VMPodScrape` в namespace мониторинга.
+Его селектор выбирает поды кластеров CNPG, а фильтр исключает служебные базы.
+
+Манифесты ObjectStore и ScheduledBackup для общего кластера в репозитории не
+обнаружены. Для восстановления необходимо отдельно настроить и проверить
+резервное копирование и PITR; один PV с политикой Retain не заменяет бэкап.
 
 Установка, миграция данных, мажорный апгрейд и диагностика — в `RUNBOOK.md`.

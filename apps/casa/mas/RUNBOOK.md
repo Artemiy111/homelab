@@ -69,11 +69,8 @@ kubectl -n mas exec deploy/mas -- \
 Отдельный вход в admin API без браузера — client credentials: клиент должен быть
 в `policy.data.admin_clients`, скоуп запрашивается как `urn:mas:admin`.
 
-```sh
-curl -sS -u "<client_id>:<client_secret>" \
-  -d 'grant_type=client_credentials&scope=urn:mas:admin' \
-  https://mas.example.com/oauth2/token | jq -r .access_token
-```
+Client secret и access token не передаются в аргументах команды и не выводятся
+в терминал или журналы. Проверенная инструкция для этого сценария пока отсутствует.
 
 ## Секреты
 

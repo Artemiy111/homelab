@@ -41,7 +41,7 @@ kubectl -n monitoring exec deploy/grafana-deployment -c grafana -- sh -c \
 
 ```sh
 kubectl -n monitoring get grafanadashboard
-kubectl -n monitoring logs deploy/grafana-operator --since=30s | grep -c DashboardReconciler
+kubectl -n grafana-operator logs deploy/grafana-operator --since=30s | grep -c DashboardReconciler
 ```
 
 Второй счётчик обязан быть больше нуля: без лейбла

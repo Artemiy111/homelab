@@ -115,26 +115,11 @@ kubectl -n argocd get application vpa -o jsonpath='{.status.sync.status}{" "}{.s
 
 ## Удаление
 
-`Application` создаёт кластерные CRD, и на удалении Application Argo удаляет всё,
-что под ним: вместе с CRD уйдут **все** `VerticalPodAutoscaler` всех сервисов.
-Аннотация `helm.sh/resource-policy: keep` на CRD от этого не защищает — её
-понимает Helm, а не Argo.
-
-Безопасный порядок:
-
-```sh
-kubectl get vpa -A
-kubectl -n <ns> delete vpa <name>
-kubectl delete -f clusters/casa/argocd/platform/vpa.yaml
-```
-
-Если нужно снять именно контроллер, оставив объекты VPA (они станут «мёртвыми»
-до возврата контроллера):
-
-```sh
-kubectl -n argocd patch application vpa --type=merge -p '{"metadata":{"finalizers":null}}'
-kubectl -n argocd delete application vpa
-```
+Сначала оцените все `VerticalPodAutoscaler` в кластере и зависимости от них.
+Затем измените GitOps-конфигурацию: ручное удаление Application при сохранённой
+декларации может быть отменено root. Перед удалением CRD проверьте последствия
+для всех объектов VPA. Процедура полного удаления или сохранения CRD при снятии
+оператора не проверена.
 
 ## Диагностика
 

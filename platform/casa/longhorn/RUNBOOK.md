@@ -322,22 +322,8 @@ kubectl get pv pvc-<uuid>          # обычно уже NotFound
 
 ## Удаление
 
-```sh
-# 1. Приложения с их ресурсами (иначе финалайзеры подвесят удаление namespace)
-kubectl -n argocd delete application longhorn
-kubectl -n argocd delete application snapshot-controller
-kubectl delete -f platform/casa/longhorn/manifests
-
-# 2. Данные: удалить PVC/PV (в `longhorn-retain` PV остаётся Released — убирать вручную),
-#    тома в UI, потом ноды Longhorn.
-#    Для полной зачистки — официальный uninstall-job:
-kubectl create -f https://raw.githubusercontent.com/longhorn/longhorn/v1.12.1/uninstall/uninstall.yaml
-kubectl -n longhorn-system logs -l job-name=longhorn-uninstall --follow
-kubectl delete -f https://raw.githubusercontent.com/longhorn/longhorn/v1.12.1/uninstall/uninstall.yaml
-
-# 3. Прочее
-kubectl delete ns longhorn-system
-ls /storage/apps/k8s/longhorn   # каталог данных на узле (удалить вручную)
-```
-
-`iscsid` и SELinux-модуль на узле безвредны, когда Longhorn снят.
+Longhorn хранит данные нескольких сервисов. До удаления проверьте все PVC, PV,
+тома и восстановление резервных копий. Сначала согласуйте перенос данных и
+измените GitOps-конфигурацию: ручное удаление Application при сохранённой
+декларации может быть отменено root. Процедура полного удаления Longhorn и его
+CRD не проверена.

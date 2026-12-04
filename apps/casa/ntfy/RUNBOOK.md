@@ -43,21 +43,14 @@ kubectl -n element logs deploy/element-synapse --since=15m | grep -i push
 Поэтому «Synapse доставил» подтверждается парой: в логах нет ошибок и
 уведомление пришло на телефон.
 
-Пушеры пользователя:
-
-```sh
-curl -fsS -H "Authorization: Bearer <admin-token>" \
-  "https://element.example.com/_synapse/admin/v1/users/@<localpart>:<домен>/pushers" | jq
-```
-
-Ожидается запись с `kind: http` и `data.url`, указывающим на
-`https://ntfy.example.com/up...`. Если admin-токена под рукой нет, то же видно в
-базе:
+Количество HTTP-пушеров можно проверить в базе без вывода токенов и capability URL.
+Это не подтверждает подписку конкретного устройства.
+Запрос:
 
 ```sh
 kubectl exec -n databases shared-1 -c postgres -- \
   psql -U postgres -d synapse -c \
-  "select user_id, app_id, kind, data from pushers;"
+  "select count(*) from pushers where kind = 'http';"
 ```
 
 ## Учётная запись на телефоне

@@ -149,10 +149,6 @@ merge, дождаться переката пода.
 
 ## Удаление
 
-```sh
-KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n argocd delete application petri-nets
-KUBECONFIG=~/.kube/configs/homelab.yaml kubectl delete namespace petri-nets
-```
-
-Namespace помечен `Prune=false`, поэтому сам он не удаляется: без второй
-команды останется сирота с подом и маршрутом.
+Сначала убрать Application из Git и дождаться синхронизации root. Namespace
+защищён `Prune=false`; перед ручным удалением проверить оставшиеся ресурсы и
+данные. Полная процедура удаления не проверена.

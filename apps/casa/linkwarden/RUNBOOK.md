@@ -113,10 +113,14 @@ PDF и текст лежат на томе приложения.
 всё, кроме namespace и PVC: у них `Prune=false`. Затем руками, осознанно:
 
 ```sh
-kubectl -n databases delete database linkwarden
 kubectl -n linkwarden delete pvc linkwarden-data linkwarden-meilisearch
 kubectl delete namespace linkwarden
 ```
+
+Объект `Database` и роль принадлежат юниту CNPG. Удаление приложения их не
+убирает; у базы `databaseReclaimPolicy: retain`, поэтому удаление объекта
+`Database` само по себе не удаляет SQL-базу. Процедура полного удаления базы
+не проверена.
 
 Том `longhorn-retain` после удаления PVC остаётся сиротой; как его удалить или
 восстановить — в RUNBOOK юнита `longhorn`.
