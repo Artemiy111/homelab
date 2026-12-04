@@ -119,8 +119,7 @@ Trivy Operator с grafana.com, вендорен так же, как `traefik-off
 
 `trivy-operator.json` живёт на метриках trivy-operator (`trivy_image_vulnerabilities`,
 `trivy_resource_configaudits`, `trivy_role_rbacassessments` и т. д.). Их забирает
-vmagent — job `trivy-operator` в
-`apps/casa/victoria-metrics/manifests/config/vmagent/scrape.yml`; без него
+vmagent через `VMServiceScrape` юнита trivy-operator; без сбора
 панели пустые, а дашборд при этом выглядит рабочим.
 
 `traefik.json` и `traefik-official.json` не дублируют друг друга: официальный

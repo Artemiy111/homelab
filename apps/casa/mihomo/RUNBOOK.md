@@ -22,10 +22,10 @@ vault kv put kv/mihomo/subscription SUBSCRIPTION_URL='<subscription-url>'
 kubectl -n mihomo get pods
 ```
 
-Проверить, что ключ в секрете называется правильно (значение не печатается):
+Проверить состояние доставки секрета:
 
 ```sh
-kubectl -n mihomo get secret mihomo-subscription -o json | jq -r '.data | keys[]'
+kubectl -n mihomo get vaultstaticsecret
 ```
 
 Проверить, что мост отдаёт Clash YAML с узлами:

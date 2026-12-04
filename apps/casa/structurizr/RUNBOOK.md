@@ -92,13 +92,9 @@ yc iam api-key list --service-account-name k8s-image-puller   # MASKED KEY ст�
 yc iam api-key delete <id старого ключа>
 ```
 
-Проверки без чтения значения:
-
-```sh
-vault kv get -field=key kv/yc/cloud-registry | wc -l     # ожидаем 1: ключ, а не JSON вокруг него
-kubectl -n structurizr get secret structurizr-registry -o json \
-  | jq -r '[.data|keys[]]|join(",")'                     # ожидаем .dockerconfigjson
-```
+Проверяйте доставку по состоянию `VaultStaticSecret` и событиям пода, не
+выводя и не читая значение ключа. Готовность пода подтверждает успешное получение
+образа только для уже выполнявшегося запуска; после ротации проверьте новый запуск.
 
 Если под висит в `ImagePullBackOff`, смотреть события пода: `401`/`401
 Unauthorized` — истёк или неверен ключ, `403` — у сервисного аккаунта сняли роль
@@ -112,8 +108,7 @@ Unauthorized` — истёк или неверен ключ, `403` — у сер
    (встроенной аутентификации нет — воркспейс создаётся сразу).
 2. Запомнить `<id>` из URL `/workspace/<id>`.
 
-Публикация (после изменения `homelab.dsl`, локально или на сервере после
-`git pull --ff-only`):
+Публикация после изменения `homelab.dsl` из локального рабочего дерева:
 
 ```sh
 # проверка синтаксиса (Structurizr CLI, тот же парсер, что у сервера)

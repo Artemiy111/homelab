@@ -25,8 +25,8 @@ radius, профиль нагрузки, политика бэкапа и окн
 
 ## Consequences
 
-- `shared` (`databases`): nextcloud, forgejo, synapse, paperless, glitchtip,
-  playground, authentik (тестовый стенд). Расширений нет, PG18.
+- `shared` (`databases`) обслуживает несколько сервисов; актуальный состав баз
+  объявлен в `platform/casa/cnpg/manifests/shared.databases.yaml`.
 - `zitadel` — отдельный по blast radius: падение IdP роняет всё, что логинится.
 - `immich` — **вынужденно** отдельный: VectorChord требует
   `shared_preload_libraries`, а это параметр кластера, поэтому библиотека

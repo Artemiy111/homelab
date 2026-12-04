@@ -4,13 +4,9 @@ status: accepted
 
 # Трафик обслуживает Traefik через Gateway API, маршруты живут рядом с приложениями
 
-Маршрутизацию переводим с `Ingress`/`IngressRoute` на Gateway API (`HTTPRoute`).
-Реализацией остаётся **тот же Traefik** — включается его dormant-провайдер
-`kubernetesGateway`. Gateway и его слушатели — платформенный компонент в
-`platform/homelab/templates/gateway/` (в чарте, потому что hostname слушателя
-и `certificateRef` требуют домена из его `values.yaml`), а `HTTPRoute` уезжает в
-`apps/<сервис>/k8s/` рядом с приложением, и
-`platform/homelab/templates/routes/` исчезает.
+Маршрутизация использует Gateway API (`HTTPRoute`), реализация — Traefik с
+провайдером `kubernetesGateway`. Gateway и слушатели принадлежат платформенному
+юниту Traefik, маршруты лежат рядом со своими приложениями и компонентами.
 
 ## Considered Options
 
@@ -25,7 +21,7 @@ status: accepted
 
 ## Consequences
 
-- **`Middleware` остаётся навсегда.** Traefik-овские `Middleware` в `HTTPRoute`
+- **`Middleware` зависит от Traefik CRD.** Traefik-овские `Middleware` в `HTTPRoute`
   работают только через `ExtensionRef`, а он завязан на CRD-провайдер:
   `pkg/config/static/static_config.go:356` регистрирует фильтр из
   `kubernetesCRD`, и без него Gateway-провайдер возвращает

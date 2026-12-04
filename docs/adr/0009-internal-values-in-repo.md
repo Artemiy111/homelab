@@ -41,9 +41,10 @@ SSH-подключением в каждом из 4 Application.
 
 ## Решение
 
-Значения возвращаются в репозиторий. `platform/homelab/values.yaml` и
-`valuesObject` Application содержат реальные значения; `spec.sources`,
-`valueFiles` и файлы `*.private.yaml` исчезают.
+Внутренние значения находятся в репозитории рядом с конфигурацией юнитов.
+Приватный репозиторий и файлы `*.private.yaml` больше не используются;
+`spec.sources` и `valueFiles` остаются допустимыми для источников в этом
+репозитории.
 
 Credentials по-прежнему не в git: они в Vault и приходят в кластер через
 `VaultStaticSecret`, в манифестах остаются ссылки `existingSecret` и

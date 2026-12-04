@@ -11,10 +11,11 @@ URL: `https://uptime.example.com/`.
 История проверок — PostgreSQL в общем кластере CNPG `shared` (namespace
 `databases`, эндпоинт `shared-rw.databases.svc.cluster.local:5432`). Роль
 `gatus`, база `gatus` и NetworkPolicy объявлены в `platform/casa/cnpg/`; пароль роли
-приходит в под из Secret'а `gatus` (ключ `GATUS_DB_PASSWORD`) и подставляется в
+приходит в под из Secret'а `gatus-db` (ключ `GATUS_DB_PASSWORD`) и подставляется в
 `storage.path` через `${GATUS_DB_PASSWORD}`.
 
-Бэкапы и ретеншен базы — на стороне CNPG (`platform/casa/cnpg/README.md`). При
+Для общего кластера процедура резервного копирования и восстановления не
+подтверждена; см. `platform/casa/cnpg/README.md`. При
 переезде с SQLite история не переносилась: мониторинг начал с чистого листа.
 
 ## Уведомления через ntfy
