@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: stirlingpdf
-          image: "docker.stirlingpdf.com/stirlingtools/stirling-pdf:2.14.3@sha256:3b3670fce70b396ec56ba380a3cc7858e0abf83fe13f31c88f7737847763a396"
+          image: "docker.io/stirlingtools/stirling-pdf:2.14.3@sha256:3b3670fce70b396ec56ba380a3cc7858e0abf83fe13f31c88f7737847763a396"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
