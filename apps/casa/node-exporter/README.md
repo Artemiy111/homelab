@@ -9,5 +9,3 @@
 написаны готовые Grafana-дашборды и Prometheus-правила.
 
 vmagent обнаруживает каждый под через `VMServiceScrape` и Service.
-
-Проверка — в `RUNBOOK.md`.

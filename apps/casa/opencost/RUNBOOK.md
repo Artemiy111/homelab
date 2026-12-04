@@ -81,8 +81,8 @@ ClusterRole с `clusterrole.yaml` upstream-чарта OpenCost: набор ре�
 ```sh
 kubectl -n opencost exec deploy/opencost -- wget -qO- \
   'http://victoriametrics.monitoring.svc.cluster.local:8428/api/v1/query?query=container_cpu_usage_seconds_total' | head -c 200
-kubectl -n monitoring exec deploy/victoriametrics -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/query?query=up{job=~"cadvisor|kubelet|kube-state-metrics"}' | grep -o '"job":"[^"]*"'
+kubectl -n monitoring exec deploy/vmsingle-main -- wget -qO- \
+  'http://127.0.0.1:8429/api/v1/query?query=up{job=~"cadvisor|kubelet|kube-state-metrics"}' | grep -o '"job":"[^"]*"'
 ```
 
 Первый запрос должен вернуть непустой результат, второй — три job'а. Если

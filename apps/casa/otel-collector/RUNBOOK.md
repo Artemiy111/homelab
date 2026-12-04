@@ -1,12 +1,14 @@
 # OpenTelemetry Collector: эксплуатация
 
+Проверка по конфигурации; после миграции VictoriaMetrics команды на стенде не проверялись.
+
 ## Проверка
 
 Метрики:
 
 ```sh
-kubectl exec deploy/victoriametrics -- wget -qO- \
-  'http://127.0.0.1:8428/api/v1/label/__name__/values?match[]={job="otel-collector"}'
+kubectl -n monitoring exec deploy/vmsingle-main -- wget -qO- \
+  'http://127.0.0.1:8429/api/v1/label/__name__/values?match[]={job="otel-collector"}'
 ```
 
 `up{job="otel-collector"}=1` и наличие `rustfs_*` метрик с лейблом

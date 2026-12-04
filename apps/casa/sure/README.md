@@ -25,5 +25,3 @@ cross-namespace.
 
 Вложения (Active Storage) лежат на Longhorn-PVC `sure-storage`, общем для `web` и
 `worker`; Redis — брокер Sidekiq (PVC `sure-redis`, потеря очереди допустима).
-
-Проверка — в `RUNBOOK.md`.

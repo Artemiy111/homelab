@@ -10,5 +10,3 @@
 Namespace `logging` после этого пуст. Маршрут `kibana.example.com` удалён
 вместе с `IngressRoute` — переносить его на `HTTPRoute` незачем, сервис
 выведен из эксплуатации. Namespace разбирается вместе с `apps/casa/elk` в #617.
-
-Возврат стека — в `RUNBOOK.md`.
