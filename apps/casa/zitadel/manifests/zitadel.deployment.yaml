@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: zitadel
-          image: "ghcr.io/zitadel/zitadel:v4.20.0@sha256:9ea0e9ecfdc43115da871242e40a0320f2ece864c7cd8b5d41a863a7f4902499"
+          image: "ghcr.io/zitadel/zitadel:v4.21.0@sha256:07029b6b0690a089f4f518f6c0ef8a9b9ec30045a2514af139de4170e7b933c4"
           # ENTRYPOINT образа — /app/zitadel, поэтому дополнительные команды
           # передаём через args (в compose command приклеивался к entrypoint).
           args:
