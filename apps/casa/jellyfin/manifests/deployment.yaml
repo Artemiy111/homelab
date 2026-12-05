@@ -19,6 +19,7 @@ spec:
       labels:
         app: jellyfin
     spec:
+      automountServiceAccountToken: false
       # Jellyfin читает переменные с префиксом JELLYFIN_ как конфиг-override,
       # а service-links инжектит JELLYFIN_PORT=tcp://… — ломает порт сервера.
       enableServiceLinks: false

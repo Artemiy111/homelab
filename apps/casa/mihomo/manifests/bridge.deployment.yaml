@@ -16,6 +16,7 @@ spec:
       labels:
         app: mihomo-bridge
     spec:
+      automountServiceAccountToken: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault

@@ -27,6 +27,7 @@ spec:
       labels:
         app: gitlab
     spec:
+      automountServiceAccountToken: false
       # hostname в образе влияет на генерируемые внутренние адреса и письма.
       hostname: gitlab
       enableServiceLinks: false

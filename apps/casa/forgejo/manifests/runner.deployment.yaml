@@ -32,6 +32,7 @@ spec:
       labels:
         app: forgejo-runner
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false
       # emptyDir для /data создаётся root'ом, а раннер работает под uid 1000:
       # fsGroup даёт групповую запись, иначе workdir и кэш не создаются.

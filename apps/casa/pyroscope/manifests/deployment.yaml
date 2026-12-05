@@ -18,6 +18,7 @@ spec:
       labels:
         app: pyroscope
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false
       containers:
         - name: pyroscope

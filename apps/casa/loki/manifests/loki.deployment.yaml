@@ -17,6 +17,7 @@ spec:
       labels:
         app: loki
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false
       # fsGroup даёт групповую запись в том Longhorn под uid/gid 10001 образа
       # grafana/loki (USER 10001).

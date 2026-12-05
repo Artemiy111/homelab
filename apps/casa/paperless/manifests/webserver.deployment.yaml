@@ -19,6 +19,7 @@ spec:
       labels:
         app: paperless
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false # иначе инжектит PAPERLESS_PORT
       securityContext:
         seccompProfile:

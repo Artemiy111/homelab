@@ -17,6 +17,7 @@ spec:
       labels:
         app: athens
     spec:
+      automountServiceAccountToken: false
       # Kubernetes иначе инжектит в под env сервиса, в т. ч.
       # ATHENS_PORT=tcp://<ClusterIP>:80, а Athens читает ATHENS_PORT как свой
       # порт и падает на "too many colons in address".

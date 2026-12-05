@@ -19,6 +19,7 @@ spec:
       labels:
         app: nextcloud-cron
     spec:
+      automountServiceAccountToken: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault

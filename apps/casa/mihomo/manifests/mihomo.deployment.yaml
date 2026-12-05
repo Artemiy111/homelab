@@ -16,6 +16,7 @@ spec:
       labels:
         app: mihomo
     spec:
+      automountServiceAccountToken: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault

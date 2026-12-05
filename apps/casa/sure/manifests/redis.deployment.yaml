@@ -16,6 +16,7 @@ spec:
       labels:
         app: sure-redis
     spec:
+      automountServiceAccountToken: false
       # fsGroup даёт групповую запись в том Longhorn для пользователя 999.
       securityContext:
         fsGroup: 999

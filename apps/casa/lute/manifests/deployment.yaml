@@ -16,6 +16,7 @@ spec:
       labels:
         app: lute
     spec:
+      automountServiceAccountToken: false
       restartPolicy: Always
       containers:
         - name: lute
@@ -46,6 +47,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
+            allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]

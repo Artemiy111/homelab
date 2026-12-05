@@ -17,6 +17,7 @@ spec:
       labels:
         app: zot
     spec:
+      automountServiceAccountToken: false
       securityContext:
         # fsGroup даёт групповую запись в том Longhorn под uid/gid 1000.
         fsGroup: 1000

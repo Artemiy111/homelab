@@ -19,6 +19,7 @@ spec:
       labels:
         app: glitchtip
     spec:
+      automountServiceAccountToken: false
       securityContext:
         fsGroup: 5000
         runAsUser: 5000

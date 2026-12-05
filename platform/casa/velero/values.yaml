@@ -14,6 +14,9 @@ resources:
     cpu: "1"
     memory: 512Mi
 
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+
 metrics:
   serviceMonitor:
     enabled: false
@@ -41,3 +44,5 @@ nodeAgent:
     limits:
       cpu: "1"
       memory: 512Mi
+  containerSecurityContext:
+    allowPrivilegeEscalation: false

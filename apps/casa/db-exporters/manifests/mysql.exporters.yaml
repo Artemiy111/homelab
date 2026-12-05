@@ -15,6 +15,7 @@ spec:
       labels:
         app: uptime-kuma-mariadb-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:

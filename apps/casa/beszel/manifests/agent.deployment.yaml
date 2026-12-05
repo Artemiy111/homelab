@@ -20,6 +20,7 @@ spec:
       labels:
         app: beszel-agent
     spec:
+      automountServiceAccountToken: false
       # Агент собирает метрики хоста и Docker-контейнеров и слушает unix-сокет,
       # общий с hub: hostNetwork + /var/run/docker.sock.
       hostNetwork: true

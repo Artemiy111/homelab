@@ -21,6 +21,7 @@ spec:
       labels:
         app: home-assistant
     spec:
+      automountServiceAccountToken: false
       # hostNetwork нужен для локального обнаружения устройств (mDNS, SSDP, DHCP).
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet

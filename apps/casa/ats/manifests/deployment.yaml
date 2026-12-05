@@ -19,6 +19,7 @@ spec:
       labels:
         app: ats
     spec:
+      automountServiceAccountToken: false
       # traffic_server всегда сбрасывает привилегии на proxy.config.admin.user_id
       # (в образе это `nobody`, uid/gid 65534, запись read-only) и уже от него
       # пишет cache.db. PVC Longhorn принадлежит root, поэтому даём тому
@@ -85,6 +86,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
+            allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
           resources:
             requests:

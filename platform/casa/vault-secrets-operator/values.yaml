@@ -24,3 +24,5 @@ controller:
     limits:
       cpu: 500m
       memory: 256Mi
+  securityContext:
+    allowPrivilegeEscalation: false

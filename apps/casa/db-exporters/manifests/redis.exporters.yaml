@@ -15,6 +15,7 @@ spec:
       labels:
         app: dawarich-redis-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:
@@ -92,6 +93,7 @@ spec:
       labels:
         app: element-valkey-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:
@@ -169,6 +171,7 @@ spec:
       labels:
         app: glitchtip-valkey-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:
@@ -246,6 +249,7 @@ spec:
       labels:
         app: immich-valkey-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:
@@ -323,6 +327,7 @@ spec:
       labels:
         app: nextcloud-redis-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:
@@ -400,6 +405,7 @@ spec:
       labels:
         app: paperless-broker-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:
@@ -477,6 +483,7 @@ spec:
       labels:
         app: sure-redis-exporter
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       enableServiceLinks: false
       securityContext:

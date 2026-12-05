@@ -25,6 +25,7 @@ spec:
       backoffLimit: 1
       template:
         spec:
+          automountServiceAccountToken: false
           restartPolicy: Never
           containers:
             - name: sync
@@ -66,6 +67,7 @@ spec:
                       key: password
                       optional: true
               securityContext:
+                allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
               resources:
                 requests:

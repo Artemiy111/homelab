@@ -20,6 +20,7 @@ spec:
       labels:
         app: stirlingpdf
     spec:
+      automountServiceAccountToken: false
       # fsGroup даёт групповую запись в тома Longhorn для процессов под uid 1000.
       securityContext:
         fsGroup: 1000

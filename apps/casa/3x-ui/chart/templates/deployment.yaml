@@ -17,6 +17,7 @@ spec:
       labels:
         app: 3x-ui
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false
       initContainers:
         # задаёт учётку и base path, только если база ещё не создана (иначе ничего не меняет).

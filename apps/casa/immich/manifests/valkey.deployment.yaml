@@ -18,6 +18,7 @@ spec:
       labels:
         app: immich-valkey
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsUser: 999
         runAsGroup: 999

@@ -18,6 +18,7 @@ spec:
       labels:
         app: immich-machine-learning
     spec:
+      automountServiceAccountToken: false
       # IMMICH_PORT инжектится service-link'ом от Service immich.
       enableServiceLinks: false
       securityContext:

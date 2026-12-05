@@ -16,6 +16,7 @@ spec:
       labels:
         app: postgres-pgweb
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       securityContext:
         runAsNonRoot: true

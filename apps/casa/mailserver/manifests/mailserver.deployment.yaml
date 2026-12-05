@@ -20,6 +20,7 @@ spec:
       labels:
         app: mailserver
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false
       # Docker по умолчанию ставит ip_unprivileged_port_start=0, поэтому
       # контейнер под uid 1000 биндит 25/587/993. В k8s повторяем это в поде.
