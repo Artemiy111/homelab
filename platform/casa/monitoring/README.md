@@ -3,6 +3,13 @@
 Юнит владеет namespace `monitoring` и базовым NetworkPolicy для него:
 `default-deny` на ingress плюс явные разрешения. Egress не ограничивается.
 
+Тот же юнит владеет namespace `monitoring-system` (`privileged`) — туда
+вынесены node-exporter и alloy, чьим hostPath-монтам хоста нужен
+`privileged`; в `monitoring` остаются grafana, vmagent, vmalert, vmsingle и
+прочие, и его лейблы подняты до `restricted`. У `monitoring-system` своя
+пара NetworkPolicy: default-deny плюс разрешение vmagent на порты
+node-exporter (9100) и alloy (12345).
+
 Namespace обслуживает больше десятка приложений, но правило прежнее: владелец
 объявляет свой namespace в своём каталоге, а не отдаёт его потребителям.
 Промежуточные middleware Traefik живут отдельно, в

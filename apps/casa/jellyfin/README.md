@@ -11,7 +11,8 @@ URL: `https://jellyfin.example.com/`
 нужно на хост в подкаталоги `/storage/media`; в Jellyfin они видны внутри
 `/media`.
 
-AMD Radeon 680M пробрасывается в контейнер как `/dev/dri/renderD128`, а процесс
-добавляется в группу `render`.
+AMD Radeon 680M выдаётся контейнеру плагином устройств
+(`platform/casa/amd-gpu-device-plugin`, ресурс `amd.com/gpu`) как
+`/dev/dri/renderD128`, а процесс добавляется в группу `render`.
 
 Аппаратное декодирование и проверка — в `RUNBOOK.md`.

@@ -51,6 +51,7 @@ spec:
               securityContext:
                 allowPrivilegeEscalation: false
                 privileged: false
+                readOnlyRootFilesystem: false
                 capabilities:
                   drop: ["ALL"]
               env:

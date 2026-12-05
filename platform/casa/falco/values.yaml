@@ -23,3 +23,13 @@ metrics:
 
 webserver:
   prometheus_metrics_enabled: true
+
+containerSecurityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    add:
+      - BPF
+      - PERFMON
+      - SYS_RESOURCE
+      - SYS_PTRACE

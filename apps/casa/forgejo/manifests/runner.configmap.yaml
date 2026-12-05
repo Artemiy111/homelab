@@ -12,7 +12,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: forgejo-runner
-  namespace: forgejo
+  namespace: forgejo-runners
 data:
   config.yml: |
     log:

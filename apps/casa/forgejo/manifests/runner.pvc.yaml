@@ -13,7 +13,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
   name: forgejo-runner-dind
-  namespace: forgejo
+  namespace: forgejo-runners
 spec:
   accessModes:
     - ReadWriteOnce

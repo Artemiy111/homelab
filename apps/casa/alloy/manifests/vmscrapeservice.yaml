@@ -2,7 +2,7 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: alloy
-  namespace: monitoring
+  namespace: monitoring-system
   labels:
     monitoring: enabled
 spec:

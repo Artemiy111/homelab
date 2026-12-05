@@ -13,7 +13,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: forgejo-runner
-  namespace: forgejo
+  namespace: forgejo-runners
   annotations:
     ignore-check.kube-linter.io/run-as-non-root: "dind внутри пода требует root для dockerd (#1813)"
     ignore-check.kube-linter.io/privileged-container: "dind — изолированный dockerd внутри пода; privileged нужен для namespaces/монтирований (#161)"

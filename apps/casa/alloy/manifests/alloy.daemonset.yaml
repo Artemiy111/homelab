@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: alloy
-  namespace: monitoring
+  namespace: monitoring-system
 spec:
   revisionHistoryLimit: 1
   selector:

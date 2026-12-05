@@ -7,7 +7,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: forgejo-runner-dind
-  namespace: forgejo
+  namespace: forgejo-runners
 data:
   daemon.json: |
     {

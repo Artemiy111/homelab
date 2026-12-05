@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: amd-gpu-device-plugin
+  namespace: amd-gpu-device-plugin
+  annotations:
+    ignore-check.kube-linter.io/privileged-container: "плагин устройств регистрирует сокет kubelet и читает /sys, запуск от root нужен для записи сокета (#2005)"
+    ignore-check.kube-linter.io/privilege-escalation-container: "тот же привилегированный плагин устройств (#2005)"
+    ignore-check.kube-linter.io/run-as-non-root: "сокет device-plugins пишется от root в каталог хоста (#2005)"
+    ignore-check.kube-linter.io/sensitive-host-mounts: "плагин перечисляет PCI-устройства GPU через /sys (#2005)"
+    ignore-check.kube-linter.io/writable-host-mount: "регистрация сокета kubelet в /var/lib/kubelet/device-plugins требует записи (#2005)"
+spec:
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app: amd-gpu-device-plugin
+  template:
+    metadata:
+      labels:
+        app: amd-gpu-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      priorityClassName: platform-critical
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: amd-gpu-device-plugin
+          image: "docker.io/rocm/k8s-device-plugin:1.31.0.9@sha256:26212c665aab415019cfca7a7f1a5c495a306c1e1e03c88f67dfcfda8e81b6e5"
+          securityContext:
+            privileged: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts:
+            - name: device-plugins
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: sys
+              mountPath: /sys
+              readOnly: true
+      volumes:
+        - name: device-plugins
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: DirectoryOrCreate
+        - name: sys
+          hostPath:
+            path: /sys
+            type: Directory

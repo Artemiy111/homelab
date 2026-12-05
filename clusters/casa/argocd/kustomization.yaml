@@ -66,6 +66,7 @@ resources:
   - apps/vmalert.yaml
   - apps/zitadel.yaml
   - apps/zot.yaml
+  - platform/amd-gpu-device-plugin.yaml
   - platform/argocd.yaml
   - platform/cert-manager.yaml
   - platform/cloudnative-pg.yaml

@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: jellyfin
   namespace: jellyfin
-  annotations:
-    ignore-check.kube-linter.io/writable-host-mount: "доступ к /dev/dri нужен для аппаратного декодирования; это device mount (#166)"
 spec:
   # RWO-том конфига: два пода при rolling update пишут в одну БД.
   strategy:
@@ -86,6 +84,7 @@ spec:
             limits:
               cpu: "2"
               memory: 2Gi
+              amd.com/gpu: "1"
           volumeMounts:
             - name: config
               mountPath: /config
@@ -94,8 +93,6 @@ spec:
             - name: media
               mountPath: /media
               readOnly: true
-            - name: dri
-              mountPath: /dev/dri
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -106,7 +103,3 @@ spec:
           persistentVolumeClaim:
             claimName: jellyfin-media
             readOnly: true
-        - name: dri
-          hostPath:
-            path: /dev/dri
-            type: Directory

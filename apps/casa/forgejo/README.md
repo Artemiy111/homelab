@@ -33,7 +33,9 @@ URL — `https://forgejo.example.com/`, Git over SSH —
 
 Forgejo Actions — CI/CD из `.forgejo/workflows/`, синтаксис близок к GitHub
 Actions. Сервер только планирует задачи и хранит логи с артефактами; исполняет
-их отдельный процесс **Forgejo Runner**.
+их отдельный процесс **Forgejo Runner**. Под раннера живёт в отдельном
+namespace `forgejo-runners` с лейблами `privileged` (DinD), а сам Forgejo —
+в `forgejo` под `restricted`.
 
 Два контейнера в одном поде: `runner` и `dind` (`docker:dind`). Они делят
 сетевой namespace, поэтому раннер ходит к dockerd по `tcp://127.0.0.1:2375`, а

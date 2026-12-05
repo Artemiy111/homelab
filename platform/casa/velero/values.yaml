@@ -15,11 +15,14 @@ resources:
     memory: 512Mi
 
 podSecurityContext:
+  runAsNonRoot: true
   seccompProfile:
     type: RuntimeDefault
 
 containerSecurityContext:
   allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
 
 metrics:
   serviceMonitor:

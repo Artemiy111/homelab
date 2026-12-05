@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: node-exporter
-  namespace: monitoring
+  namespace: monitoring-system
   annotations:
     ignore-check.kube-linter.io/sensitive-host-mounts: "node-exporter читает /proc, /sys и / для метрик узла; все host mounts read-only (#166)"
 spec:

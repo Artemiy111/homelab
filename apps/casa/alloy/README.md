@@ -28,6 +28,8 @@ API сервера ──(pods/log)──> alloy ──push──> loki:3100
   смонтированы hostPath `/var/log/journal`, `/run/log/journal`, `/etc/machine-id`
   и задан `supplementalGroups: [190]` (группа systemd-journal).
 - Доступ к API: `pods`/`namespaces`/`nodes` (list/watch) и `pods/log` (get).
+- Под, Service и RBAC живут в namespace `monitoring-system` (`privileged`,
+  из-за hostPath журналов узла), а не в `monitoring`.
 
 Ошибок чтения логов и записи в Loki быть не должно; в Loki появляются потоки с
 лейблами `namespace`, `pod`, `container`, `job`.

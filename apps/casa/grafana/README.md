@@ -43,8 +43,8 @@ VictoriaMetrics как datasource.
 `grafana-exploretraces-app`, `grafana-advisor-app`. Именно последние дают меню
 Drilldown (Logs / Metrics / Traces / Profiles) в дашбордах.
 
-**Корень файловой системы должен быть writable** (`readOnlyRootFilesystem` не
-задан), иначе Grafana не запускается рабочим. При старте фоновый установщик
+**Корень файловой системы должен быть writable** (`readOnlyRootFilesystem: false`
+задан явно в CR), иначе Grafana не запускается рабочим. При старте фоновый установщик
 сверяет встроенные плагины с каталогом grafana.com и обновляет их на месте в
 `/usr/share/grafana/data/plugins-bundled`. На read-only ФС происходит:
 

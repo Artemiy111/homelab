@@ -37,8 +37,6 @@ resource "vault_policy" "app_forgejo" {
   policy = <<-EOT
     path "kv/data/forgejo/admin"                                  { capabilities = ["read"] }
     path "kv/metadata/forgejo/admin"                              { capabilities = ["read", "list"] }
-    path "kv/data/forgejo/runner"                                 { capabilities = ["read"] }
-    path "kv/metadata/forgejo/runner"                             { capabilities = ["read", "list"] }
     path "kv/data/forgejo/db"                                     { capabilities = ["read"] }
     path "kv/metadata/forgejo/db"                                 { capabilities = ["read", "list"] }
     path "kv/data/forgejo/oidc"                                   { capabilities = ["read"] }
@@ -53,6 +51,15 @@ resource "vault_policy" "app_forgejo" {
     path "kv/metadata/3x-ui/@renovate/egress"                    { capabilities = ["read", "list"] }
     path "kv/data/yc/cloud-registry"                             { capabilities = ["read"] }
     path "kv/metadata/yc/cloud-registry"                         { capabilities = ["read", "list"] }
+  EOT
+}
+
+resource "vault_policy" "app_forgejo_runners" {
+  name = "app/forgejo-runners"
+
+  policy = <<-EOT
+    path "kv/data/forgejo/runner"                                 { capabilities = ["read"] }
+    path "kv/metadata/forgejo/runner"                             { capabilities = ["read", "list"] }
   EOT
 }
 

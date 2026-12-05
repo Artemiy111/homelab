@@ -4,7 +4,7 @@ metadata:
   labels:
     app: alloy
   name: alloy
-  namespace: monitoring
+  namespace: monitoring-system
 spec:
   type: ClusterIP
   selector:

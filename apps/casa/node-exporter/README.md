@@ -8,4 +8,6 @@
 Дублирует часть того, что уже собирает netdata, но `node_*` — это то, на что
 написаны готовые Grafana-дашборды и Prometheus-правила.
 
-vmagent обнаруживает каждый под через `VMServiceScrape` и Service.
+vmagent обнаруживает каждый под через `VMServiceScrape` и Service. Под и
+сервисы живут в namespace `monitoring-system` (`privileged`, из-за hostPath
+хоста), а не в `monitoring`.
