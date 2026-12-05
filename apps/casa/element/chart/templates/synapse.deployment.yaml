@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: synapse
-          image: "matrixdotorg/synapse:v1.161.0@sha256:6b95dd129e35e97e8032cb759e5db4a516a5f7ef6c98d34d716fea1ae239b62a"
+          image: "matrixdotorg/synapse:v1.166.0@sha256:2cdc84f1de4687af89e4b7b1fe7b5f93e0ee7913243b63f79b05319cb6a8f525"
           ports:
             - name: http
               containerPort: 8080
