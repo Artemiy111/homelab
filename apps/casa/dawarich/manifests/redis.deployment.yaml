@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: redis
-          image: "redis:7.4-alpine@sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+          image: "redis:8.12.1-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
           args:
             - redis-server
             - --save

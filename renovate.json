@@ -5,7 +5,10 @@
   "prConcurrentLimit": 20,
   "osvVulnerabilityAlerts": true,
   "kubernetes": {
-    "managerFilePatterns": ["/(apps|platform)/casa/.+/manifests/.+\\.ya?ml$/"]
+    "managerFilePatterns": [
+      "/(apps|platform)/casa/.+/manifests/.+\\.ya?ml$/",
+      "/apps/casa/element/chart/templates/.+\\.ya?ml$/"
+    ]
   },
   "packageRules": [
     {
