@@ -43,6 +43,7 @@
 
 | Документ | О чём | Проверено |
 | --- | --- | --- |
+| [`git-worktrees.md`](agents/git-worktrees.md) | Git worktree и организация работы AI-агентов | 2026-12-05 |
 | [`agent-remote-server-access.md`](agents/agent-remote-server-access.md) | как агент с ноутбука получает доступ к серверу: SSH + ssh-agent, Tailscale | 2026-08-17 |
 | [`agent-mobile-access.md`](agents/agent-mobile-access.md) | доступ к сессиям агентов и локальным LLM с телефона: T3 Code, `opencode web/serve` | 2026-08-16 |
 
