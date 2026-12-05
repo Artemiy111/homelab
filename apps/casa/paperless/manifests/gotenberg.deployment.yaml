@@ -19,6 +19,7 @@ spec:
       automountServiceAccountToken: false
       hostUsers: false
       securityContext:
+        runAsUser: 1001
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault

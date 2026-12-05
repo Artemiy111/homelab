@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: sure
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "tmp-perms requires root to set sticky bit on emptyDir (#1813)"
   namespace: sure
 spec:
   # RWO-том storage общий с worker: оба пода пишут в один каталог.
