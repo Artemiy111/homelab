@@ -20,6 +20,12 @@ global:
   priorityClassName: platform-critical
   networkPolicy:
     create: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    seccompProfile:
+      type: RuntimeDefault
 
 configs:
   # → argocd-cmd-params-cm. Ключ = имя флага без "--".
@@ -209,6 +215,8 @@ configs:
 controller:
   networkPolicy:
     create: true
+  containerSecurityContext:
+    runAsUser: 999
   resources:
     requests:
       cpu: 100m
@@ -217,6 +225,8 @@ controller:
       memory: 2Gi
 
 server:
+  containerSecurityContext:
+    runAsUser: 999
   resources:
     requests:
       cpu: 50m
@@ -227,6 +237,8 @@ server:
 repoServer:
   networkPolicy:
     create: true
+  containerSecurityContext:
+    runAsUser: 999
   # Внутренний CA нужен `helm pull`, а не только самому Argo.
   #
   # `argocd-tls-certs-cm` (его монтирует том tls-certs в /app/config/tls)
@@ -252,6 +264,8 @@ repoServer:
       memory: 1Gi
 
 applicationSet:
+  containerSecurityContext:
+    runAsUser: 999
   resources:
     requests:
       cpu: 50m
@@ -262,6 +276,9 @@ applicationSet:
 redis:
   networkPolicy:
     create: true
+  automountServiceAccountToken: false
+  containerSecurityContext:
+    runAsUser: 999
   resources:
     requests:
       cpu: 25m

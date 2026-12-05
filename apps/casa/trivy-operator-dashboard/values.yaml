@@ -31,6 +31,13 @@ resources:
     cpu: "1"
     memory: 512Mi
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+
 # Пробы заданы целиком: политика scripts/probe-timeouts.sh требует явный
 # timeoutSeconds и окно старта не больше 300 с, реакцию не больше 120 с.
 startupProbe:

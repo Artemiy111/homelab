@@ -26,6 +26,9 @@ controller:
       memory: 256Mi
   securityContext:
     allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault

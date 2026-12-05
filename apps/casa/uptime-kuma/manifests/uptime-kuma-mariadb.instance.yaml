@@ -61,6 +61,10 @@ spec:
       memory: 1Gi
   securityContext:
     allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
   podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 999
     seccompProfile:
       type: RuntimeDefault

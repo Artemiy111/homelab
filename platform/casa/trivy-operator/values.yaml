@@ -6,8 +6,14 @@ operator:
 trivyOperator:
   scanJobPodPriorityClassName: batch-low
   scanJobPodTemplatePodSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
     seccompProfile:
       type: RuntimeDefault
+  scanJobPodTemplateContainerSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
 
 trivy:
   slow: false
@@ -24,7 +30,12 @@ trivy:
     podSecurityContext:
       seccompProfile:
         type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
 
 podSecurityContext:
+  runAsNonRoot: true
   seccompProfile:
     type: RuntimeDefault

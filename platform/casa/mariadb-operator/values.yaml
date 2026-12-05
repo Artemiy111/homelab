@@ -21,8 +21,12 @@ resources:
 
 securityContext:
   allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
 
 podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
   seccompProfile:
     type: RuntimeDefault
 
@@ -36,7 +40,11 @@ webhook:
       memory: 128Mi
   securityContext:
     allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
   podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
     seccompProfile:
       type: RuntimeDefault
 
@@ -50,6 +58,10 @@ certController:
       memory: 128Mi
   securityContext:
     allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
   podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
     seccompProfile:
       type: RuntimeDefault
