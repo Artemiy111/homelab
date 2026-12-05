@@ -20,6 +20,7 @@ resources:
   - apps/db-exporters.yaml
   - apps/element-admin.yaml
   - apps/element.yaml
+  - apps/elk.yaml
   - apps/forgejo.yaml
   - apps/gatus.yaml
   - apps/gitlab.yaml

@@ -2,7 +2,7 @@
 
 Агент сбора логов. DaemonSet на каждой ноде тянет логи подов **этой** ноды через
 Kubernetes API и пушит их в Loki. Выбран вместо Promtail (тот объявлен EOL) и
-вместо Filebeat/ELK (стек выведен из эксплуатации).
+вместо Filebeat/ELK (стек выведен из эксплуатации, см. `apps/casa/elk/README.md`).
 
 ```
 API сервера ──(pods/log)──> alloy ──push──> loki:3100
