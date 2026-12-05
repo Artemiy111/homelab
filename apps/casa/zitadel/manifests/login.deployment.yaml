@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: zitadel-login
-          image: "ghcr.io/zitadel/zitadel-login:v4.20.0@sha256:f1abfdf3c5d16eda03cad3b584226207ecc640ca5c679d7c45abbbce7d1d63f0"
+          image: "ghcr.io/zitadel/zitadel-login:v4.21.0@sha256:1a549d603810df9086c54b95c30f2d1a9e38f7e85a8dc30aa650f18eb5dcf24c"
           ports:
             - name: http
               containerPort: 3000
