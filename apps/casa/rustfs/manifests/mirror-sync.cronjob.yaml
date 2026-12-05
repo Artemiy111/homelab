@@ -12,8 +12,6 @@ kind: CronJob
 metadata:
   name: mirror-sync
   namespace: rustfs
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "образ использует aws-cli и собирает схемы под root в /tmp (#1813)"
 spec:
   schedule: "17 4 * * *"
   concurrencyPolicy: Forbid
@@ -25,6 +23,11 @@ spec:
       backoffLimit: 1
       template:
         spec:
+          securityContext:
+            fsGroup: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+            runAsUser: 10001
           automountServiceAccountToken: false
           restartPolicy: Never
           containers:
@@ -34,6 +37,8 @@ spec:
                 - /bin/bash
                 - /scripts/mirror-sync.sh
               env:
+                - name: HOME
+                  value: /tmp
                 - name: S3_ENDPOINT
                   value: http://rustfs.rustfs.svc.cluster.local
                 - name: AWS_DEFAULT_REGION

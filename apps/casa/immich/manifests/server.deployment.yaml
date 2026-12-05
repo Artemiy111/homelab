@@ -1,11 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "entrypoint работает под root и chown'ит /data под PUID (#1813)"
-    argocd.argoproj.io/sync-wave: "3"
   name: immich-server
   namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
 spec:
   strategy:
     # RWO-том library нельзя монтировать двум подам сразу: rolling update поднял
@@ -26,6 +25,10 @@ spec:
       # (Service immich и Service db/redis от nextcloud) в формате tcp://….
       enableServiceLinks: false
       securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -85,7 +88,6 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
           resources:
             requests:
               cpu: 200m

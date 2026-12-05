@@ -2,8 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: sure
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "tmp-perms init намеренно root: ставит sticky-бит на emptyDir /tmp для Ruby tmpdir (#1813)"
   namespace: sure
 spec:
   # RWO-том storage общий с worker: оба пода пишут в один каталог.
@@ -31,10 +29,13 @@ spec:
           image: "mirror.gcr.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"
           command: ["chmod", "1777", "/tmp", "/rails/tmp"]
           securityContext:
-            runAsUser: 0
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
+              add: ["FOWNER"]
               drop: ["ALL"]
           resources:
             requests:

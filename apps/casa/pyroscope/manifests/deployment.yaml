@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: pyroscope
   namespace: monitoring
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "образ работает под root и пишет в /var/lib/pyroscope (#1813)"
 spec:
   revisionHistoryLimit: 1
   replicas: 0
@@ -20,6 +18,8 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
       containers:
         - name: pyroscope
           image: "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
@@ -63,7 +63,9 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 0
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
@@ -76,6 +78,8 @@ spec:
               readOnly: true
             - name: data
               mountPath: /var/lib/pyroscope
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 100m
@@ -90,3 +94,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: pyroscope-data
+        - name: tmp
+          emptyDir: {}

@@ -12,10 +12,6 @@ set -eu
 
 SRC=/run/ats-src
 DEST=/opt/etc/trafficserver
-# proxy.config.admin.user_id в образе — nobody: traffic_server пишет state-файлы
-# PURGE уже после сброса привилегий, поэтому владельцем делаем его.
-ATS_UID=65534
-
 for f in records.yaml cache.config storage.config plugin.config ip_allow.yaml; do
   cp "$SRC/$f" "$DEST/$f"
 done
@@ -31,7 +27,6 @@ sed "s|\$(ATS_PURGE_TOKEN)|${ATS_PURGE_TOKEN}|g" "$SRC/remap.config" > "$DEST/re
 grep -o -- '--state-file=[^ ]*' "$DEST/remap.config" | cut -d= -f2 | while read -r sf; do
   if [ ! -e "$sf" ]; then
     : > "$sf"
-    chown "$ATS_UID" "$sf"
   fi
 done
 

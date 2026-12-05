@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: immich-machine-learning
   namespace: immich
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "entrypoint работает под root и chown'ит кэш моделей под PUID (#1813)"
 spec:
   strategy:
     type: Recreate
@@ -22,6 +20,10 @@ spec:
       # IMMICH_PORT инжектится service-link'ом от Service immich.
       enableServiceLinks: false
       securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -56,7 +58,6 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
           resources:
             requests:
               cpu: 200m

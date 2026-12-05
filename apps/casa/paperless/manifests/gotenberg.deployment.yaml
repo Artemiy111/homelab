@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: paperless-gotenberg
   namespace: paperless
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "образ работает под root (#1813)"
 spec:
   strategy:
     type: Recreate
@@ -21,6 +19,7 @@ spec:
       automountServiceAccountToken: false
       hostUsers: false
       securityContext:
+        runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:

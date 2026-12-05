@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: technitium
   namespace: technitium
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "порт 53 и каталоги 0750 на томах требуют root и CAP_NET_BIND_SERVICE (#1813)"
 spec:
   # RWO-тома: два пода при rolling update пишут в одни каталоги.
   strategy:
@@ -24,6 +22,11 @@ spec:
       # корректно (в hostNetwork он слушал только IPv6). Наружу порт 53
       # публикуется через kube-proxy externalIPs <node1-ip> (см. dns.service.yaml).
       enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
       containers:
         - name: technitium
           image: "technitium/dns-server:15.6.2@sha256:eb48ac5c135f4ab936b536f74f853d53e15ab39ef37fdbc9598a089b90d9f245"
@@ -73,15 +76,11 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            runAsUser: 0
-            runAsGroup: 0
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-              # NET_BIND_SERVICE — порт 53 <1024 под root с drop ALL.
-              # DAC_OVERRIDE/CHOWN/FOWNER — запись в 0750-каталоги ops.
-              add: ["NET_BIND_SERVICE", "DAC_OVERRIDE", "CHOWN", "FOWNER"]
+              add: ["NET_BIND_SERVICE"]
             seccompProfile:
               type: RuntimeDefault
           resources:

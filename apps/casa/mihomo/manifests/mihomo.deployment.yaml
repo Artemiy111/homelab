@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: mihomo
   namespace: mihomo
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "образ mihomo работает под root и хранит cache в /root/.config (#1813)"
 spec:
   replicas: 1
   revisionHistoryLimit: 1
@@ -18,12 +16,21 @@ spec:
     spec:
       automountServiceAccountToken: false
       securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: mihomo
           image: "metacubex/mihomo:v1.19.34@sha256:4c2495d705f152897a58eac410350f243835fd01ce2fe44949a571faa824d532"
           imagePullPolicy: IfNotPresent
+          command: ["/mihomo"]
+          args: ["-d", "/home/mihomo/.config/mihomo", "-f", "/home/mihomo/.config/mihomo/config.yaml"]
+          env:
+            - name: HOME
+              value: /home/mihomo
           ports:
             - containerPort: 7890
               name: mixed
@@ -57,14 +64,18 @@ spec:
               memory: 256Mi
           volumeMounts:
             - name: config
-              mountPath: /root/.config/mihomo/config.yaml
+              mountPath: /home/mihomo/.config/mihomo/config.yaml
               subPath: config.yaml
               readOnly: true
             - name: state
-              mountPath: /root/.config/mihomo
+              mountPath: /home/mihomo/.config/mihomo
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
             name: mihomo-config
         - name: state
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
