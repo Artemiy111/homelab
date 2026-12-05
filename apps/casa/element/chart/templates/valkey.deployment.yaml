@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: valkey
-          image: "valkey/valkey:9.1.2@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd"
+          image: "valkey/valkey:9.1.4-alpine@sha256:b5ad35cc4be7a7a7188cbcc76dbd319dfa1b1d65b7bca00dbf67b1b6ca31aeff"
           ports:
             - name: valkey
               containerPort: 6379
