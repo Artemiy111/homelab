@@ -18,6 +18,7 @@ spec:
         app: linkwarden
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       # Своего пользователя в образе нет: приложение работает от uid 1000,
       # HOME указывает на том данных — Chromium и Next.js пишут туда профиль

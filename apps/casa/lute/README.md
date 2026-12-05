@@ -5,18 +5,21 @@ Utilities for Tracking Exposure).
 
 ## Понижение привилегий
 
-Образ не умеет работать от не-root через `user: "1000:1000"`: на старте он пишет
-во внутренний каталог `/pythainlp-data`, владелец которого в образе root, от uid
-1000 туда нет доступа (`PermissionError: '/pythainlp-data'`). Поэтому контейнер
-запускается от root.
+Контейнер работает от uid/gid 1000 (`runAsUser`/`runAsGroup`/`runAsNonRoot` на
+поде и контейнере, `fsGroup: 1000`, capabilities только drop ALL, без
+`DAC_OVERRIDE`), namespace — `restricted`.
 
-При этом применяется «точечное» деление привилегий: `cap_drop: ALL` с возвратом
-единственной нужной capability — `CAP_DAC_OVERRIDE`. Она требуется, потому что
-хостовый каталог данных `$APPS_STORAGE_PATH/lute/data` принадлежит uid 1000, а
-контейнер-root без `CAP_DAC_OVERRIDE` не может в него писать
-(`sqlite3.OperationalError: attempt to write a readonly database`). Остальные
-capability сброшены, понижая поверхность атаки по сравнению с исходным запуском от
-root со всеми capability по умолчанию.
+Данные и бэкапы на PVC принадлежат uid 1000: владение мигрировано разовым
+Job'ом (`chown -R 1000:1000` на обоих томах) после VolumeSnapshot'ов
+`lute-data-pre-2006` и `lute-backup-pre-2006` в namespace `lute` — снапшоты
+служат точкой отката миграции.
 
-Также задействован `security_opt: label:disable` (SELinux-метка) и добавлен
-healthcheck по `http://127.0.0.1:5001/`.
+Каталог pythainlp приложение ищет через домашний каталог: для uid без записи
+в `/etc/passwd` он без явного `HOME` разрешается в `/`, и старт падал с
+`Read-only file system: '/pythainlp-data'`. Поэтому в манифесте заданы
+`HOME=/root` (`/root` — emptyDir на 0777, `pythainlp-data` создаётся внутри
+него) и отдельный emptyDir в `/pythainlp-data`.
+
+Свежий под стартует дольше окна liveness в 120 секунд (инициализация
+парсеров при пустом emptyDir), поэтому у контейнера есть startupProbe
+с окном 300 секунд по политике проб репозитория.

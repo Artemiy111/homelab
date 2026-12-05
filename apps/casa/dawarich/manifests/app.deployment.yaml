@@ -20,6 +20,7 @@ spec:
         app: dawarich
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       terminationGracePeriodSeconds: 60
       # uid 1000 — владелец томов storage/watched. Своего пользователя в образе

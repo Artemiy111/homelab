@@ -1,0 +1,112 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaFolder
+metadata:
+  name: trivy
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  title: Trivy
+  uid: trivysec01
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaAlertRuleGroup
+metadata:
+  name: trivy
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: trivy
+  interval: 1m
+  name: trivy
+  rules:
+    - uid: trivy-critical-vulnerabilities
+      title: Critical vulnerabilities found in container images
+      condition: C
+      data:
+        - refId: A
+          relativeTimeRange:
+            from: 600
+            to: 0
+          datasourceUid: victoriametrics
+          model:
+            datasource:
+              type: prometheus
+              uid: victoriametrics
+            editorMode: code
+            expr: 'sum by (image_repository, image_tag) (trivy_image_vulnerabilities{severity="Critical"}) > bool 0'
+            instant: true
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: A
+        - refId: B
+          relativeTimeRange:
+            from: 0
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params: []
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params:
+                    - A
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: A
+            intervalMs: 1000
+            maxDataPoints: 43200
+            reducer: last
+            refId: B
+            type: reduce
+        - refId: C
+          relativeTimeRange:
+            from: 0
+            to: 0
+          datasourceUid: __expr__
+          model:
+            conditions:
+              - evaluator:
+                  params:
+                    - 0
+                  type: gt
+                operator:
+                  type: and
+                query:
+                  params:
+                    - B
+                reducer:
+                  params: []
+                  type: last
+                type: query
+            datasource:
+              type: __expr__
+              uid: __expr__
+            expression: B
+            intervalMs: 1000
+            maxDataPoints: 43200
+            refId: C
+            type: threshold
+      noDataState: OK
+      execErrState: Error
+      for: 1h
+      isPaused: false
+      labels:
+        severity: critical
+        source: grafana
+      annotations:
+        summary: "Критические уязвимости в образе"
+        description: >-
+          Trivy нашёл критические уязвимости в образе: {{ $values.A }}.
+          Обновить образ до версии с исправлениями или заменить его;
+          список уязвимостей — в дашборде trivy-operator в Grafana.
+        runbook: "apps/casa/grafana/RUNBOOK.md"

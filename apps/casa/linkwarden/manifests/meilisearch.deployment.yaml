@@ -18,6 +18,7 @@ spec:
         app: linkwarden-meilisearch
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true

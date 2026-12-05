@@ -18,6 +18,7 @@ spec:
         app: glitchtip-valkey
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       # fsGroup даёт групповую запись в том Longhorn: контейнер работает под
       # пользователем 999 с группой 1000, том должен принадлежать группе 1000.
       securityContext:

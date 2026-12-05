@@ -78,6 +78,7 @@ resources:
   - platform/gateway-api.yaml
   - platform/grafana-operator.yaml
   - platform/kube-state-metrics.yaml
+  - platform/kube-system.yaml
   - platform/local-path-provisioner.yaml
   - platform/local-storage.yaml
   - platform/longhorn.yaml

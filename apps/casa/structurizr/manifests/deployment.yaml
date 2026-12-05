@@ -18,6 +18,7 @@ spec:
         app: structurizr
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       # fsGroup даёт групповую запись в том Longhorn, иначе root-owned каталог
       # тома недоступен пользователю 1000.

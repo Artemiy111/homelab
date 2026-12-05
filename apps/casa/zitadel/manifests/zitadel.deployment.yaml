@@ -19,6 +19,7 @@ spec:
         app: zitadel
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       priorityClassName: platform-critical
       securityContext:

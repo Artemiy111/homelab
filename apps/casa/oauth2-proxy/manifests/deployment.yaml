@@ -15,6 +15,7 @@ spec:
         app: oauth2-proxy
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsUser: 65532

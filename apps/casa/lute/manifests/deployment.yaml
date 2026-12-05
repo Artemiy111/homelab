@@ -3,8 +3,6 @@ kind: Deployment
 metadata:
   name: lute
   namespace: lute
-  annotations:
-    ignore-check.kube-linter.io/run-as-non-root: "данные и бэкапы на томах принадлежат root, образ работает под ним (#1813)"
 spec:
   revisionHistoryLimit: 1
   replicas: 1
@@ -18,6 +16,13 @@ spec:
     spec:
       automountServiceAccountToken: false
       restartPolicy: Always
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: lute
           image: "jzohrab/lute3:3.10.3@sha256:ca0c26b8160a6e68d15af9a0e8de3ee2443ca1587e1cf5091cece5907b0a05d4"
@@ -31,6 +36,16 @@ spec:
           ports:
             - containerPort: 5001
               name: http
+          env:
+            - name: HOME
+              value: "/root"
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /
@@ -47,11 +62,13 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-              add: ["DAC_OVERRIDE"]
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
@@ -63,6 +80,8 @@ spec:
               mountPath: /tmp
             - name: home
               mountPath: /root
+            - name: pythainlp-data
+              mountPath: /pythainlp-data
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -73,4 +92,6 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: home
+          emptyDir: {}
+        - name: pythainlp-data
           emptyDir: {}

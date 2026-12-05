@@ -19,6 +19,7 @@ spec:
         app: dawarich-redis
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true

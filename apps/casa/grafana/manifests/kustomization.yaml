@@ -12,6 +12,7 @@ resources:
   - alerts-logs.yaml
   - alerts-storage.yaml
   - alerts-certificates.yaml
+  - alerts-trivy.yaml
   - alerts-policy.yaml
   - vaultauth.yaml
   - vaultstaticsecret.yaml

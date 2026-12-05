@@ -17,6 +17,7 @@ spec:
         app: uptime-kuma
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       enableServiceLinks: false
       # uid 1000 — пользователь node в образе. fsGroup делает emptyDir
       # группово-записываемым: kubelet создаёт каталоги томов от root.

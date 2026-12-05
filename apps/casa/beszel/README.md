@@ -14,6 +14,14 @@ PocketBase-панель (`/_/`) — отдельный аккаунт, не св
 
 Первый запуск и проверка — в `RUNBOOK.md`.
 
+## Pod Security
+
+Namespace `beszel` — `privileged`: агент работает в `hostNetwork` от root и
+читает `/var/run/docker.sock`, что не проходит ни `restricted`, ни `baseline`.
+Hub при этом сам restricted-совместим (uid 1000, non-root, drop ALL), но
+уровень namespace обязан покрывать оба пода. Оба Deployment сейчас в
+`replicas: 0`.
+
 ## Общий каталог с сокетом
 
 Agent слушает unix-сокет, hub читает его файл, поэтому оба обязаны жить на одном

@@ -25,7 +25,7 @@ namespace'ов закрыто NetworkPolicy. Все они считаются и
 
 | Число | Метод | Границы |
 |---|---|---|
-| services | каталоги под `apps/casa/`, где есть хотя бы один YAML | включает `apps/casa/elk`, выведенный из эксплуатации: манифесты ещё не удалены |
+| services | каталоги под `apps/casa/`, где есть хотя бы один YAML | — |
 | manifests | файлы в области гейта kubeconform: `apps/casa/<сервис>/manifests/`, `platform/casa/`, `clusters/casa/argocd/` без `values.yaml`, `Chart.yaml`, `manifests/config/` и `kustomization.yaml` | ровно то, что проверяет CI |
 | images pinned | `image: <ref>` одной строкой; в знаменателе только формы, где значение стоит на той же строке | многострочные формы (`image:` + `repository`/`tag` в CNPG и чартах Argo) не считаются: их нельзя объявить незакреплёнными без разбора YAML |
 | netpol coverage | namespace'ы, где есть манифест с `kind: NetworkPolicy`, делённые на все namespace'ы из манифестов: `metadata.namespace` и `spec.destination.namespace` у `Application` | вложенные `namespace:` из subject'ов RBAC и service-ссылок вебхуков не считаются |
@@ -51,9 +51,9 @@ namespace'ов закрыто NetworkPolicy. Все они считаются и
 - **`gitlab` посчитан, но не развёрнут.** Namespace в кластере создана, подов
   нет: тестовый стенд не применяется. Репозиторий считает её в знаменателе.
 - **`logging` — остаток выведенного из эксплуатации ELK.** Namespace и два
-  NetworkPolicy в кластере есть, workloads нет; в репозитории namespace
-  объявлен в `apps/casa/elk/`. Пока
-  `apps/casa/elk` не удалён (#617), репозиторий считает его как обычный namespace.
+  NetworkPolicy в кластере есть, workloads нет; манифесты ELK удалены из
+  репозитория (#2006), namespace в репозитории больше не считается, в кластере
+  он остаётся сиротой до ручной очистки.
 - **`networkpolicy-vso.yaml` был объявлен, но не применён.** Манифест
   `apps/casa/vault/manifests/networkpolicy-vso.yaml` лежал в репозитории, а в кластере
   политики для `vault-secrets-operator` не было: тогда манифесты юнитов применялись
@@ -74,8 +74,7 @@ namespace'ов закрыто NetworkPolicy. Все они считаются и
   [ADR 0017](../adr/0017-control-plane-networkpolicy.md).
 - **Остальные исключения:** список в `status.json` требует сверки с живым
   кластером: наличие политики не гарантирует покрытия всех pod и портов.
-- **Services** — `apps/casa/elk` заменён на Loki и Alloy, манифесты остались в
-  репозитории. Удаление — отдельная задача.
+- **Services** — ELK заменён на Loki и Alloy; манифесты ELK удалены (#2006).
 
 ## Перегенерация
 
