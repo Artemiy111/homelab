@@ -104,9 +104,6 @@ spec:
             - name: media-family
               mountPath: /mnt/Family/Library
               readOnly: true
-            - name: localtime
-              mountPath: /etc/localtime
-              readOnly: true
             - name: system-config
               mountPath: /etc/immich
               readOnly: true
@@ -124,10 +121,6 @@ spec:
           persistentVolumeClaim:
             claimName: immich-media-family
             readOnly: true
-        - name: localtime
-          hostPath:
-            path: /etc/localtime
-            type: File
         - name: system-config
           configMap:
             name: immich-system-config

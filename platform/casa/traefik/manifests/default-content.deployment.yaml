@@ -14,6 +14,7 @@ spec:
       labels:
         app: edge-default-content
     spec:
+      automountServiceAccountToken: false
       hostUsers: false
       securityContext:
         runAsUser: 101
