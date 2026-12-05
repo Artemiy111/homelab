@@ -14,6 +14,10 @@ resources:
     cpu: "1"
     memory: 512Mi
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
 containerSecurityContext:
   allowPrivilegeEscalation: false
 
@@ -44,5 +48,8 @@ nodeAgent:
     limits:
       cpu: "1"
       memory: 512Mi
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
   containerSecurityContext:
     allowPrivilegeEscalation: false

@@ -26,3 +26,6 @@ controller:
       memory: 256Mi
   securityContext:
     allowPrivilegeEscalation: false
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault

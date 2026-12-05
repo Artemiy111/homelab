@@ -5,6 +5,9 @@ operator:
 
 trivyOperator:
   scanJobPodPriorityClassName: batch-low
+  scanJobPodTemplatePodSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
 
 trivy:
   slow: false
@@ -17,3 +20,11 @@ trivy:
     limits:
       cpu: "1"
       memory: 1Gi
+  server:
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault

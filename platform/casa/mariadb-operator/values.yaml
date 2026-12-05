@@ -22,6 +22,10 @@ resources:
 securityContext:
   allowPrivilegeEscalation: false
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
 webhook:
   resources:
     requests:
@@ -32,6 +36,9 @@ webhook:
       memory: 128Mi
   securityContext:
     allowPrivilegeEscalation: false
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
 
 certController:
   resources:
@@ -43,3 +50,6 @@ certController:
       memory: 128Mi
   securityContext:
     allowPrivilegeEscalation: false
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault

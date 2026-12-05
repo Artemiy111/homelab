@@ -15,3 +15,6 @@ spec:
   ruleNamespaceSelector:
     matchLabels:
       kubernetes.io/metadata.name: monitoring
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
