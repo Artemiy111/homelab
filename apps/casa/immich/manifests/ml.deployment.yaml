@@ -35,6 +35,8 @@ spec:
           env:
             - name: MACHINE_LEARNING_MODEL_REVISION
               value: v2
+            - name: MACHINE_LEARNING_MODEL_TTL
+              value: "60"
           startupProbe:
             tcpSocket:
               port: http

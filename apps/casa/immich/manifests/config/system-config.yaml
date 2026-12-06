@@ -10,7 +10,7 @@ image:
     format: webp
 library:
   watch:
-    enabled: true
+    enabled: false
 machineLearning:
   ocr:
     modelName: PP-OCRv6_small
