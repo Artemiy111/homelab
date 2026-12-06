@@ -1,7 +1,15 @@
 operator:
-  scanJobsConcurrentLimit: 2
+  scanJobsConcurrentLimit: 1
   scanJobTTL: 1h
   builtInTrivyServer: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
 
 trivyOperator:
   scanJobPodPriorityClassName: batch-low
