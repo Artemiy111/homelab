@@ -43,6 +43,9 @@ configs:
 
     controller.repo.server.timeout.seconds: "300"
     controller.diff.server.side: "true"
+    controller.status.processors: "5"
+    controller.kubectl.parallelism.limit: "10"
+    reposerver.parallelism.limit: "1"
 
   tls:
     certificates:
