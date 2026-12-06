@@ -69,6 +69,8 @@ spec:
               value: "false"
             - name: ENABLE_OPENAI_API
               value: "false"
+            - name: AUDIO_STT_ENGINE
+              value: web
             # Метрики push'ат OTLP/gRPC в otel-collector (job otel-collector), а не
             # скрейпятся отдельно. Логи Open WebUI не отдаём (их собирает Alloy).
             - name: ENABLE_OTEL
