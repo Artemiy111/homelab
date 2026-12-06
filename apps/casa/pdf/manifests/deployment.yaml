@@ -5,7 +5,6 @@ metadata:
   namespace: pdf
   annotations:
     ignore-check.kube-linter.io/run-as-non-root: "entrypoint под root понижает права до uid 1000 через setpriv (#1813)"
-    ignore-check.kube-linter.io/no-read-only-root-fs: "entrypoint создаёт симлинки в /usr/local/bin и правит права в /tmp/stirling-pdf (#1813)"
 spec:
   # RWO-тома настроек: два пода при rolling update пишут в одни каталоги.
   strategy:
@@ -21,6 +20,7 @@ spec:
         app: stirlingpdf
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       # fsGroup даёт групповую запись в тома Longhorn для процессов под uid 1000.
       securityContext:
         fsGroup: 1000
@@ -93,6 +93,7 @@ spec:
           # поэтому runAsUser/runAsNonRoot не задаются
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
               add: ["SETUID", "SETGID", "CHOWN", "DAC_OVERRIDE"]
@@ -104,6 +105,8 @@ spec:
               cpu: 500m
               memory: 1100Mi
           volumeMounts:
+            - name: tmp
+              mountPath: /tmp
             - name: tessdata
               mountPath: /usr/share/tessdata
             - name: configs
@@ -115,6 +118,8 @@ spec:
             - name: custom-files
               mountPath: /customFiles
       volumes:
+        - name: tmp
+          emptyDir: {}
         - name: tessdata
           emptyDir: {}
         - name: configs

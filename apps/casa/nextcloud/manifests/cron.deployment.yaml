@@ -20,6 +20,7 @@ spec:
         app: nextcloud-cron
     spec:
       automountServiceAccountToken: false
+      hostUsers: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault
