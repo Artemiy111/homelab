@@ -104,7 +104,7 @@ kubectl -n rustfs exec deploy/rustfs -- \
 2. Взять дайджест из лога прогона (Actions → `mirror-sync image` → шаг `Push`):
 
    ```text
-   digest: forgejo.biplane.casa/artemiy/rustfs-mirror-sync@sha256:…
+   digest: forgejo.biplane.casa/artemiy/rustfs-mirror-sync:aws-cli-<версия>-sha-<коммит>@sha256:…
    ```
 
 3. Вписать адрес с дайджестом (часть строки после `digest: `) в `image:`
@@ -116,7 +116,7 @@ kubectl -n rustfs exec deploy/rustfs -- \
 
 Проверить, что образ собрался и лежит в реестре, можно с macOS, не заходя в
 кластер: реестр читается анонимно, достаточно
-`docker manifest inspect forgejo.biplane.casa/artemiy/rustfs-mirror-sync:<версия>`.
+`docker manifest inspect forgejo.biplane.casa/artemiy/rustfs-mirror-sync:aws-cli-<версия>-sha-<коммит>`.
 
 ## Обновление ревизии CR-схем
 

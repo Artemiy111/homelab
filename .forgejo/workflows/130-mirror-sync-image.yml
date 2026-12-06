@@ -34,20 +34,19 @@ jobs:
           version="$(sed -n 's/^FROM .*:\([0-9][^@]*\)@.*/\1/p' "$CONTEXT/Dockerfile")"
           test -n "$version"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "SHORT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "COMMIT_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "версия aws-cli: $version"
 
       - name: Build
         run: |
           set -euo pipefail
           docker build --platform linux/amd64 \
-            -t "$IMAGE:$VERSION" -t "$IMAGE:sha-$SHORT" "$CONTEXT"
+            -t "$IMAGE:aws-cli-$VERSION-sha-$COMMIT_SHA" "$CONTEXT"
 
       - name: Push
         run: |
           set -euo pipefail
-          docker push "$IMAGE:$VERSION" | tee /tmp/push.log
-          docker push "$IMAGE:sha-$SHORT"
+          docker push "$IMAGE:aws-cli-$VERSION-sha-$COMMIT_SHA" | tee /tmp/push.log
           digest="$(sed -n 's/.*digest: \(sha256:[0-9a-f]\{64\}\).*/\1/p' /tmp/push.log | tail -n 1)"
           test -n "$digest"
-          echo "digest: $IMAGE@$digest"
+          echo "digest: $IMAGE:aws-cli-$VERSION-sha-$COMMIT_SHA@$digest"
