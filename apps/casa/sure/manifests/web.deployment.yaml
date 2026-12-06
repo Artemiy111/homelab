@@ -49,11 +49,11 @@ spec:
             - name: rails-tmp
               mountPath: /rails/tmp
         - name: wait-for-db
-          image: "postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d"
+          image: "ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab"
           command: ["/bin/sh", "-c", "until pg_isready -h shared-rw.databases.svc.cluster.local -p 5432 -U sure; do echo waiting for shared-rw; sleep 2; done"]
           securityContext:
-            runAsUser: 999
-            runAsGroup: 999
+            runAsUser: 26
+            runAsGroup: 102
             runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

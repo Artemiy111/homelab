@@ -27,11 +27,11 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: wait-for-db
-          image: "postgres:18-alpine@sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395"
+          image: "ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab"
           command: ["/bin/sh", "-c", "until pg_isready -h shared-rw.databases.svc.cluster.local -p 5432 -U paperless; do echo waiting for db; sleep 2; done"]
           securityContext:
-            runAsUser: 70
-            runAsGroup: 70
+            runAsUser: 26
+            runAsGroup: 102
             runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

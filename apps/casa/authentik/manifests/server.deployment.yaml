@@ -28,11 +28,11 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: wait-for-db
-          image: "postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5"
+          image: "ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab"
           command: ["/bin/sh", "-c", "until pg_isready -h shared-rw.databases.svc.cluster.local -U authentik -d authentik; do echo waiting for shared-rw; sleep 2; done"]
           securityContext:
-            runAsUser: 70
-            runAsGroup: 70
+            runAsUser: 26
+            runAsGroup: 102
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
