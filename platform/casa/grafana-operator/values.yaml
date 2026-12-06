@@ -21,3 +21,5 @@ resources:
 podSecurityContext:
   seccompProfile:
     type: RuntimeDefault
+
+hostUsers: false

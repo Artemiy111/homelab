@@ -86,10 +86,17 @@ server:
   # capabilities. Vault 2.0.2+ не умеет mlock() в контейнере (сборка capability
   # cap_ipc_lock удалена), поэтому drop ALL безопасен и сохраняет hardening
   # ручного деплоя.
+  volumes:
+    - name: tmp
+      emptyDir: {}
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
   statefulSet:
     securityContext:
       container:
         allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
         capabilities:
           drop:
             - ALL
