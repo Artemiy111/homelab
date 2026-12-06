@@ -74,6 +74,9 @@ ports:
     expose:
       default: true
     protocol: TCP
+    http3:
+      enabled: true
+      advertisedPort: 443
   edge:
     port: 8444
     http:

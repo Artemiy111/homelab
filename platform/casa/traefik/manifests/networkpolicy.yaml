@@ -25,6 +25,8 @@ spec:
           port: 8000
         - protocol: TCP
           port: 8443
+        - protocol: UDP
+          port: 8443
         - protocol: TCP
           port: 8444
     - from:
