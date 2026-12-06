@@ -35,6 +35,7 @@ spec:
               metadata:
                 name: snapshot-controller
               spec:
+                replicas: 1
                 template:
                   spec:
                     containers:
