@@ -51,8 +51,8 @@ namespace'ов закрыто NetworkPolicy. Все они считаются и
 - **`gitlab` посчитан, но не развёрнут.** Namespace в кластере создана, подов
   нет: тестовый стенд не применяется. Репозиторий считает её в знаменателе.
 - **`logging` — отключённый ELK.** Namespace и два NetworkPolicy в кластере
-  есть, workloads нет (Beat filebeat приостановлен, CR Elasticsearch/Kibana
-  удалены); манифесты ELK лежат в репозитории под ручным Application Argo
+  есть, workloads нет (CR Elasticsearch/Kibana удалены, filebeat ждёт
+  ассоциацию с отсутствующим Elasticsearch); манифесты ELK лежат в репозитории под ручным Application Argo
   без automated sync, поэтому репозиторий считает namespace, а кластер
   подов не имеет.
 - **`networkpolicy-vso.yaml` был объявлен, но не применён.** Манифест

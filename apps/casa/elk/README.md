@@ -13,9 +13,11 @@ Grafana. Стек отключён от кластера, но манифест�
 осознанное включение стека.
 
 Почему подов нет: Elasticsearch- и Kibana-`CR` в кластере отсутствуют, а
-`Beat` filebeat остался приостановленным (`spec.daemonSet: null` в кластере
-против podTemplate в git). В namespace `logging` живы только сам Namespace и
-две NetworkPolicy. Оператор ECK продолжает работать в `elastic-system`.
+`Beat` filebeat остался без ассоциации: его `elasticsearchRef` указывает на
+отсутствующий `elk`, статус ассоциации — `Pending`, и ECK не создаёт
+DaemonSet, пока ассоциации нет. В namespace `logging` живы только сам
+Namespace, две NetworkPolicy и этот `Beat`. Оператор ECK продолжает работать
+в `elastic-system`.
 
 Namespace `logging` — `privileged`: filebeat идёт hostNetwork от root и
 читает `/var/log/containers` и `/var/log/pods` с хоста, что не проходит ни
