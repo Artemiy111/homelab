@@ -71,7 +71,7 @@ spec:
             - name: SYSTEM_GOOGLEVISIBILITY
               value: "false"
             - name: JAVA_CUSTOM_OPTS
-              value: "-Xmx640m"
+              value: "-Xmx640m -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m"
           startupProbe:
             exec:
               command: ["/bin/sh", "-c", "curl -fsS http://127.0.0.1:8080/api/v1/info/status | grep -q '\"status\":\"UP\"'"]
