@@ -34,6 +34,8 @@ providers:
     # нет, а три маршрута (home-assistant, talk-hpb, livekit) идут к
     # hostNetwork-подам. Включение глобально изменит все 49 маршрутов.
     nativeLBByDefault: false
+  kubernetesIngress:
+    enabled: false
 
 # Gateway и GatewayClass описаны в manifests/ этого юнита
 # (gateway-homelab.yaml, gatewayclass-traefik.yaml):
