@@ -31,3 +31,13 @@ spec:
       ports:
         - port: 8080
           protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: forgejo-runners
+          podSelector:
+            matchLabels:
+              app: forgejo-runner
+      ports:
+        - port: 8080
+          protocol: TCP
