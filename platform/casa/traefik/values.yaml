@@ -121,7 +121,7 @@ accessLog:
         User-Agent: keep
 
 tracing:
-  sampleRate: 1.0
+  sampleRate: 0.1
   otlp:
     enabled: true
     http:

@@ -39,5 +39,8 @@ backend_scheduler:
         block_retention: 168h
         compacted_block_retention: 1h
 
+querier:
+  max_concurrent_queries: 4
+
 usage_report:
   reporting_enabled: false
