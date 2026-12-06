@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: element-web
-          image: "vectorim/element-web:v1.12.29@sha256:da32e88c8dafe2c3d4f40ca5e90ab2f43a7c9ac35f0977ec7662dcb4fdcd56d8"
+          image: "vectorim/element-web:v1.12.36@sha256:8812792403c7b9f94c0cd433bd2eb8dd9f1eb8a7908261aece71c1d5e2540561"
           ports:
             - name: http
               containerPort: 80
