@@ -10,6 +10,20 @@
       "/apps/casa/element/chart/templates/.+\\.ya?ml$/"
     ]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "imageName в Cluster CloudNativePG: kubernetes-менеджер его не видит",
+      "managerFilePatterns": [
+        "/(apps|platform)/casa/.+/manifests/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "imageName:\\s*[\"']?(?<depName>[^\\s:\"']+):(?<currentValue>[^@\\s\"']+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?[\"']?"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "description": "Мажоры ждут подтверждения в дашборде, а не приезжают PR",
