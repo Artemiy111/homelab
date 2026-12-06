@@ -13,7 +13,7 @@ metadata:
   name: mirror-sync
   namespace: rustfs
 spec:
-  schedule: "17 4 * * *"
+  schedule: "*/5 * * * *"
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
   successfulJobsHistoryLimit: 1
@@ -43,6 +43,11 @@ spec:
                   value: http://rustfs.rustfs.svc.cluster.local
                 - name: AWS_DEFAULT_REGION
                   value: us-east-1
+                - name: FORGEJO_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: mirror-sync-forgejo
+                      key: RENOVATE_TOKEN
                 - name: KUBERNETES_VERSION
                   value: "1.36.3"
                 # Тот же пин, что и CRD_SCHEMAS_REV в scripts/kubeconform.sh:

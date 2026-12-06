@@ -67,7 +67,7 @@ if [ -n "$mirror_url" ]; then
     fname="terraform-provider-${type}_${ver}_linux_amd64.zip"
     dir="$mirror_dir/$addr"
     mkdir -p "$dir"
-    if ! curl -fsSL -o "$dir/$fname" "$mirror_url/providers/$addr/$fname"; then
+    if ! curl -fsSL --retry 40 --retry-delay 15 --retry-max-time 600 --retry-all-errors -o "$dir/$fname" "$mirror_url/providers/$addr/$fname"; then
       echo "провайдер не скачался из зеркала: $addr $ver" >&2
       exit 1
     fi

@@ -241,12 +241,12 @@ sync_provider() {
 }
 
 sync_providers() {
-  local repo="https://github.com/Artemiy111/homelab.git"
+  local repo="https://forgejo.biplane.casa/artemiy/homelab.git"
   local os="linux" arch="amd64"
 
   local tmp
   tmp="$(mktemp -d)"
-  if ! git clone --depth 1 --no-single-branch -q "$repo" "$tmp/repo"; then
+  if ! GIT_TERMINAL_PROMPT=0 git -c credential.helper='!f() { printf "username=x-access-token\npassword=%s\n" "$FORGEJO_TOKEN"; }; f' clone --depth 1 --no-single-branch -q "$repo" "$tmp/repo"; then
     echo "не склонировалось зеркало репозитория: $repo" >&2
     rm -rf "$tmp"
     return 1

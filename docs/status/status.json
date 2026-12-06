@@ -17,7 +17,7 @@
     "exceptions": ["default", "gitlab"]
   },
   "secrets": {
-    "vault_static_secret": 98
+    "vault_static_secret": 99
   },
   "docs": {
     "adr": 14,

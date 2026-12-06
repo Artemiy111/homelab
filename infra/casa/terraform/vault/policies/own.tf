@@ -119,6 +119,8 @@ resource "vault_policy" "app_rustfs" {
     path "kv/metadata/rustfs/credentials"  { capabilities = ["read", "list"] }
     path "kv/data/3x-ui/@mirror-sync/egress"     { capabilities = ["read"] }
     path "kv/metadata/3x-ui/@mirror-sync/egress" { capabilities = ["read", "list"] }
+    path "kv/data/forgejo/@renovate/token" { capabilities = ["read"] }
+    path "kv/metadata/forgejo/@renovate/token" { capabilities = ["read", "list"] }
   EOT
 }
 
