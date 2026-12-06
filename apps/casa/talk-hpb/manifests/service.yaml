@@ -19,6 +19,7 @@ spec:
       port: 80
       targetPort: signaling
       protocol: TCP
+      # приложение не умеет h2c; appProtocol kubernetes.io/h2c не включать
     - name: metrics
       port: 9105
       targetPort: metrics

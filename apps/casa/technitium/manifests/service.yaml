@@ -15,3 +15,4 @@ spec:
       port: 80
       targetPort: http
       protocol: TCP
+      # приложение не умеет h2c; appProtocol kubernetes.io/h2c не включать

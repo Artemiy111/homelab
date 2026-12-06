@@ -17,6 +17,7 @@ spec:
       port: 25
       targetPort: smtp
       protocol: TCP
+      # приложение не умеет h2c; appProtocol kubernetes.io/h2c не включать
     - name: smtps
       port: 465
       targetPort: smtps

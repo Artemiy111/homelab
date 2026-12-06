@@ -14,6 +14,7 @@ spec:
       port: 4180
       targetPort: http
       protocol: TCP
+      # приложение не умеет h2c; appProtocol kubernetes.io/h2c не включать
     - name: metrics
       port: 9100
       targetPort: metrics
