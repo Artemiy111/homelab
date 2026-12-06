@@ -104,11 +104,11 @@ kubectl -n rustfs exec deploy/rustfs -- \
 2. Взять дайджест из лога прогона (Actions → `mirror-sync image` → шаг `Push`):
 
    ```text
-   digest: forgejo.biplane.casa/artemiy/rustfs-mirror-sync:aws-cli-<версия>-sha-<коммит>@sha256:…
+   digest: forgejo.biplane.casa/artemiy/rustfs-mirror-sync:<версия>@sha256:…
    ```
 
-3. Вписать адрес с дайджестом (часть строки после `digest: `) в `image:`
-   в `manifests/mirror-sync.cronjob.yaml` и смержить.
+3. Дождаться PR Renovate с новым тегом или дайджестом в
+   `manifests/mirror-sync.cronjob.yaml`, проверить его и смержить.
 
 Логин в реестр идёт через `secrets.PACKAGES_TOKEN` — PAT со `write:package`.
 Автоматический токен джобы прав на пакеты не даёт, `docker push` с ним
@@ -116,7 +116,7 @@ kubectl -n rustfs exec deploy/rustfs -- \
 
 Проверить, что образ собрался и лежит в реестре, можно с macOS, не заходя в
 кластер: реестр читается анонимно, достаточно
-`docker manifest inspect forgejo.biplane.casa/artemiy/rustfs-mirror-sync:aws-cli-<версия>-sha-<коммит>`.
+`docker manifest inspect forgejo.biplane.casa/artemiy/rustfs-mirror-sync:<версия>`.
 
 ## Обновление ревизии CR-схем
 

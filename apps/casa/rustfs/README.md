@@ -111,8 +111,9 @@ CRD по SHA и перечисляет `.terraform.lock.hcl` по веткам �
 
 Собирает `.forgejo/workflows/130-mirror-sync-image.yml` при изменении
 `mirror-sync-image/**` и по `workflow_dispatch`; пушит
-`forgejo.biplane.casa/artemiy/rustfs-mirror-sync` с тегом
-`aws-cli-<версия>-sha-<полный SHA коммита>`, дайджест печатает в лог. В манифесте образ пинится дайджестом,
+`forgejo.biplane.casa/artemiy/rustfs-mirror-sync` с тегом версии AWS CLI;
+дайджест печатает в лог. Renovate отслеживает тег и digest в реестре Forgejo
+и предлагает обновления манифеста. В манифесте образ пинится дайджестом,
 как и остальные образы репозитория. Парного workflow в `.github/workflows` нет
 намеренно: реестр живёт только на стенде, с публичного зеркала его не видно.
 
