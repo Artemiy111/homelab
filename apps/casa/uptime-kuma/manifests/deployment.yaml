@@ -37,7 +37,7 @@ spec:
               name: http
           env:
             - name: NODE_OPTIONS
-              value: "--max-old-space-size=512"
+              value: "--max-old-space-size=256"
             # Скриншоты проверок рисует Chromium: ему нужны записываемые /tmp
             # и HOME, а корневая ФС только для чтения.
             - name: HOME

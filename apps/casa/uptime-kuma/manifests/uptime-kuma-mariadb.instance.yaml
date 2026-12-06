@@ -46,6 +46,12 @@ spec:
   replicas: 1
   image: "mariadb:13.1@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c"
   port: 3306
+  myCnf: |
+    [mariadb]
+    innodb_buffer_pool_size=32M
+    aria_pagecache_buffer_size=16M
+    innodb_log_buffer_size=4M
+    max_connections=20
   rootPasswordSecretKeyRef:
     name: uptime-kuma-mariadb-root
     key: INIT_UPTIME_KUMA_MARIADB_ROOT_PASSWORD
