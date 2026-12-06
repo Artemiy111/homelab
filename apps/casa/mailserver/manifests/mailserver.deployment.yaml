@@ -5,7 +5,6 @@ metadata:
   namespace: mailserver
   annotations:
     ignore-check.kube-linter.io/unsafe-sysctls: "ip_unprivileged_port_start разрешает непривилегированному процессу слушать почтовые порты (#1789)"
-    ignore-check.kube-linter.io/privilege-escalation-container: "stalwart биндит 25/587/993 через file-capability cap_net_bind_service, для этого нужен no_new_privs=false (#161)"
 spec:
   # RWO-тома: два пода при rolling update пишут в один каталог.
   strategy:
@@ -22,8 +21,6 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
-      # Docker по умолчанию ставит ip_unprivileged_port_start=0, поэтому
-      # контейнер под uid 1000 биндит 25/587/993. В k8s повторяем это в поде.
       securityContext:
         sysctls:
           - name: net.ipv4.ip_unprivileged_port_start
@@ -35,14 +32,34 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        - name: stalwart-bin-copy
+          image: "stalwartlabs/stalwart:v0.16.27@sha256:c429b311c93db5606598abc1c68225a85a6953183848ae01bee9c6a98885836c"
+          command: ["/bin/sh", "-c", "cp /usr/local/bin/stalwart /stalwart-bin/stalwart && chmod 0755 /stalwart-bin/stalwart"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: stalwart-bin
+              mountPath: /stalwart-bin
       containers:
         - name: mailserver
           image: "stalwartlabs/stalwart:v0.16.27@sha256:c429b311c93db5606598abc1c68225a85a6953183848ae01bee9c6a98885836c"
+          command: ["/stalwart-bin/stalwart", "--config", "/etc/stalwart/config.json"]
           ports:
             - name: smtp
               containerPort: 25
-            - name: submission
-              containerPort: 587
+            - name: smtps
+              containerPort: 465
             - name: imaps
               containerPort: 993
             - name: http
@@ -95,13 +112,10 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            # У бинарника stalwart file-capability cap_net_bind_service: без
-            # no_new_privs он запускается и биндит привилегированные порты.
-            allowPrivilegeEscalation: true
+            allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-              add: ["NET_BIND_SERVICE"]
           resources:
             requests:
               cpu: 100m
@@ -114,6 +128,9 @@ spec:
               mountPath: /etc/stalwart
             - name: data
               mountPath: /var/lib/stalwart
+            - name: stalwart-bin
+              mountPath: /stalwart-bin
+              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
@@ -123,5 +140,8 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: mailserver-data
+        - name: stalwart-bin
+          emptyDir:
+            sizeLimit: 256Mi
         - name: tmp
           emptyDir: {}

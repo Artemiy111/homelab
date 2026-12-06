@@ -17,9 +17,9 @@ spec:
       port: 25
       targetPort: smtp
       protocol: TCP
-    - name: submission
-      port: 587
-      targetPort: submission
+    - name: smtps
+      port: 465
+      targetPort: smtps
       protocol: TCP
     - name: imaps
       port: 993

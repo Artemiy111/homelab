@@ -1,5 +1,5 @@
 # NetworkPolicy: default-deny ingress + явные разрешения.
-# SMTP/IMAP публикуются через externalIPs (25/587/993) и должны принимать
+# SMTP/IMAP публикуются через externalIPs (25/465/993) и должны принимать
 # клиентов из интернета — открыты всем. Веб (8080) — только traefik,
 # метрики скрейпит vmagent из monitoring. Egress не ограничивается.
 apiVersion: networking.k8s.io/v1
@@ -44,7 +44,7 @@ spec:
       ports:
         - port: 25
           protocol: TCP
-        - port: 587
+        - port: 465
           protocol: TCP
         - port: 993
           protocol: TCP
