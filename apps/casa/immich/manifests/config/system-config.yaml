@@ -1,10 +1,10 @@
 job:
   ocr:
-    concurrency: 10
+    concurrency: 2
   faceDetection:
-    concurrency: 3
+    concurrency: 2
   thumbnailGeneration:
-    concurrency: 8
+    concurrency: 3
 image:
   preview:
     format: webp
