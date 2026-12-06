@@ -78,6 +78,14 @@ spec:
                 secretKeyRef:
                   name: linkwarden-secrets
                   key: MEILI_MASTER_KEY
+            - name: NODE_OPTIONS
+              value: --max-old-space-size=400
+            - name: ARCHIVE_TAKE_COUNT
+              value: "1"
+            - name: BROWSER_TIMEOUT
+              value: "3"
+            - name: MALLOC_ARENA_MAX
+              value: "2"
           startupProbe:
             httpGet:
               path: /
