@@ -36,6 +36,14 @@ defaultSettings:
   storageReservedPercentageForDefaultDisk: 5
   # UI не должен стучаться в longhorn-upgrade-responder.
   upgradeChecker: false
+  systemManagedCSIComponentsResourceLimits: >-
+    {"csi-attacher": {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}},
+    "csi-provisioner": {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}},
+    "csi-resizer": {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}},
+    "csi-snapshotter": {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}},
+    "longhorn-csi-plugin": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "1", "memory": "512Mi"}},
+    "node-driver-registrar": {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}},
+    "longhorn-liveness-probe": {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}}}
 
 # GitOps: pre-upgrade Job создаёт ресурсы мимо Argo, после чего приложение
 # навсегда остаётся OutOfSync.
