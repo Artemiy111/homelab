@@ -18,6 +18,7 @@ spec:
     - dawarich
     - element
     - forgejo
+    - forgejo-runners
     - glitchtip
     - home-assistant
     - immich
