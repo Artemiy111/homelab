@@ -119,6 +119,10 @@ spec:
               value: "true"
             - name: PAPERLESS_CONSUMER_POLLING
               value: "60"
+            - name: PAPERLESS_THREADS_PER_WORKER
+              value: "1"
+            - name: PAPERLESS_CONVERT_MEMORY_LIMIT
+              value: "256"
             - name: USERMAP_UID
               value: "1000"
             - name: USERMAP_GID
