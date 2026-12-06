@@ -12,7 +12,9 @@ spec:
       port: 80
       targetPort: s3
       protocol: TCP
+      appProtocol: kubernetes.io/h2c
     - name: console
       port: 9001
       targetPort: console
       protocol: TCP
+      appProtocol: kubernetes.io/h2c

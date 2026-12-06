@@ -14,6 +14,7 @@ spec:
       port: 80
       targetPort: http
       protocol: TCP
+      appProtocol: kubernetes.io/h2c
     - name: metrics
       port: 9300
       targetPort: 9300

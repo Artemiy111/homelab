@@ -19,6 +19,12 @@ TLS терминируется на entrypoint `websecure`. Сертификат
 нужен как fallback для SNI, которого нет среди сертификатов, и раньше ссылался
 на секрет старого домена — такой запрос получал чужой сертификат.
 
+## Backend protocols
+
+TLS терминируется на Traefik; клиентский HTTP/2 и HTTP/3 не требуют, чтобы backend тоже умел этот протокол. По умолчанию второе плечо `Traefik -> Service` работает как HTTP/1.1.
+
+Если конкретный backend умеет HTTP/2 cleartext, Service помечается `appProtocol: kubernetes.io/h2c` на нужном порту. `ServersTransport` для этого не используется: он управляет TLS к backend и `disableHTTP2`, но не переключает backend в `scheme: h2c`. End-to-end HTTP/3 до backend не включается.
+
 ## Вход через облако
 
 Публичный вход `yc` заканчивается L4-форвардером (`apps/yc/casa-edge`), который

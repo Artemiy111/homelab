@@ -14,3 +14,4 @@ spec:
       port: 80
       targetPort: web
       protocol: TCP
+      appProtocol: kubernetes.io/h2c
