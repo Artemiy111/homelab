@@ -32,7 +32,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: sync
-              image: "forgejo.biplane.casa/artemiy/rustfs-mirror-sync:2.38.5@sha256:1f9f235f984d97cc185c9bdbc4bf21590cdf8d4f7b177491b0d9de8914df7e15"
+              image: "forgejo.biplane.casa/artemiy/rustfs-mirror-sync:2.43.3@sha256:95503f36ea0ae89e742250a0cfefcb193839aab5a4c1bdd608f831a7f05d572c"
               command:
                 - /bin/bash
                 - /scripts/mirror-sync.sh
