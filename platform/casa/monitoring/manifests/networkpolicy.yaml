@@ -51,7 +51,7 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: opencost
       ports:
-        - port: 8428
+        - port: 8429
           protocol: TCP
     # Grafana Operator управляет инстансом через его API, поэтому нужен вход
     # из его namespace. Порт 3000 — тот, что operator-генерируемый Service
