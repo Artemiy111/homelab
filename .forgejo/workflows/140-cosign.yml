@@ -1,0 +1,27 @@
+name: image signatures
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cosign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install cosign
+        run: |
+          set -euo pipefail
+          asset='cosign/3.1.6/cosign-linux-amd64'
+          expected="$(awk -v p="$asset" '$1 == p {print $2}' apps/casa/rustfs/manifests/artifacts.tsv)"
+          test -n "$expected"
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --max-time 120 --retry 3 -o "$HOME/.local/bin/cosign" "http://rustfs.rustfs.svc.cluster.local/mirror/$asset"
+          echo "$expected  $HOME/.local/bin/cosign" | sha256sum -c -
+          chmod 0755 "$HOME/.local/bin/cosign"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Verify upstream signatures
+        run: python3 scripts/verify-upstream-images.py
