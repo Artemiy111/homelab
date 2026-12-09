@@ -1,0 +1,18 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: openartifact
+  namespace: openartifact
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [openartifact]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openartifact
+  endpoints:
+    - port: http
+      relabelConfigs:
+        - target_label: job
+          replacement: openartifact

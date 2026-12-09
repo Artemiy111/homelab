@@ -173,3 +173,8 @@ spec:
         login: true
         passwordSecret:
           name: linkwarden-db-auth
+      - name: openartifact
+        ensure: present
+        login: true
+        passwordSecret:
+          name: openartifact-db-auth

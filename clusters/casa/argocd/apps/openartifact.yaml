@@ -1,0 +1,68 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "40"
+  name: openartifact
+  namespace: argocd
+spec:
+  project: homelab
+  sources:
+    - repoURL: https://github.com/Artemiy111/homelab.git
+      targetRevision: main
+      path: apps/casa/openartifact/manifests
+    - repoURL: oci://ghcr.io/openartifact/charts
+      chart: openartifact
+      targetRevision: 0.25.0
+      helm:
+        releaseName: openartifact
+        valuesObject:
+          baseUrl: https://openartifact.biplane.casa
+          config:
+            trustedProxies:
+              - 10.244.0.0/24
+          env:
+            METRICS_ALLOW_ANONYMOUS: "true"
+          secrets:
+            existingSecret: openartifact-secrets
+          bootstrap:
+            existingSecret: openartifact-bootstrap
+          database:
+            external:
+              host: shared-rw.databases.svc.cluster.local
+              port: 5432
+              name: openartifact
+              user: openartifact
+              existingSecret: openartifact-db-auth
+              existingSecretPasswordKey: password
+          storage:
+            type: filesystem
+          persistence:
+            enabled: true
+            storageClass: longhorn-retain
+            size: 5Gi
+            annotations:
+              argocd.argoproj.io/sync-options: Prune=false
+          backups:
+            persistence:
+              enabled: true
+              storageClass: longhorn-retain
+              size: 5Gi
+              annotations:
+                argocd.argoproj.io/sync-options: Prune=false
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openartifact
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

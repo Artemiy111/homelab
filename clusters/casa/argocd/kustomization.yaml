@@ -45,6 +45,7 @@ resources:
   - apps/ntfy.yaml
   - apps/oauth2-proxy.yaml
   - apps/open-webui.yaml
+  - apps/openartifact.yaml
   - apps/opencost.yaml
   - apps/otel-collector.yaml
   - apps/paperless.yaml

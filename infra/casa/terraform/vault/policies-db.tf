@@ -83,6 +83,15 @@ resource "vault_policy" "db_nextcloud" {
   EOT
 }
 
+resource "vault_policy" "db_openartifact" {
+  name = "db/openartifact"
+
+  policy = <<-EOT
+    path "kv/data/openartifact/db"     { capabilities = ["read"] }
+    path "kv/metadata/openartifact/db" { capabilities = ["read", "list"] }
+  EOT
+}
+
 resource "vault_policy" "db_open_webui" {
   name = "db/open-webui"
 

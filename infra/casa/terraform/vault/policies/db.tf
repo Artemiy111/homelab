@@ -44,6 +44,19 @@ resource "vault_policy" "app_linkwarden" {
   EOT
 }
 
+resource "vault_policy" "app_openartifact" {
+  name = "app/openartifact"
+
+  policy = <<-EOT
+    path "kv/data/openartifact/db"             { capabilities = ["read"] }
+    path "kv/metadata/openartifact/db"         { capabilities = ["read", "list"] }
+    path "kv/data/openartifact/secrets"        { capabilities = ["read"] }
+    path "kv/metadata/openartifact/secrets"    { capabilities = ["read", "list"] }
+    path "kv/data/openartifact/bootstrap"      { capabilities = ["read"] }
+    path "kv/metadata/openartifact/bootstrap"  { capabilities = ["read", "list"] }
+  EOT
+}
+
 resource "vault_policy" "app_open_webui" {
   name = "app/open-webui"
 

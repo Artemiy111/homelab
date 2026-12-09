@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openartifact
+  namespace: openartifact
+spec:
+  parentRefs:
+    - name: homelab
+      namespace: traefik
+  hostnames:
+    - openartifact.biplane.casa
+  rules:
+    - backendRefs:
+        - name: openartifact
+          port: 8080
