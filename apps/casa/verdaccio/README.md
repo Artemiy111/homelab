@@ -1,9 +1,13 @@
 # Verdaccio
 
 Verdaccio — npm-реестр с **uplink-прокси** на `registry.npmjs.org`, используемый
-как **pull-through кэш** npm-пакетов для CI и локальной разработки. Первый
-запрос пакета идёт в upstream, дальше тарболлы отдаются из локального
-хранилища — недоступность или rate-limit npmjs не ломает `bun install`.
+как **pull-through кэш** npm-пакетов. Первый запрос пакета идёт в upstream,
+дальше тарболлы отдаются из локального хранилища — недоступность или
+rate-limit npmjs не ломает `bun install`.
+
+CI и локальная разработка переключены на npm-прокси OpenArtifact
+(`apps/casa/openartifact`, репозиторий `npm-proxy`); Verdaccio остаётся
+развернутым до сноса.
 
 ## Как это работает
 

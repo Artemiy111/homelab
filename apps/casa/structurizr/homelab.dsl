@@ -148,6 +148,10 @@ workspace {
                 tags "mirror"
             }
 
+            openartifact = softwareSystem "OpenArtifact" "артефакт-репозиторий (openartifact.biplane.casa)" {
+                tags "mirror"
+            }
+
             zot = softwareSystem "Zot" "OCI-реестр образов (zot.example.com)" {
                 tags "mirror"
             }
@@ -336,7 +340,7 @@ workspace {
         forgejo -> rustfs "CI тянет бинари и образы" "S3"
         forgejo -> ats "CI тянет GitHub-релизы через кэш" "HTTP"
         forgejo -> athens "CI тянет Go-модули" "Go proxy"
-        forgejo -> verdaccio "CI тянет npm-пакеты" "npm"
+        forgejo -> openartifact "CI тянет npm-пакеты" "npm"
         forgejo -> zot "CI тянет образы" "OCI"
         petrinets -> glitchtip "отправляет клиентские ошибки (DSN из HTML)" "HTTPS"
 

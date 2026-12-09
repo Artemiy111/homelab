@@ -17,6 +17,30 @@
 group). Для proxy указать upstream-URL. Клиентские команды для каждого формата
 UI показывает на странице репозитория.
 
+Действующий список репозиториев — в UI (`Repositories`); назначение каждого —
+в README юнита.
+
+## Проверка npm-прокси
+
+Прокси должен отдавать packument анонимно — снаружи и из кластера:
+
+```sh
+curl -sk --resolve openartifact.biplane.casa:443:<node1-ip> \
+  -o /dev/null -sS -w "%{http_code}\n" \
+  https://openartifact.biplane.casa/repos/npm-proxy/lodash
+```
+
+```sh
+KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo run curl --rm -i \
+  --restart=Never --image=curlimages/curl -- \
+  -s -o /dev/null -w "%{http_code}\n" \
+  http://openartifact.openartifact.svc.cluster.local:8080/repos/npm-proxy/lodash
+```
+
+Ожидаемо `200` в обоих случаях. `403` из кластера при работающем внешнем
+проверке — NetworkPolicy: ns `forgejo`/`forgejo-runners` должны быть в
+`allow-ingress` (`apps/casa/openartifact/manifests/networkpolicy.yaml`).
+
 ## Обновление
 
 Версия чарта зафиксирована в `clusters/casa/argocd/apps/openartifact.yaml`

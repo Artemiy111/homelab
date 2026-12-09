@@ -9,8 +9,18 @@ Maven, Debian, RPM и другие) с hosted-, proxy- и group-репозито
 
 Единая точка для артефактов сборок и зеркал внешних реестров. В кластере уже
 живут точечные решения под один формат каждый — athens (Go), verdaccio (npm),
-zot (OCI). OpenArtifact их не заменяет: это отдельный сервис, вопрос
-консолидации форматов решается отдельно, когда накопится опыт эксплуатации.
+zot (OCI). Первым переводом стал npm-прокси `npm-proxy` (upstream
+`registry.npmjs.org`, анонимное чтение): с него установки в CI и локально.
+Остальные форматы переезжают по мере накопления опыта эксплуатации.
+
+## Репозитории
+
+| Имя | Тип | Назначение |
+| --- | --- | --- |
+| `npm-proxy` | proxy | кэш `registry.npmjs.org`; клиентский URL `https://openartifact.biplane.casa/repos/npm-proxy/`, из кластера — `http://openartifact.openartifact.svc.cluster.local:8080/repos/npm-proxy/` |
+
+Список репозиториев — источник правды в самом OpenArtifact (UI/REST API), не
+в git: создание и удаление — ручные операции с админ-токеном.
 
 ## Как устроен
 
@@ -31,8 +41,9 @@ zot (OCI). OpenArtifact их не заменяет: это отдельный с
   базе). Значение `OPENARTIFACT_SECRET_KEY` неизменно: после его потери
   сохранённые креды нечитаемы.
 - Метрики `/metrics` отвечают анонимно, доступ режет NetworkPolicy namespace:
-  снаружи ходят только traefik, поды самого namespace и vmagent. Скрейп —
-  `VMServiceScrape` рядом с манифестами.
+  снаружи ходят traefik, ns `forgejo` и `forgejo-runners` (npm-клиенты CI на
+  порт 8080), поды самого namespace и vmagent. Скрейп — `VMServiceScrape`
+  рядом с манифестами.
 
 ## Чего нет и осознанные ограничения
 
