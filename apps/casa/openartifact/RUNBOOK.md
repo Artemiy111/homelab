@@ -57,6 +57,33 @@ KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n openartifact logs deploy/open
 Ожидаемо: миграции прошли, нет строк `error`. Перед мажорными апгрейдами —
 запустить бэкап (ниже).
 
+## Сканеры Trivy и Grype
+
+Состояние сканеров видно в логах старта пода:
+
+```sh
+KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n openartifact logs deploy/openartifact | grep -i "scanner"
+```
+
+Ожидаемо для каждого из Trivy и Grype строка `vulnerability scanner
+available` с полями `binary` (путь к автоустановленному бинарю в кэше),
+`cache_dir` и `db_state`. Сразу после рестарта `db_state` показывает загрузку
+базы — базы суммарно занимают гигабайты, первая загрузка небыстрая.
+
+Сканирование запускается из UI на странице пакета (вкладка сканирования) или
+через REST API. Проба на реальном пакете из `npm-proxy` показывает найденные
+уязвимости и версию базы, с которой они найдены.
+
+Диагностика:
+
+- `scanner_install_noexec` — том кэша смонтирован с `noexec`: проверять
+  storageClass тома `openartifact-scanners`.
+- `scanner_db_unavailable` дольше получаса — скачивание БД падает: смотреть
+  полные логи пода вокруг строк `scanner`; egress не ограничен, так что
+  обычно проблема на стороне upstream-источника БД.
+- База «протухла» после долгого простоя кластера — фон обновит её сам по
+  интервалу из чарта; форсировать можно рестартом пода.
+
 ## Бэкап
 
 Бэкапы пишутся в отдельный том (path `/var/lib/openartifact/backups`).

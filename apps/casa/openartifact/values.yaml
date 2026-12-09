@@ -18,6 +18,18 @@ database:
     existingSecretPasswordKey: password
 storage:
   type: filesystem
+scanners:
+  cache:
+    persistence:
+      enabled: true
+      storageClass: longhorn-retain
+      size: 10Gi
+      annotations:
+        argocd.argoproj.io/sync-options: Prune=false
+  trivy:
+    install: auto
+  grype:
+    install: auto
 persistence:
   enabled: true
   storageClass: longhorn-retain
