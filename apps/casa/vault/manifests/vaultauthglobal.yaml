@@ -33,6 +33,7 @@ spec:
     - nextcloud
     - oauth2-proxy
     - open-webui
+    - openartifact
     - paperless
     - pdf
     - petri-nets

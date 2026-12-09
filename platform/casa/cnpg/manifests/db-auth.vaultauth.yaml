@@ -248,3 +248,22 @@ spec:
   kubernetes:
     role: sure-db
     serviceAccount: vso-sure-db
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vso-openartifact-db
+  namespace: databases
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: vso-openartifact-db
+  namespace: databases
+spec:
+  vaultAuthGlobalRef:
+    name: vso-global
+    namespace: vault-secrets-operator
+  kubernetes:
+    role: openartifact-db
+    serviceAccount: vso-openartifact-db
