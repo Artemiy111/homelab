@@ -15,7 +15,6 @@ spec:
       labels:
         app: node-exporter
     spec:
-      hostUsers: false
       automountServiceAccountToken: false
       hostname: homelab
       enableServiceLinks: false
