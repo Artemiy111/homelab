@@ -1,6 +1,6 @@
 # Generic HTTP/URL-кэш для бинарных артефактов: ATS, nginx, Varnish, Squid и «восходящие звёзды»
 
-Дата проверки: 2026-09-23.
+Дата проверки: 2026-12-10 (раздел «Пересмотр»); 2026-09-23 (разделы 1–6).
 
 Дополнение к `docs/research/artifacts/artifact-caching.md` (тот документ про
 **protocol mirrors**: OCI, npm, Go, apt). Здесь — только **произвольный HTTP**:
@@ -9,6 +9,68 @@
 `download.docker.com`, `pkgs.tailscale.com` и т. п. В прошлой редакции ATS был
 помечен как «доки не проверились» — здесь он проверен и разобран, плюс добавлен
 обзор новых проектов.
+
+## Пересмотр для текущего ATS
+
+Проверено 2026-12-10 по манифестам репозитория и документации проектов.
+Ни один вариант не испытывался в кластере или прототипе. Данные ниже уточняют
+выводы разделов 1–6, где возможности продуктов и версии отражают 2026-09-23.
+
+### Фактические требования
+
+[Текущий ATS](../../../apps/casa/ats/README.md) — обратный прокси для файлов CI:
+восемь префиксов ведут к GitHub, raw GitHub, Go, Rust, Helm, Apache, Docker и
+Tailscale. Он проверяет сертификат upstream, проходит до трёх редиректов,
+задаёт TTL 30 или 90 дней и хранит 4 GB на PVC 5 GiB. `PURGE` инвалидирует
+весь origin и защищён секретом. В workflow найдены прямые запросы через ATS
+для ShellCheck; фактическая интенсивность и использование остальных маршрутов
+по одному репозиторию неизвестны. См. также [правила маршрутизации](../../../apps/casa/ats/manifests/config/remap.config)
+и [политику кэша](../../../apps/casa/ats/manifests/config/cache.config).
+
+Критерий замены — вернуть и закэшировать **конечный файл** GitHub Release,
+а не просто вернуть клиенту 302 с короткоживущим адресом CDN. Важны также
+ограниченный список источников, проверка TLS, место на диске, TTL, управляемая
+очистка и наблюдаемость. Краткость конфигурации без этих требований не
+означает равноценной замены.
+
+### Сравнение
+
+| Вариант | Что подходит | Что усложняет замену |
+| --- | --- | --- |
+| **ATS** | Уже есть disk cache, HTTPS и встроенный переход по 3xx. | Несколько конфигов, подготовка файлов при запуске, плагин purge и внешний exporter. Ключ после редиректа требует проверки. [ATS 10.2: redirects](https://docs.trafficserver.apache.org/en/10.2.x/admin-guide/files/records.yaml.en.html#http-redirection). |
+| **NGINX OSS** | Знакомый синтаксис, disk cache с лимитом, HTTPS upstream. | Автоматического follow нет: можно самостоятельно перехватить 3xx и проксировать `Location`, но надо ограничить цели и проверить DNS, SNI, TLS, цепочки и ключ кэша. Встроенный `proxy_cache_purge` — коммерческая функция; проверка TLS upstream по умолчанию выключена. [Proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html), [пример обработки 3xx](https://mailman.nginx.org/pipermail/nginx/2020-November/060153.html). |
+| **Envoy** | Встроенные внутренние редиректы и файловый persistent cache с LRU. | Конфигурация маршрутов и фильтров объёмна. Cache filter требует данных о свежести, а 302 не входит в список кэшируемых статусов. Сочетание follow, итогового 200, TTL и исходного ключа необходимо проверить на выбранной версии. [Internal redirects](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/http/http_connection_management#internal-redirects), [cache filter](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/cache_filter). |
+| **Varnish Cache** | Гибкая VCL; начиная с версии 9 документация описывает встроенный TLS и к backend. | Собственная логика редиректов; `file` не гарантирует сохранность кэша после рестарта, а persistent backend имеет известные проблемы. Старая формулировка ниже о том, что Varnish всегда нужен TLS-прокси, к Varnish Cache 9 не относится. [TLS](https://www.varnish.org/docs/tutorials/tls/), [storage](https://www.varnish.org/docs/users-guide/storage-backends/), [varnishd](https://www.varnish.org/docs/reference/varnishd/). |
+| **Squid** | Дисковый кэш и reverse proxy с TLS к upstream. | Готовое следование редиректам для этого сценария по первоисточникам не подтверждено. Обычный HTTPS CONNECT не даёт видеть содержимое для кэширования; SSL Bump добавит управление доверием клиентов. [Squid HTTPS](https://wiki.squid-cache.org/Features/HTTPS), [cache_peer](https://www.squid-cache.org/Doc/config/cache_peer/). |
+| **Caddy + Souin** | Понятная конфигурация Caddy и подключаемый HTTP cache. | Кэш требует отдельного модуля в сборке; сохранность крупных файлов, purge и follow редиректов для нужной комбинации не подтверждены. [Souin для Caddy](https://docs.souin.io/docs/middlewares/caddy/). |
+
+**Вывод:** для полного сохранения поведения более простая готовая замена не
+подтверждена. Сначала стоит измерить работу ATS; если от кэширования конечных
+GitHub-файлов или текущего purge можно отказаться, NGINX OSS — первый кандидат
+для отдельного прототипа. Envoy технически перспективен, но сам по себе не
+обещает более простой конфигурации.
+
+### Что проверить в текущем ATS
+
+В конфигурации не задан `proxy.config.http.redirect_use_orig_cache_key`.
+[Документация ATS 10.2](https://docs.trafficserver.apache.org/en/10.2.x/admin-guide/files/records.yaml.en.html#proxy-config-http-redirect-use-orig-cache-key)
+указывает, что по умолчанию ключом при follow становится URL из `Location`.
+Если подписанный адрес CDN меняется, это может вызывать промахи даже для
+одного URL релиза. Это гипотеза, а не наблюдение: последовательность lookup,
+действие TTL и значение настройки надо проверить экспериментом до изменения.
+
+Фиксированный список исходных origin сам по себе не ограничивает имена целей
+редиректов. По умолчанию ATS следует на публично маршрутизируемые адреса, а
+остальные редиректы возвращает клиенту; это политика классов IP, а не список
+доверенных имён. Проверять вместе с egress и используемой версией.
+[Политика redirect.actions](https://docs.trafficserver.apache.org/en/10.2.x/admin-guide/files/records.yaml.en.html#proxy-config-http-redirect-actions).
+
+План проверки: дважды запросить один версионированный файл GitHub Release,
+сверить размер и SHA-256 с доверенным значением, подтвердить MISS/HIT метрикой
+или логом и повторить после перезапуска. Отдельно проверить вариации query,
+неуспешную проверку TLS, перенаправление на запрещённый адрес, заполнение
+диска, одновременные запросы и purge. Не сохранять подписанный `Location` в
+логах исследования. Те же сценарии использовать для каждого прототипа.
 
 ## 1. Область исследования
 

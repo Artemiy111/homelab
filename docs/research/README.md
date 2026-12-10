@@ -52,7 +52,7 @@
 | Документ | О чём | Проверено |
 | --- | --- | --- |
 | [`artifact-caching.md`](artifacts/artifact-caching.md) | кэш внешних пакетов: OCI, npm, apt, Go; сравнение реестров и mirror-решений | 2026-09-21 |
-| [`http-binary-cache.md`](artifacts/http-binary-cache.md) | generic HTTP-кэш для бинарников и релизов: ATS, nginx, Varnish, Squid | 2026-09-23 |
+| [`http-binary-cache.md`](artifacts/http-binary-cache.md) | generic HTTP-кэш для бинарников и релизов: ATS, nginx, Varnish, Squid | 2026-12-10 (пересмотр) |
 
 ### communication
 
