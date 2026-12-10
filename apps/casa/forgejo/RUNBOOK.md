@@ -140,6 +140,19 @@ Settings → Collaborators → `renovate-bot` с доступом **Write**.
 `read:repository`, `write:repository`, `read:issue`, `write:issue`, `read:user`.
 Чужому пользователю токен через API не выпустить — нужен вход под ботом.
 
+## Docker Hub для проверки подписей
+
+Проверка подписей в Forgejo Actions требует секреты репозитория
+`DOCKERHUB_USERNAME` и `DOCKERHUB_TOKEN`. Для токена достаточно доступа
+`Repo Public Read-only`. Токен можно хранить в Vault и отдельно добавлять в
+Settings → Actions → Secrets репозитория Forgejo. При ротации обновить обе
+копии. Подтверждение работы с настоящими credentials пока не проводилось.
+
+В PR из форка Forgejo не передаёт секреты, поэтому проверка завершится ошибкой.
+В PR из ветки репозитория код workflow и скриптов имеет доступ к токену:
+создавать такие ветки и запускать их следует только для доверенных изменений.
+Успешная авторизация не снимает лимиты Docker Hub полностью.
+
 ## Секрет Renovate в Vault
 
 Человек записывает `RENOVATE_TOKEN` в `kv/forgejo/@renovate/token` через

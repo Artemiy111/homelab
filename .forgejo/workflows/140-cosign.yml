@@ -24,4 +24,18 @@ jobs:
           chmod 0755 "$HOME/.local/bin/cosign"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Verify upstream signatures
-        run: ./scripts/verify-upstream-images.sh
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$DOCKERHUB_USERNAME" || -z "$DOCKERHUB_TOKEN" ]]; then
+            echo 'Docker Hub credentials are unavailable; signature verification cannot run.' >&2
+            exit 1
+          fi
+          export DOCKER_CONFIG
+          DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s\n' '{"credHelpers":{"https://index.docker.io/v1/":"cosign-ci"}}' > "$DOCKER_CONFIG/config.json"
+          export PATH="$GITHUB_WORKSPACE/scripts:$PATH"
+          ./scripts/verify-upstream-images.sh
