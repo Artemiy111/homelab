@@ -105,4 +105,4 @@ if [ -n "$problems" ]; then
   exit 1
 fi
 
-printf 'пробы в политике: окно старта не больше %sс, реакция не больше %sс\n' "$startup_limit" "$reaction_limit"
+printf 'пробы в политике: окно старта не больше %sс, реакция не больше %sс; проверяется YAML репозитория, пробы из upstream-чартов — нет\n' "$startup_limit" "$reaction_limit"
