@@ -6,7 +6,7 @@ global:
   revisionHistoryLimit: 1
   securityContext:
     runAsNonRoot: true
-    fsGroup: 1000
+    fsGroup: 10001
     seccompProfile:
       type: RuntimeDefault
   env:
@@ -55,35 +55,13 @@ server:
   automountServiceAccountToken: false
   serviceAccountName: authentik-server
   containerSecurityContext:
-    runAsUser: 1000
-    runAsGroup: 1000
+    runAsUser: 10001
+    runAsGroup: 10001
     allowPrivilegeEscalation: false
     readOnlyRootFilesystem: true
     capabilities:
       drop:
         - ALL
-  startupProbe:
-    initialDelaySeconds: 0
-    periodSeconds: 5
-    timeoutSeconds: 10
-    failureThreshold: 30
-    httpGet:
-      path: /-/health/ready/
-      port: http
-  livenessProbe:
-    periodSeconds: 30
-    timeoutSeconds: 10
-    failureThreshold: 3
-    httpGet:
-      path: /-/health/live/
-      port: http
-  readinessProbe:
-    periodSeconds: 30
-    timeoutSeconds: 10
-    failureThreshold: 3
-    httpGet:
-      path: /-/health/ready/
-      port: http
   resources:
     requests:
       cpu: 100m
@@ -101,38 +79,13 @@ worker:
   replicas: 1
   automountServiceAccountToken: false
   containerSecurityContext:
-    runAsUser: 1000
-    runAsGroup: 1000
+    runAsUser: 10001
+    runAsGroup: 10001
     allowPrivilegeEscalation: false
     readOnlyRootFilesystem: true
     capabilities:
       drop:
         - ALL
-  startupProbe:
-    initialDelaySeconds: 30
-    periodSeconds: 5
-    timeoutSeconds: 5
-    failureThreshold: 30
-    exec:
-      command:
-        - ak
-        - healthcheck
-  livenessProbe:
-    periodSeconds: 30
-    timeoutSeconds: 5
-    failureThreshold: 3
-    exec:
-      command:
-        - ak
-        - healthcheck
-  readinessProbe:
-    periodSeconds: 30
-    timeoutSeconds: 5
-    failureThreshold: 3
-    exec:
-      command:
-        - ak
-        - healthcheck
   resources:
     requests:
       cpu: 100m
