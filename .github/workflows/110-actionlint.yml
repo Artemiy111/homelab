@@ -36,8 +36,6 @@ jobs:
           echo "$expected  /tmp/actionlint.tar.gz" | sha256sum -c -
           tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
           install -m 0755 /tmp/actionlint "$HOME/.local/bin/actionlint"
-      - name: Add actionlint to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # shellcheck нужен actionlint'у для проверки inline `run:` (SC-правила).
       # Ключ кэша тот же, что у 070-shellcheck.yml: бинарь общий на оба workflow.
       - name: Cache shellcheck
@@ -50,22 +48,25 @@ jobs:
         if: steps.shellcheck.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          ver="0.11.0"
-          asset="shellcheck-v${ver}.linux.x86_64.tar.gz"
-          expected="b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6"
-          url="https://github.com/koalaman/shellcheck/releases/download/v${ver}/${asset}"
-          mkdir -p "$HOME/.local/shellcheck" /tmp/shellcheck
-          curl -fsSL -o "/tmp/shellcheck/${asset}" "$url"
-          echo "$expected  /tmp/shellcheck/${asset}" | sha256sum -c -
-          tar -xzf "/tmp/shellcheck/${asset}" -C /tmp/shellcheck "shellcheck-v${ver}/shellcheck"
-          install -m 0755 "/tmp/shellcheck/shellcheck-v${ver}/shellcheck" "$HOME/.local/shellcheck/shellcheck"
-      - name: Add shellcheck to PATH
-        run: echo "$HOME/.local/shellcheck" >> "$GITHUB_PATH"
+          version="0.11.0"
+          sha256="b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6"
+          repository="https://github.com"
+          release_path="koalaman/shellcheck/releases/download/v${version}"
+          archive="shellcheck-v${version}.linux.x86_64.tar.gz"
+          workdir="/tmp/shellcheck"
+          archive_path="${workdir}/${archive}"
+
+          mkdir -p "$workdir" "$HOME/.local/shellcheck"
+          curl -fsSL --output "$archive_path" "${repository}/${release_path}/${archive}"
+          printf '%s  %s\n' "$sha256" "$archive_path" | sha256sum -c -
+          tar -xzf "$archive_path" -C "$workdir" "shellcheck-v${version}/shellcheck"
+          install -m 0755 "$workdir/shellcheck-v${version}/shellcheck" "$HOME/.local/shellcheck/shellcheck"
       # pyflakes отключён явно: shell-скрипты в run: — не Python, а shellcheck
       # actionlint находит в PATH и гоняет его по inline shell сам.
       - name: Lint workflows
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/shellcheck:$HOME/.local/bin:$PATH"
           actionlint -version
           shellcheck --version
           actionlint -pyflakes= -config-file .forgejo/actionlint.yaml .forgejo/workflows/*.yml .github/workflows/*.yml

@@ -24,17 +24,19 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          ver="0.11.0"
-          asset="shellcheck-v${ver}.linux.x86_64.tar.gz"
-          expected="b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6"
-          url="https://github.com/koalaman/shellcheck/releases/download/v${ver}/${asset}"
-          mkdir -p "$HOME/.local/shellcheck" /tmp/shellcheck
-          curl -fsSL -o "/tmp/shellcheck/${asset}" "$url"
-          echo "$expected  /tmp/shellcheck/${asset}" | sha256sum -c -
-          tar -xzf "/tmp/shellcheck/${asset}" -C /tmp/shellcheck "shellcheck-v${ver}/shellcheck"
-          install -m 0755 "/tmp/shellcheck/shellcheck-v${ver}/shellcheck" "$HOME/.local/shellcheck/shellcheck"
-      - name: Add shellcheck to PATH
-        run: echo "$HOME/.local/shellcheck" >> "$GITHUB_PATH"
+          version="0.11.0"
+          sha256="b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6"
+          repository="https://github.com"
+          release_path="koalaman/shellcheck/releases/download/v${version}"
+          archive="shellcheck-v${version}.linux.x86_64.tar.gz"
+          workdir="/tmp/shellcheck"
+          archive_path="${workdir}/${archive}"
+
+          mkdir -p "$workdir" "$HOME/.local/shellcheck"
+          curl -fsSL --output "$archive_path" "${repository}/${release_path}/${archive}"
+          printf '%s  %s\n' "$sha256" "$archive_path" | sha256sum -c -
+          tar -xzf "$archive_path" -C "$workdir" "shellcheck-v${version}/shellcheck"
+          install -m 0755 "$workdir/shellcheck-v${version}/shellcheck" "$HOME/.local/shellcheck/shellcheck"
       # Линтим все отслеживаемые *.sh по расширению, а также хуки в .githooks/
       # (расширения у них нет, файлы называются pre-commit и commit-msg).
       # .agents и .claude — это шаблоны скиллов и инструментовка, их не
@@ -43,6 +45,7 @@ jobs:
       - name: Lint scripts
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/shellcheck:$PATH"
           shellcheck --version
           mapfile -t scripts < <(git ls-files -- '*.sh' '.githooks/*' ':!.agents/**' ':!.claude/**')
           shellcheck -S warning "${scripts[@]}"

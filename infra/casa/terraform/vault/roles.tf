@@ -45,20 +45,20 @@ locals {
   # Сторона CNPG в неймспейсе databases: по роли на приложение, чтобы
   # токен оператора для одной роли не доставал пароли других.
   db_roles = {
-    "authentik-db"  = { namespace = "databases", policy = "db/authentik" },
-    "element-db"    = { namespace = "databases", policy = "db/element" },
-    "forgejo-db"    = { namespace = "databases", policy = "db/forgejo" },
-    "gatus-db"      = { namespace = "databases", policy = "db/gatus" },
-    "glitchtip-db"  = { namespace = "databases", policy = "db/glitchtip" },
-    "grafana-db"    = { namespace = "databases", policy = "db/grafana" },
-    "linkwarden-db" = { namespace = "databases", policy = "db/linkwarden" },
-    "mas-db"        = { namespace = "databases", policy = "db/mas" },
-    "nextcloud-db"  = { namespace = "databases", policy = "db/nextcloud" },
+    "authentik-db"    = { namespace = "databases", policy = "db/authentik" },
+    "element-db"      = { namespace = "databases", policy = "db/element" },
+    "forgejo-db"      = { namespace = "databases", policy = "db/forgejo" },
+    "gatus-db"        = { namespace = "databases", policy = "db/gatus" },
+    "glitchtip-db"    = { namespace = "databases", policy = "db/glitchtip" },
+    "grafana-db"      = { namespace = "databases", policy = "db/grafana" },
+    "linkwarden-db"   = { namespace = "databases", policy = "db/linkwarden" },
+    "mas-db"          = { namespace = "databases", policy = "db/mas" },
+    "nextcloud-db"    = { namespace = "databases", policy = "db/nextcloud" },
     "openartifact-db" = { namespace = "databases", policy = "db/openartifact" },
     "open-webui-db"   = { namespace = "databases", policy = "db/open-webui" },
-    "paperless-db"  = { namespace = "databases", policy = "db/paperless" },
-    "postgres-db"   = { namespace = "databases", policy = "db/postgres" },
-    "sure-db"       = { namespace = "databases", policy = "db/sure" },
+    "paperless-db"    = { namespace = "databases", policy = "db/paperless" },
+    "postgres-db"     = { namespace = "databases", policy = "db/postgres" },
+    "sure-db"         = { namespace = "databases", policy = "db/sure" },
   }
 }
 

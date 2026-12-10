@@ -37,11 +37,10 @@ jobs:
           echo "$expected  /tmp/tflint.zip" | sha256sum -c -
           unzip -oq /tmp/tflint.zip -d /tmp
           install -m 0755 /tmp/tflint "$HOME/.local/bin/tflint"
-      - name: Add tflint to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Lint Terraform
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
           tflint --version
           tflint --recursive --no-color \
             --chdir=infra/casa/terraform \
@@ -68,11 +67,10 @@ jobs:
           echo "$expected  /tmp/terraform.zip" | sha256sum -c -
           unzip -oq /tmp/terraform.zip -d /tmp
           install -m 0755 /tmp/terraform "$HOME/.local/bin/terraform"
-      - name: Add terraform to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Check Terraform formatting
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
           terraform version
           terraform fmt -check -diff -no-color -recursive infra/casa/terraform
   terraform-validate:
@@ -97,10 +95,10 @@ jobs:
           echo "$expected  /tmp/terraform.zip" | sha256sum -c -
           unzip -oq /tmp/terraform.zip -d /tmp
           install -m 0755 /tmp/terraform "$HOME/.local/bin/terraform"
-      - name: Add terraform to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Провайдеры тянутся из реестра напрямую: у GitHub-раннера есть интернет,
       # а внутрикластерный адрес зеркала отсюда не резолвится. Хэши сверяет
       # terraform сам, по lock-файлу.
       - name: Validate Terraform
-        run: ./scripts/terraform-validate.sh
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ./scripts/terraform-validate.sh

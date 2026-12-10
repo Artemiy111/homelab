@@ -58,8 +58,6 @@ jobs:
           echo "$expected  /tmp/kubeconform/kubeconform.tar.gz" | sha256sum -c -
           tar -xzf /tmp/kubeconform/kubeconform.tar.gz -C /tmp/kubeconform kubeconform
           install -m 0755 /tmp/kubeconform/kubeconform "$HOME/.local/bin/kubeconform"
-      - name: Add kubeconform to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Второй -schema-location — схемы CR из datreeio/CRDs-catalog: они не
       # входят в набор схем Kubernetes, а без них 40% ресурсов (все CR операторов)
       # не проверялись бы. Ревизия каталога зафиксирована коммитом и передаётся
@@ -72,5 +70,6 @@ jobs:
       - name: Validate manifests
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
           kubeconform -v
           ./scripts/kubeconform.sh

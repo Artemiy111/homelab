@@ -40,8 +40,6 @@ jobs:
           echo "$expected  /tmp/kube-linter.tar.gz" | sha256sum -c -
           tar -xzf /tmp/kube-linter.tar.gz -C /tmp kube-linter
           install -m 0755 /tmp/kube-linter "$HOME/.local/bin/kube-linter"
-      - name: Add kube-linter to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Сканируем каталоги с манифестами: apps/casa/<svc>/manifests,
       # platform/casa, clusters/casa/argocd.
       # values/Chart/templates/kustomization отсекаются ignorePaths в
@@ -51,5 +49,6 @@ jobs:
       - name: Lint manifests
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
           kube-linter version
           kube-linter lint --config .kube-linter.yaml --fail-if-no-objects-found apps/casa/*/manifests platform/casa clusters/casa/argocd

@@ -101,8 +101,6 @@ jobs:
             fi
             tar -xzf "$archive" -C "$HOME/.cache/kubeconform-schemas"
           done
-      - name: Add kubeconform to PATH
-        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Набор путей, схем, фильтров и -strict живёт в scripts/kubeconform.sh:
       # тот же скрипт вызывают .githooks/pre-commit и scripts/check.sh, и
       # расхождение трёх прогонов хуже, чем отсутствие проверки. Здесь только
@@ -110,5 +108,6 @@ jobs:
       - name: Validate manifests
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
           kubeconform -v
           ./scripts/kubeconform.sh
