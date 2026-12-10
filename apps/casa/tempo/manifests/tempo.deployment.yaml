@@ -17,6 +17,7 @@ spec:
       labels:
         app: tempo
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       enableServiceLinks: false
       # fsGroup даёт групповую запись в том Longhorn под uid/gid 10001 образа

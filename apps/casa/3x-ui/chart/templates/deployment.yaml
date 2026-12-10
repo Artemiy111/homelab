@@ -17,6 +17,7 @@ spec:
       labels:
         app: 3x-ui
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       enableServiceLinks: false
       initContainers:

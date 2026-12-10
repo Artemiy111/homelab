@@ -23,6 +23,7 @@ spec:
       backoffLimit: 1
       template:
         spec:
+          hostUsers: false
           priorityClassName: batch-low
           securityContext:
             fsGroup: 10001

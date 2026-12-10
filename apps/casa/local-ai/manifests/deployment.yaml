@@ -17,6 +17,7 @@ spec:
       labels:
         app: local-ai
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 120
       # fsGroup даёт групповую запись в тома Longhorn для пользователя 1000.

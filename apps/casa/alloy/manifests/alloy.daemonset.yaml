@@ -13,6 +13,7 @@ spec:
       labels:
         app: alloy
     spec:
+      hostUsers: false
       enableServiceLinks: false
       serviceAccountName: alloy
       # fsGroup даёт групповую запись в emptyDir /var/lib/alloy/data под uid/gid

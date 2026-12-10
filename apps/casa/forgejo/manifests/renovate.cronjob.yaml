@@ -21,6 +21,7 @@ spec:
       backoffLimit: 1
       template:
         spec:
+          hostUsers: false
           priorityClassName: batch-low
           automountServiceAccountToken: false
           restartPolicy: Never

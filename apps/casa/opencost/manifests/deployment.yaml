@@ -16,6 +16,7 @@ spec:
       labels:
         app: opencost
     spec:
+      hostUsers: false
       enableServiceLinks: false
       serviceAccountName: opencost
       securityContext:

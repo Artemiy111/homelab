@@ -28,6 +28,7 @@ spec:
       labels:
         app: samba
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       affinity:
         nodeAffinity:

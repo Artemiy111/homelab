@@ -19,6 +19,7 @@ spec:
       labels:
         app: mailserver
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:

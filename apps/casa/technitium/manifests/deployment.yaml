@@ -17,6 +17,7 @@ spec:
       labels:
         app: technitium
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       # Обычный (не hostNetwork) под: в pod-netns .NET биндит TCP на IPv4
       # корректно (в hostNetwork он слушал только IPv6). Наружу порт 53

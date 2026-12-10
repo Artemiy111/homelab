@@ -15,6 +15,7 @@ spec:
       labels:
         app: petri-nets-sourcemaps
     spec:
+      hostUsers: false
       restartPolicy: Never
       automountServiceAccountToken: false
       enableServiceLinks: false

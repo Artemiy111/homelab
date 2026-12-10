@@ -20,6 +20,7 @@ spec:
       labels:
         app: immich-server
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       # Immich читает IMMICH_PORT/DB_PORT/REDIS_PORT, а их инжектят service-links
       # (Service immich и Service db/redis от nextcloud) в формате tcp://….

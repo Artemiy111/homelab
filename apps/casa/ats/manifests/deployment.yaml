@@ -17,6 +17,7 @@ spec:
       labels:
         app: ats
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       # traffic_server всегда сбрасывает привилегии на proxy.config.admin.user_id
       # (в образе это `nobody`, uid/gid 65534, запись read-only) и уже от него

@@ -14,6 +14,7 @@ spec:
       labels:
         app: test-nginx
     spec:
+      hostUsers: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 101

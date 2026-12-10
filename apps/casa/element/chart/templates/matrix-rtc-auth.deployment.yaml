@@ -16,6 +16,7 @@ spec:
       labels:
         app: matrix-rtc-auth
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:

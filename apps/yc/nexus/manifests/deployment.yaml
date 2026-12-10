@@ -16,6 +16,7 @@ spec:
       labels:
         app: nexus
     spec:
+      hostUsers: false
       terminationGracePeriodSeconds: 120
       securityContext:
         runAsNonRoot: true

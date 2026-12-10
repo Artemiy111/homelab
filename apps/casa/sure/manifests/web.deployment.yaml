@@ -17,6 +17,7 @@ spec:
       labels:
         app: sure
     spec:
+      hostUsers: false
       automountServiceAccountToken: false
       # fsGroup даёт групповую запись в том Longhorn, иначе root-owned каталог
       # тома недоступен пользователю 1000.
