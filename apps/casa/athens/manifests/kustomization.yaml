@@ -6,7 +6,6 @@ resources:
   - route.yaml
   - service.yaml
   - deployment.yaml
-  - data.pvc.yaml
   - networkpolicy.yaml
   - athens.vpa.yaml
 configMapGenerator:
