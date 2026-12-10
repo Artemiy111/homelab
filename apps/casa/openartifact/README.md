@@ -9,7 +9,7 @@ Maven, Debian, RPM и другие) с hosted-, proxy- и group-репозито
 
 Единая точка для артефактов сборок и зеркал внешних реестров. В кластере уже
 живут точечные решения под один формат каждый — athens (Go), verdaccio (npm),
-zot (OCI). npm-прокси обслуживает установки в CI и локально, а raw-прокси GitHub —
+zot (OCI). npm- и Go-прокси обслуживают установки в CI и локально, а raw-прокси GitHub —
 загрузку ShellCheck в CI. Остальные форматы переезжают по мере накопления
 опыта эксплуатации.
 
@@ -17,8 +17,14 @@ zot (OCI). npm-прокси обслуживает установки в CI и �
 
 | Имя | Тип | Назначение |
 | --- | --- | --- |
+| `go-proxy` | Go proxy | кэш Go-модулей; клиентский URL `https://openartifact.biplane.casa/repos/go-proxy`, из кластера — `http://openartifact.openartifact.svc.cluster.local:8080/repos/go-proxy` |
 | `npm-proxy` | proxy | кэш `registry.npmjs.org`; клиентский URL `https://openartifact.biplane.casa/repos/npm-proxy/`, из кластера — `http://openartifact.openartifact.svc.cluster.local:8080/repos/npm-proxy/` |
 | `raw-proxy-github` | raw proxy | загрузка файлов GitHub Releases, включая ShellCheck для CI |
+
+Для проверки контрольных сумм через тот же прокси `GOSUMDB` задаётся как
+`sum.golang.org <URL-прокси>/sumdb/sum.golang.org`. Для приватных модулей
+настройте `GOPRIVATE` под свои пути: Go не отправляет такие запросы к публичному
+прокси и базе контрольных сумм.
 
 Список репозиториев — источник правды в самом OpenArtifact (UI/REST API), не
 в git: создание и удаление — ручные операции с админ-токеном.
