@@ -37,6 +37,9 @@ while IFS= read -r file; do
       fi
       continue
       ;;
+    apps/casa/athens/*|apps/casa/ats/*|apps/casa/verdaccio/*|apps/casa/zot/*)
+      continue
+      ;;
   esac
   awk -v file="$file" '
     function check() {
