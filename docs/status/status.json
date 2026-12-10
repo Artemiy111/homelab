@@ -10,7 +10,7 @@
     "exceptions": []
   },
   "network_policy": {
-    "objects": 170,
+    "objects": 171,
     "namespaces": 67,
     "namespaces_total": 69,
     "percent": 97,

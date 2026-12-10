@@ -3,6 +3,11 @@
 Юнит владеет namespace `monitoring` и базовым NetworkPolicy для него:
 `default-deny` на ingress плюс явные разрешения. Egress не ограничивается.
 
+Konnectivity agent из `kube-system` может обращаться к VMSingle на TCP 8429:
+через него Kubernetes API проксирует запросы Lens к историческим метрикам.
+В настройках Lens для управляемого оператором VMSingle выбирается профиль
+`VictoriaMetrics` и Service `monitoring/victoriametrics:8428`.
+
 Тот же юнит владеет namespace `monitoring-system` (`privileged`) — туда
 вынесены node-exporter и alloy, чьим hostPath-монтам хоста нужен
 `privileged`; в `monitoring` остаются grafana, vmagent, vmalert, vmsingle и
