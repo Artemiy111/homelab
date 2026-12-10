@@ -14,6 +14,8 @@ resources:
     cpu: "1"
     memory: 512Mi
 
+hostUsers: false
+
 # Метрики собирает vmagent, а не сам kubelet: сборщик kube-state-metrics должен
 # работать и на control-plane. Toleration ко всем taint'ам — иначе под не
 # запланируется туда, где метрики читать нечем.

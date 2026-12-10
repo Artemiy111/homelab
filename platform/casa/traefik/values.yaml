@@ -16,6 +16,9 @@ resources:
 
 priorityClassName: platform-critical
 
+deployment:
+  hostUsers: false
+
 providers:
   kubernetesCRD:
     # Middlewares живут в traefik, а IngressRoute — в namespace приложения.

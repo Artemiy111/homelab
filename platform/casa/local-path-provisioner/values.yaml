@@ -6,6 +6,8 @@
 # `platform/casa/local-path-provisioner/values.yaml`, Application подключает их через
 # `$values` — второй источник в `spec.sources`.
 
+hostUsers: false
+
 storageClass:
   # Дефолтный класс: PVC без явного storageClassName тоже биндится.
   defaultClass: true
