@@ -9,15 +9,16 @@ Maven, Debian, RPM и другие) с hosted-, proxy- и group-репозито
 
 Единая точка для артефактов сборок и зеркал внешних реестров. В кластере уже
 живут точечные решения под один формат каждый — athens (Go), verdaccio (npm),
-zot (OCI). Первым переводом стал npm-прокси `npm-proxy` (upstream
-`registry.npmjs.org`, анонимное чтение): с него установки в CI и локально.
-Остальные форматы переезжают по мере накопления опыта эксплуатации.
+zot (OCI). npm-прокси обслуживает установки в CI и локально, а raw-прокси GitHub —
+загрузку ShellCheck в CI. Остальные форматы переезжают по мере накопления
+опыта эксплуатации.
 
 ## Репозитории
 
 | Имя | Тип | Назначение |
 | --- | --- | --- |
 | `npm-proxy` | proxy | кэш `registry.npmjs.org`; клиентский URL `https://openartifact.biplane.casa/repos/npm-proxy/`, из кластера — `http://openartifact.openartifact.svc.cluster.local:8080/repos/npm-proxy/` |
+| `raw-proxy-github` | raw proxy | загрузка файлов GitHub Releases, включая ShellCheck для CI |
 
 Список репозиториев — источник правды в самом OpenArtifact (UI/REST API), не
 в git: создание и удаление — ручные операции с админ-токеном.

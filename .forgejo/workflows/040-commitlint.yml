@@ -33,14 +33,6 @@ jobs:
         with:
           path: node_modules
           key: node-modules-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      # setup-bun берётся из зеркала RustFS, как и бинарники остальных гейтов
-      # (issue #149): внешние репозитории бывают недоступны, а ATS в кластере
-      # не развёрнут, и job падал на загрузке bun до установки чего-либо.
-      # Bинарь качаем через кэш ATS (apps/casa/ats): GitHub отдаёт release-ассет 302
-      # на подписанный CDN-URL, а HTTP-клиент внутри setup-bun по нему не идёт и
-      # уходит в таймаут. ATS же разворачивает редирект сам и кэширует файл.
-      # registries пишет bunfig.toml, поэтому `bun install` идёт через
-      # npm-прокси OpenArtifact (apps/casa/openartifact).
       - name: Setup bun
         if: steps.dependencies.outputs.cache-hit != 'true'
         uses: oven-sh/setup-bun@v2

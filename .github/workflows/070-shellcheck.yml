@@ -1,7 +1,3 @@
-# Гейт публичного зеркала на GitHub, парный к .forgejo/workflows/070-shellcheck.yml:
-# версия shellcheck, порог и список файлов те же, sha256 бинаря тот же. URL —
-# апстрим-релиз GitHub вместо кэша ATS: редирект на CDN-URL с GitHub-раннера
-# разворачивается обычным curl'ом, посредник не нужен.
 name: lint
 
 on:
