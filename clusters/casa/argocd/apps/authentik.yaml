@@ -1,9 +1,3 @@
-# authentik отключён вручную: оба Deployment живут с replicas: 0, в git стоит 1.
-# Расхождение не зафиксировано ни в README, ни в ADR, поэтому синк включён бы
-# и вернул сервис на перегруженную ноду (issue #727). Application заведён без
-# блока syncPolicy.automated — Argo не создаст поды обратно. Включение:
-# либо убрать блок automated из этого файла, либо решить судьбу сервиса и
-# привести replicas в этом файле и в apps/casa/authentik/manifests/ к одному значению.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -17,6 +11,16 @@ spec:
     - repoURL: https://github.com/Artemiy111/homelab.git
       targetRevision: main
       path: apps/casa/authentik/manifests
+    - repoURL: https://charts.goauthentik.io
+      chart: authentik
+      targetRevision: 2026.11.0
+      helm:
+        releaseName: authentik
+        valueFiles:
+          - $values/apps/casa/authentik/values.yaml
+    - repoURL: https://github.com/Artemiy111/homelab.git
+      targetRevision: main
+      ref: values
   destination:
     server: https://kubernetes.default.svc
     namespace: authentik

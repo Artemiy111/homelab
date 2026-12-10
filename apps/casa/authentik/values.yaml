@@ -1,0 +1,144 @@
+global:
+  image:
+    repository: ghcr.io/goauthentik/server
+    tag: 2026.11.0
+    digest: sha256:2621c13c611ef730d1c8bbc807bd4d7e2e786738347352f1c9cc05dcbd005398
+  revisionHistoryLimit: 1
+  securityContext:
+    runAsNonRoot: true
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  env:
+    - name: TZ
+      value: Asia/Yekaterinburg
+    - name: AUTHENTIK_POSTGRESQL__HOST
+      value: shared-rw.databases.svc.cluster.local
+    - name: AUTHENTIK_POSTGRESQL__NAME
+      value: authentik
+    - name: AUTHENTIK_POSTGRESQL__USER
+      value: authentik
+    - name: AUTHENTIK_POSTGRESQL__PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: authentik-db
+          key: password
+    - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
+      value: 10.244.0.0/16
+    - name: AUTHENTIK_ERROR_REPORTING__ENABLED
+      value: "false"
+    - name: AUTHENTIK_DISABLE_UPDATE_CHECK
+      value: "true"
+    - name: AUTHENTIK_WEB__WORKERS
+      value: "1"
+  volumeMounts:
+    - name: media
+      mountPath: /media
+    - name: tmp
+      mountPath: /tmp
+  volumes:
+    - name: media
+      emptyDir: {}
+    - name: tmp
+      emptyDir: {}
+
+authentik:
+  enabled: false
+  existingSecret:
+    secretName: authentik-secrets
+
+serviceAccount:
+  create: false
+
+server:
+  replicas: 1
+  automountServiceAccountToken: false
+  serviceAccountName: authentik-server
+  containerSecurityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  startupProbe:
+    initialDelaySeconds: 0
+    periodSeconds: 5
+    timeoutSeconds: 10
+    failureThreshold: 30
+    httpGet:
+      path: /-/health/ready/
+      port: http
+  livenessProbe:
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 3
+    httpGet:
+      path: /-/health/live/
+      port: http
+  readinessProbe:
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 3
+    httpGet:
+      path: /-/health/ready/
+      port: http
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  service:
+    servicePortHttpAppProtocol: kubernetes.io/h2c
+  metrics:
+    enabled: true
+    service:
+      labels:
+        app: authentik
+
+worker:
+  replicas: 1
+  automountServiceAccountToken: false
+  containerSecurityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  startupProbe:
+    initialDelaySeconds: 30
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 30
+    exec:
+      command:
+        - ak
+        - healthcheck
+  livenessProbe:
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+    exec:
+      command:
+        - ak
+        - healthcheck
+  readinessProbe:
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+    exec:
+      command:
+        - ak
+        - healthcheck
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi

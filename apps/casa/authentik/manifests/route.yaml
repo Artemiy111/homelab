@@ -11,5 +11,5 @@ spec:
     - auth.biplane.casa
   rules:
     - backendRefs:
-        - name: authentik
+        - name: authentik-server
           port: 80
