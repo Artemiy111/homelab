@@ -33,7 +33,7 @@ scanners:
 persistence:
   enabled: true
   storageClass: longhorn-retain
-  size: 5Gi
+  size: 8Gi
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
 backups:
