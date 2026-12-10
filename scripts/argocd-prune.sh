@@ -29,6 +29,15 @@ done < <(git ls-files 'clusters/casa/argocd/apps/*.yaml')
 # 2. То, что Argo не должен удалять сам, помечено `Prune=false`. Проверяем по
 # документам, а не по файлам: в одном файле могут лежать несколько ресурсов.
 while IFS= read -r file; do
+  case "$file" in
+    apps/casa/athens/manifests/data.pvc.yaml|apps/casa/ats/manifests/data.pvc.yaml|apps/casa/verdaccio/manifests/data.pvc.yaml)
+      if ! grep -q 'argocd.argoproj.io/sync-options: Prune=true' "$file" || grep -Eq '^[[:space:]]*-[[:space:]]+data[.]pvc[.]yaml([[:space:]]|$)' "$(dirname "$file")/kustomization.yaml"; then
+        printf '%s: должен иметь Prune=true и отсутствовать в kustomization\n' "$file" >&2
+        failures=$((failures + 1))
+      fi
+      continue
+      ;;
+  esac
   awk -v file="$file" '
     function check() {
       if (kind == "PersistentVolumeClaim" || kind == "Namespace") {
