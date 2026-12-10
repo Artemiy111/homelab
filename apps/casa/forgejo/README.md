@@ -96,13 +96,11 @@ docker по тегу уже скачанный образ не обновляе�
 Смена дайджеста переключает job'ы только после перезапуска пода раннера —
 конфиг читается при старте (`RUNBOOK.md`).
 
-**Кэш образов.** Job-образы тянутся не напрямую из внешних реестров, а через
-pull-through кэш **Zot** (`apps/casa/zot`): в метках указан путь
-`zot.zot.svc.cluster.local/<реестр>/...` с тем же дайджестом. Zot отдаётся
-по http, поэтому его хост добавлен в `insecure-registries` через конфиг
-dockerd раннера (монтируется в сайдкар `dind`). Дайджесты и ограничения
-(Docker-демон умеет mirror только для Docker Hub) — в
-`apps/casa/zot/README.md`.
+**Кэш образов.** Job-образы загружаются через группу OCI-прокси OpenArtifact
+`openartifact.biplane.casa/oci-proxy`: образы `catthehacker/ubuntu` поступают
+из GHCR, `library/docker` — из Docker Hub. Используется HTTPS и анонимное
+чтение, дайджесты upstream сохраняются. Конфигурация группы описана в
+`apps/casa/openartifact/README.md`.
 
 Безопасность: раннер — это RCE по определению. Область instance-wide означает,
 что workflow любого репозитория инстанса может запускать job'ы; при появлении

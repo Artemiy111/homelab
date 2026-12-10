@@ -24,8 +24,8 @@ job'ы переключаются только после перезапуска
 старте, а автоматического рестарта на изменение ConfigMap'а нет.
 
 ```sh
-KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo rollout restart deploy/forgejo-runner
-KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo rollout status deploy/forgejo-runner
+KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo-runners rollout restart deploy/forgejo-runner
+KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo-runners rollout status deploy/forgejo-runner
 ```
 
 Перезапуск обрывает job'ы, которые уже идут: их поды умирают вместе с раннером, а
@@ -37,7 +37,7 @@ KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo rollout status deploy
 сайдкара — дайджест должен совпасть с меткой в ConfigMap'е:
 
 ```sh
-KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo exec deploy/forgejo-runner -c dind -- docker images
+KUBECONFIG=~/.kube/configs/homelab.yaml kubectl -n forgejo-runners exec deploy/forgejo-runner -c dind -- docker images
 ```
 
 ## Обновление actions/cache
@@ -123,7 +123,7 @@ kubectl -n forgejo exec deploy/forgejo -c forgejo -- forgejo admin auth list
 Том dind растёт от образов: чистить
 
 ```sh
-kubectl -n forgejo exec deploy/forgejo-runner -c dind -- docker system prune -af
+kubectl -n forgejo-runners exec deploy/forgejo-runner -c dind -- docker system prune -af
 ```
 
 ## Учётная запись бота Renovate
