@@ -32,6 +32,7 @@ spec:
       labels:
         app: forgejo-runner
     spec:
+      hostUsers: true
       automountServiceAccountToken: false
       enableServiceLinks: false
       # emptyDir для /data создаётся root'ом, а раннер работает под uid 1000:

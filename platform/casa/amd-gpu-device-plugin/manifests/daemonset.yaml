@@ -19,6 +19,7 @@ spec:
       labels:
         app: amd-gpu-device-plugin
     spec:
+      hostUsers: true
       automountServiceAccountToken: false
       enableServiceLinks: false
       priorityClassName: platform-critical
