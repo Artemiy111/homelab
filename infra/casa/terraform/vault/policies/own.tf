@@ -10,15 +10,6 @@ resource "vault_policy" "app_3x_ui" {
   EOT
 }
 
-resource "vault_policy" "app_ats" {
-  name = "app/ats"
-
-  policy = <<-EOT
-    path "kv/data/ats/purge-token"      { capabilities = ["read"] }
-    path "kv/metadata/ats/purge-token"  { capabilities = ["read", "list"] }
-  EOT
-}
-
 resource "vault_policy" "app_beszel" {
   name = "app/beszel"
 

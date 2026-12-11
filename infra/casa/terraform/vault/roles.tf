@@ -4,7 +4,6 @@
 locals {
   app_roles = {
     "3x-ui"           = { namespace = "3x-ui", policy = "app/3x-ui" },
-    "ats"             = { namespace = "ats", policy = "app/ats" },
     "authentik"       = { namespace = "authentik", policy = "app/authentik" },
     "beszel"          = { namespace = "beszel", policy = "app/beszel" },
     "dawarich"        = { namespace = "dawarich", policy = "app/dawarich" },
