@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.local/bin
-          key: kubeconform-0.8.0-mirror-${{ runner.os }}
+          key: kubeconform-0.8.0-openartifact-${{ runner.os }}
       - name: Cache schemas
         id: schemas
         uses: actions/cache@v6
@@ -62,9 +62,9 @@ jobs:
           mkdir -p "$HOME/.cache/kubeconform-schemas/crds"
           tar -xzf /tmp/crds.tar.gz -C "$HOME/.cache/kubeconform-schemas/crds"
           echo "схемы CR из зеркала: $count json"
-      # Бинарь и наборы схем Kubernetes берём из зеркала RustFS (issue #149).
-      # У скачанного бинаря сверяем sha256 с apps/casa/rustfs/manifests/artifacts.tsv;
-      # схемы собираются в зеркало воспроизводимо, поэтому хэш не пинится.
+      # Бинарь берём через raw-прокси OpenArtifact, sha256 пинится здесь же.
+      # Наборы схем Kubernetes остаются в зеркале RustFS (issue #149) и
+      # собираются туда воспроизводимо, поэтому их хэш не пинится.
       #
       # Схемы Kubernetes нужны локальными ради привязки к версии: kubeconform
       # подставляет {{.NormalizedKubernetesVersion}} из -kubernetes-version, то
@@ -77,14 +77,19 @@ jobs:
         if: steps.kubeconform.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          asset="kubeconform/0.8.0/kubeconform_0.8.0_linux_amd64.tar.gz"
-          url="http://rustfs.rustfs.svc.cluster.local/mirror/$asset"
-          expected="$(awk -v p="$asset" '$1==p{print $2}' apps/casa/rustfs/manifests/artifacts.tsv)"
-          mkdir -p "$HOME/.local/bin" /tmp/kubeconform
-          curl -fsSL -o /tmp/kubeconform/kubeconform.tar.gz "$url"
-          echo "$expected  /tmp/kubeconform/kubeconform.tar.gz" | sha256sum -c -
-          tar -xzf /tmp/kubeconform/kubeconform.tar.gz -C /tmp/kubeconform kubeconform
-          install -m 0755 /tmp/kubeconform/kubeconform "$HOME/.local/bin/kubeconform"
+          version="0.8.0"
+          sha256="9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883"
+          repository="http://openartifact.openartifact.svc.cluster.local:8080/repos/raw/raw-proxy-github"
+          release_path="yannh/kubeconform/releases/download/v${version}"
+          archive="kubeconform-linux-amd64.tar.gz"
+          workdir="/tmp/kubeconform"
+          archive_path="${workdir}/${archive}"
+
+          mkdir -p "$HOME/.local/bin" "$workdir"
+          curl -fsSL --output "$archive_path" "${repository}/${release_path}/${archive}"
+          printf '%s  %s\n' "$sha256" "$archive_path" | sha256sum -c -
+          tar -xzf "$archive_path" -C "$workdir" kubeconform
+          install -m 0755 "$workdir/kubeconform" "$HOME/.local/bin/kubeconform"
       - name: Install schemas
         if: steps.schemas.outputs.cache-hit != 'true'
         run: |

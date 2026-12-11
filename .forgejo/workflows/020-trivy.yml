@@ -19,29 +19,34 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # Бинарь берём с зеркала RustFS, как остальные гейты: setup-trivy клонирует
-      # исходник с github.com, а прямой curl к релизу висел тут до таймаута джобы.
-      # sha256 читаем из artifacts.tsv; --max-time не даёт зависнуть.
+      # Бинарь берём через raw-прокси OpenArtifact, как остальные гейты:
+      # setup-trivy клонирует исходник с github.com, а прямой curl к релизу
+      # висел тут до таймаута джобы. sha256 пинится здесь же и сверяется после
+      # скачивания; --max-time не даёт зависнуть.
       - name: Cache trivy
         id: cache
         uses: actions/cache@v6
         with:
           path: ~/.local/trivy
-          key: trivy-0.75.0-mirror-${{ runner.os }}
+          key: trivy-0.75.0-openartifact-${{ runner.os }}
       - name: Install trivy
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          ver="0.75.0"
-          file="trivy_${ver}_Linux-64bit.tar.gz"
-          asset="trivy/${ver}/${file}"
-          url="http://rustfs.rustfs.svc.cluster.local/mirror/$asset"
-          expected="$(awk -v p="$asset" '$1==p{print $2}' apps/casa/rustfs/manifests/artifacts.tsv)"
-          mkdir -p "$HOME/.local/trivy" /tmp/trivy
-          curl -fsSL --max-time 60 --retry 5 --retry-delay 5 -o "/tmp/trivy/$file" "$url"
-          echo "$expected  /tmp/trivy/$file" | sha256sum -c -
-          tar -xzf "/tmp/trivy/$file" -C /tmp/trivy trivy
-          install -m 0755 "/tmp/trivy/trivy" "$HOME/.local/trivy/trivy"
+          version="0.75.0"
+          sha256="c6e65abddb348e25f10549df887045629cf28cc72453cd1c63acb717316b3f3f"
+          repository="http://openartifact.openartifact.svc.cluster.local:8080/repos/raw/raw-proxy-github"
+          release_path="aquasecurity/trivy/releases/download/v${version}"
+          archive="trivy_${version}_Linux-64bit.tar.gz"
+          workdir="/tmp/trivy"
+          archive_path="${workdir}/${archive}"
+
+          mkdir -p "$HOME/.local/trivy" "$workdir"
+          curl -fsSL --max-time 60 --retry 5 --retry-delay 5 --output "$archive_path" \
+            "${repository}/${release_path}/${archive}"
+          printf '%s  %s\n' "$sha256" "$archive_path" | sha256sum -c -
+          tar -xzf "$archive_path" -C "$workdir" trivy
+          install -m 0755 "$workdir/trivy" "$HOME/.local/trivy/trivy"
       # Report-only: exit-code 0, job на находках не падает — сначала смотрим
       # набор, гейт включается отдельным PR (issue #1072).
       # TRIVY_SKIP_CHECK_UPDATE берёт встроенный набор политик, без похода за

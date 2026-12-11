@@ -61,7 +61,7 @@ http://rustfs.rustfs.svc.cluster.local/mirror/<path>
 
 | Читает | Что тянет | Где |
 | --- | --- | --- |
-| CI homelab | kube-linter, tflint, kubeconform со схемами CR, trivy, bun, провайдеры Terraform | `.forgejo/workflows/*.yml` |
+| CI homelab | схемы kubeconform, Terraform с провайдерами | `.forgejo/workflows/*.yml` |
 | CI `cert-manager-webhook-dns01` | Go, Helm | его `.forgejo/workflows/go.yml`, `release.yml` |
 | CI `kubiform` | Go | его `.forgejo/workflows/go.yml` |
 
@@ -88,8 +88,9 @@ kubeconform он же собирает из git. Артефакты с изве�
 архивом на закреплённую ревизию. Гейт `manifests` работает офлайн и берёт их
 только оттуда; порядок обновления ревизии — в `RUNBOOK.md`.
 
-Зеркалом остаются и бинарники, и схемы Kubernetes: первое ради сверки sha256,
-второе ради привязки к версии кластера.
+Бинарники гейтов, у которых релиз опубликован на GitHub, отдаёт raw-прокси
+OpenArtifact (`apps/casa/openartifact`); в зеркале остаются схемы Kubernetes
+(привязка к версии кластера), Terraform с провайдерами, Go и Helm.
 
 Бакет `mirror` — код в `infra/casa/terraform/rustfs`: правка бакета
 в консоли будет перезаписана на следующем `terraform apply`, а CronJob

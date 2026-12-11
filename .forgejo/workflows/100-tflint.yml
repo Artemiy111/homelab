@@ -24,18 +24,22 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.local/bin
-          key: tflint-0.64.0-mirror-${{ runner.os }}
+          key: tflint-0.64.0-openartifact-${{ runner.os }}
       - name: Install tflint
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          asset="tflint/0.64.0/tflint_linux_amd64.zip"
-          url="http://rustfs.rustfs.svc.cluster.local/mirror/$asset"
-          expected="$(awk -v p="$asset" '$1==p{print $2}' apps/casa/rustfs/manifests/artifacts.tsv)"
+          version="0.64.0"
+          sha256="cca9d13e2e1d7a2c627af60ff899a3c9b74212899416aeb96ec764d2ef954537"
+          repository="http://openartifact.openartifact.svc.cluster.local:8080/repos/raw/raw-proxy-github"
+          release_path="terraform-linters/tflint/releases/download/v${version}"
+          archive="tflint_linux_amd64.zip"
+          archive_path="/tmp/${archive}"
+
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL -o /tmp/tflint.zip "$url"
-          echo "$expected  /tmp/tflint.zip" | sha256sum -c -
-          unzip -oq /tmp/tflint.zip -d /tmp
+          curl -fsSL --output "$archive_path" "${repository}/${release_path}/${archive}"
+          printf '%s  %s\n' "$sha256" "$archive_path" | sha256sum -c -
+          unzip -oq "$archive_path" -d /tmp
           install -m 0755 /tmp/tflint "$HOME/.local/bin/tflint"
       - name: Lint Terraform
         run: |

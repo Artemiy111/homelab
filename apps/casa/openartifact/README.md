@@ -9,7 +9,8 @@ Maven, Debian, RPM и другие) с hosted-, proxy- и group-репозито
 
 Единая точка для артефактов сборок и зеркал внешних реестров: один юнит вместо
 решения под каждый формат. npm-, Go- и OCI-прокси обслуживают установки и job-образы в CI, а raw-прокси GitHub —
-загрузку ShellCheck в CI. Остальные форматы переезжают по мере накопления
+бинарники гейтов: ShellCheck, actionlint, kubeconform, tflint, trivy,
+kube-linter, gitleaks, cosign и bun. Остальные форматы переезжают по мере накопления
 опыта эксплуатации.
 
 ## Репозитории
@@ -19,7 +20,7 @@ Maven, Debian, RPM и другие) с hosted-, proxy- и group-репозито
 | `go-proxy` | Go proxy | кэш Go-модулей; клиентский URL `https://openartifact.biplane.casa/repos/go-proxy`, из кластера — `http://openartifact.openartifact.svc.cluster.local:8080/repos/go-proxy` |
 | `npm-proxy` | proxy | кэш `registry.npmjs.org`; клиентский URL `https://openartifact.biplane.casa/repos/npm-proxy/`, из кластера — `http://openartifact.openartifact.svc.cluster.local:8080/repos/npm-proxy/` |
 | `oci-proxy` | Docker group | OCI-образы для Forgejo Runner; участники: `oci-proxy-ghrc` (GHCR), `oci-proxy-dockerhub` (Docker Hub); анонимное чтение через HTTPS |
-| `raw-proxy-github` | raw proxy | загрузка файлов GitHub Releases, включая ShellCheck для CI |
+| `raw-proxy-github` | raw proxy | бинарники гейтов CI из GitHub Releases; Go, Helm, схемы kubeconform и Terraform остаются в зеркале RustFS |
 
 Для проверки контрольных сумм через тот же прокси `GOSUMDB` задаётся как
 `sum.golang.org <URL-прокси>/sumdb/sum.golang.org`. Для приватных модулей

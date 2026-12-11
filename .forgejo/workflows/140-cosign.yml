@@ -15,12 +15,11 @@ jobs:
       - name: Install cosign
         run: |
           set -euo pipefail
-          asset='cosign/3.1.6/cosign-linux-amd64'
-          expected="$(awk -v p="$asset" '$1 == p {print $2}' apps/casa/rustfs/manifests/artifacts.tsv)"
-          test -n "$expected"
+          sha256="318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6"
+          url="http://openartifact.openartifact.svc.cluster.local:8080/repos/raw/raw-proxy-github/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64"
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL --max-time 120 --retry 3 -o "$HOME/.local/bin/cosign" "http://rustfs.rustfs.svc.cluster.local/mirror/$asset"
-          echo "$expected  $HOME/.local/bin/cosign" | sha256sum -c -
+          curl -fsSL --max-time 120 --retry 3 -o "$HOME/.local/bin/cosign" "$url"
+          printf '%s  %s\n' "$sha256" "$HOME/.local/bin/cosign" | sha256sum -c -
           chmod 0755 "$HOME/.local/bin/cosign"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Verify upstream signatures
