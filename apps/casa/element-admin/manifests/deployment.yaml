@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: element-admin
-          image: "oci.element.io/element-admin:0.1.20@sha256:76b1273e2e321f733acff62d3126ce514498c47c768acace7f0949f89dccb032"
+          image: "oci.element.io/element-admin:0.1.21@sha256:7c28db576c6182e75a92eee96c74727793a97f2e24647380127d2f3e699e50ab"
           imagePullPolicy: IfNotPresent
           env:
             - name: SERVER_NAME
