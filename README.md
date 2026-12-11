@@ -4,7 +4,7 @@
 
 <h1 align="center">Homelab</h1>
 
-**A home Kubernetes platform run like production: sixty services, one operator, no manual deploys.**
+**A home Kubernetes platform run like production: fifty-nine services, one operator, no manual deploys.**
 Photos and media, files, mail, chat and video calls, identity, Git with CI, secrets and monitoring run on
 a single-node k0s cluster. Every change reaches it through Git and Argo CD, with the same checks a
 product team applies before release.
@@ -50,7 +50,8 @@ Every number above is computed from git and checked by a CI gate, so it cannot d
   Paperless, Home Assistant, Open WebUI
 
 Each unit has a README and a RUNBOOK under [`apps/casa/`](apps/casa/) and
-[`platform/casa/`](platform/casa/).
+[`platform/casa/`](platform/casa/). What was taken out of service lives in
+[`archive/`](archive/) and is not deployed ([ADR 0018](docs/adr/0018-archive.md)).
 
 ## Known gaps
 

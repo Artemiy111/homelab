@@ -86,8 +86,9 @@ split-DNS записи, которые в admin console приходилось �
 `acl.tf` описывает файл политики tailnet целиком (`tailscale_acl`). Провайдер
 проверяет политику при `plan`, поэтому синтаксическая ошибка видна до `apply`.
 
-- `tag:k8s` объявлен и принадлежит `autogroup:admin`: под этим тегом узлы
-  кластера `yc` подключаются к tailnet (`infra/yc/ansible/tailscale.yml`);
+- `tag:k8s` объявлен и принадлежит `autogroup:admin`: под ним узлы
+  подключаются к tailnet (`archive/yc/infra/ansible/tailscale.yml`), но таких
+  узлов нет — кластер `yc` выведен;
 - `tag:k8s-operator` убран: он остался от Kubernetes-оператора, который ставили и
   откатили (`docs/troubleshoot/tailscale-k8s-ingress-access.md`), и через него же
   был объявлен владелец `tag:k8s`;

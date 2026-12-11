@@ -52,7 +52,7 @@ read -rs AWS_SECRET_ACCESS_KEY && echo; export AWS_SECRET_ACCESS_KEY
 `init` команды падают с «Backend initialization required» — это ожидаемо, а не
 поломка.
 
-`infra/yc/terraform` в этом бакете не лежит: его state не должен зависеть от
+`archive/yc/infra/terraform` в этом бакете не лежит: его state не должен зависеть от
 кластера, который может быть пересобран (bootstrap-порядок), поэтому там state
 локальный.
 

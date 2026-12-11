@@ -136,23 +136,7 @@ workspace {
                 tags "mirror"
             }
 
-            ats = softwareSystem "ATS" "HTTP-кэш для релизов GitHub и бинарей CI" {
-                tags "mirror"
-            }
-
-            athens = softwareSystem "Athens" "Go-прокси для модулей (goproxy.example.com)" {
-                tags "mirror"
-            }
-
-            verdaccio = softwareSystem "Verdaccio" "npm-прокси (verdaccio.example.com)" {
-                tags "mirror"
-            }
-
             openartifact = softwareSystem "OpenArtifact" "артефакт-репозиторий (openartifact.biplane.casa)" {
-                tags "mirror"
-            }
-
-            zot = softwareSystem "Zot" "OCI-реестр образов (zot.example.com)" {
                 tags "mirror"
             }
         }
@@ -338,10 +322,7 @@ workspace {
 
         oauth2proxy -> zitadel "проверяет сессию OIDC" "OIDC"
         forgejo -> rustfs "CI тянет бинари и образы" "S3"
-        forgejo -> ats "CI тянет GitHub-релизы через кэш" "HTTP"
-        forgejo -> athens "CI тянет Go-модули" "Go proxy"
         forgejo -> openartifact "CI тянет npm-пакеты" "npm"
-        forgejo -> zot "CI тянет образы" "OCI"
         petrinets -> glitchtip "отправляет клиентские ошибки (DSN из HTML)" "HTTPS"
 
         traefik -> letsencrypt "получает сертификаты (ACME DNS-01)" "ACME DNS-01"

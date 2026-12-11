@@ -20,7 +20,7 @@ global/tailscale/terraform.tfstate
 
 ## Что здесь не лежит
 
-`infra/yc/terraform` в этот бакет не входит: state Yandex Cloud не должен
+`archive/yc/infra/terraform` в этот бакет не входит: state Yandex Cloud не должен
 зависеть от кластера casa, поэтому остаётся локальным. Правило то же, что и для
 выбора места: ресурс, без которого не восстановить сам источник state, кладётся
 вне его.

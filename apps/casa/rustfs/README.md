@@ -65,9 +65,8 @@ http://rustfs.rustfs.svc.cluster.local/mirror/<path>
 | CI `cert-manager-webhook-dns01` | Go, Helm | его `.forgejo/workflows/go.yml`, `release.yml` |
 | CI `kubiform` | Go | его `.forgejo/workflows/go.yml` |
 
-Модули Go этих сборок идут не через зеркало, а через Athens
-(`http://athens.athens.svc.cluster.local`, `apps/casa/athens`) — у него
-свой pull-through кэш.
+Модули Go этих сборок в зеркало не попадают: `GOPROXY` в пайплайнах не задан, и
+`go` тянет их напрямую из `proxy.golang.org`.
 
 Правило без `matches` должно оставаться **последним** в списке: Gateway API
 неявный, приоритет отдаёт более специфичным правилам (заголовок `Authorization`,
@@ -162,7 +161,7 @@ merge. Бакет append-only, поэтому старые версии оста
 заменить его отдельной учётной записью с правом только на чтение.
 
 Lock-файлы ищутся во всём дереве репозитория, а не в одном каталоге:
-Terraform-рутов несколько (`infra/casa`, `infra/global`, `infra/yc`), и
+Terraform-рутов несколько (`infra/casa`, `infra/global`), и
 пропущенный рут — это пакет провайдера, которого в зеркале не будет, а
 обнаружится это на `terraform init` в CI.
 

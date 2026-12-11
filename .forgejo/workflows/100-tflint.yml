@@ -6,7 +6,6 @@ on:
     paths: &paths
       - "infra/casa/terraform/**"
       - "infra/global/terraform/**"
-      - "infra/yc/terraform/**"
       - ".tflint.hcl"
       - "scripts/terraform-validate.sh"
       - ".forgejo/workflows/100-tflint.yml"
@@ -43,7 +42,7 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
           tflint --version
-          for dir in infra/casa/terraform infra/global/terraform infra/yc/terraform; do
+          for dir in infra/casa/terraform infra/global/terraform; do
             tflint --recursive --no-color \
               --chdir="$dir" \
               --config="$(pwd)/.tflint.hcl"
@@ -76,7 +75,7 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
           terraform version
-          terraform fmt -check -diff -no-color -recursive infra/casa/terraform infra/global/terraform infra/yc/terraform
+          terraform fmt -check -diff -no-color -recursive infra/casa/terraform infra/global/terraform
   terraform-validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15

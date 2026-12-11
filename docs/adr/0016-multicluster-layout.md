@@ -8,10 +8,11 @@ status: accepted
 [0001](0001-namespace-ownership.md), документация — в [0012](0012-unit-docs.md).
 
 Раскладка рассчитана на `casa` (k0s, Argo CD), возможный тестовый кластер
-`talos` и `yc` (Yandex Managed Kubernetes). Наличие каталога не подтверждает,
-что кластер работает. Наборы
-приложений у них пересекаются слабо: в `yc` появляются сервисы, которых нет
-больше нигде, а в `casa` не будет большинства сервисов `yc`. Конечный движок —
+`talos` и `yc` (Yandex Managed Kubernetes), который выведен из эксплуатации и
+лежит целиком в [`archive/yc/`](../../archive/yc/) ([0018](0018-archive.md)).
+Наличие каталога не подтверждает, что кластер работает. Наборы приложений у
+кластеров пересекаются слабо: у `yc` были сервисы, которых нет больше нигде, а в
+`casa` нет большинства сервисов `yc`. Конечный движок —
 Flux; Argo на `casa` — временный жилец.
 
 ## Инварианты
@@ -50,24 +51,24 @@ homelab/
 │   │   ├── flux-system/         # появится, когда casa переедет на Flux
 │   │   └── values/              # специфика стенда
 │   ├── talos/                   # Flux
-│   └── yc/                      # Flux
 │
 ├── platform/                    # payload платформы, движок-агностик
 │   ├── casa/
-│   ├── talos/
-│   └── yc/
+│   └── talos/
 │
 ├── apps/                        # payload приложений, движок-агностик
 │   ├── base/                    # только приложения, живущие на 2+ кластерах
 │   ├── casa/
-│   ├── talos/
-│   └── yc/
+│   └── talos/
 │
 ├── infra/                       # вне кластера: по кластерам и на аккаунт
 │   ├── casa/{ansible,host,dotfiles,terraform}
 │   ├── talos/{terraform,machine-config}
-│   ├── yc/terraform
 │   └── global/terraform         # аккаунт: tailnet и его ACL
+│
+├── archive/                     # выведенное из эксплуатации, вне деплоя и CI
+│   ├── casa/                    # кэш-юниты, заменённые openartifact
+│   └── yc/{clusters,apps,platform,infra}
 │
 ├── docs/  scripts/  packages/  .forgejo/  .github/
 └── GLOSSARY.md  README.md  AGENTS.md
@@ -91,7 +92,7 @@ homelab/
 
 Почему не строковая подстановка Flux (`postBuild.substituteFrom`): она лезет во
 все манифесты кластера, включая встроенные конфиги со знаком `$`
-(`apps/ats/manifests/config/run.sh`, `*.toml`), и калечит их. Первый пункт
+(`archive/casa/ats/manifests/config/run.sh`, `*.toml`), и калечит их. Первый пункт
 закрывает то, ради чего подстановка была бы нужна.
 
 ## Отложенное решение: литералы не выносятся сейчас

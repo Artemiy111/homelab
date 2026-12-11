@@ -18,14 +18,14 @@
 
 ### Фактические требования
 
-[Текущий ATS](../../../apps/casa/ats/README.md) — обратный прокси для файлов CI:
+[Бывший ATS](../../../archive/casa/ats/README.md) — обратный прокси для файлов CI:
 восемь префиксов ведут к GitHub, raw GitHub, Go, Rust, Helm, Apache, Docker и
 Tailscale. Он проверяет сертификат upstream, проходит до трёх редиректов,
 задаёт TTL 30 или 90 дней и хранит 4 GB на PVC 5 GiB. `PURGE` инвалидирует
 весь origin и защищён секретом. В workflow найдены прямые запросы через ATS
 для ShellCheck; фактическая интенсивность и использование остальных маршрутов
-по одному репозиторию неизвестны. См. также [правила маршрутизации](../../../apps/casa/ats/manifests/config/remap.config)
-и [политику кэша](../../../apps/casa/ats/manifests/config/cache.config).
+по одному репозиторию неизвестны. См. также [правила маршрутизации](../../../archive/casa/ats/manifests/config/remap.config)
+и [политику кэша](../../../archive/casa/ats/manifests/config/cache.config).
 
 Критерий замены — вернуть и закэшировать **конечный файл** GitHub Release,
 а не просто вернуть клиенту 302 с короткоживущим адресом CDN. Важны также

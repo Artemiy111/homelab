@@ -24,8 +24,8 @@ Netdata скрейпится только за метриками хоста и 
 Оператор управляет vmagent через `VMAgent` и собирает его конфигурацию из
 ресурсов скрейпа с меткой `monitoring: enabled`. `VMServiceScrape` выбираются
 во всех namespace; остальные типы скрейпов — в namespace `monitoring`. Через `VMServiceScrape`
-собираются `kube-state-metrics`, `victoriametrics`, `oauth2-proxy`, `athens`,
-`zot`, `vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`,
+собираются `kube-state-metrics`, `victoriametrics`, `oauth2-proxy`,
+`vmagent`, `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`,
 `technitium`, `dawarich`, `stalwart` и `navidrome`; Service обнаруживается по
 меткам, а метрики забираются с его endpoints. У `local-ai`, `home-assistant`,
 `uptime-kuma`, `technitium`, `dawarich`, `stalwart` и `navidrome` метка `app`

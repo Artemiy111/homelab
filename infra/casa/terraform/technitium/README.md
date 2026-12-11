@@ -105,7 +105,7 @@ terraform import 'technitium_record.delegation["yc.clusters/ns1.yandexcloud.net"
 
 Имя подзоны может быть многоуровневым; промежуточная зона при этом не нужна.
 Серверы имён для подзоны `yc.clusters.<домен>` берутся из вывода
-`dns_delegation_ns` модуля `infra/yc/terraform/cluster`. Записи одного имени
+`dns_delegation_ns` модуля `archive/yc/infra/terraform/cluster`. Записи одного имени
 живут в одном RRset, поэтому у них `overwrite = false`: с `true` вторая запись
 затирала бы первую.
 

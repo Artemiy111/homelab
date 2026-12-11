@@ -3,9 +3,6 @@
 Gatus — основной декларативный монитор доступности homelab.
 URL: `https://uptime.example.com/`.
 
-Публичный вход по тому же имени идёт через облако: адрес `yc` → форвардер
-`apps/yc/casa-edge`; дома и в tailnet — напрямую в тот же Traefik.
-
 ## Хранилище
 
 История проверок — PostgreSQL в общем кластере CNPG `shared` (namespace

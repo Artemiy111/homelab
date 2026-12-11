@@ -10,7 +10,6 @@ spec:
   allowedNamespaces:
     - 3x-ui
     - argocd
-    - ats
     - authentik
     - beszel
     - cert-manager

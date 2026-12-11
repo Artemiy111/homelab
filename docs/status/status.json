@@ -1,26 +1,26 @@
 {
   "schema": 1,
   "source": "scripts/status-badges.sh",
-  "services": 63,
-  "manifests": 714,
+  "services": 59,
+  "manifests": 684,
   "images": {
-    "pinned": 111,
-    "total": 111,
+    "pinned": 106,
+    "total": 106,
     "percent": 100,
     "exceptions": []
   },
   "network_policy": {
-    "objects": 171,
-    "namespaces": 67,
-    "namespaces_total": 69,
-    "percent": 97,
+    "objects": 163,
+    "namespaces": 63,
+    "namespaces_total": 65,
+    "percent": 96,
     "exceptions": ["default", "gitlab"]
   },
   "secrets": {
-    "vault_static_secret": 103
+    "vault_static_secret": 102
   },
   "docs": {
-    "adr": 14,
+    "adr": 15,
     "postmortems": 18,
     "research": 57
   }
