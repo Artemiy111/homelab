@@ -170,10 +170,6 @@ workspace {
                 tags "apps"
             }
 
-            mermaid = softwareSystem "Mermaid Live Editor" "Редактор Mermaid-диаграмм в браузере (mermaid.example.com)" {
-                tags "apps"
-            }
-
             petrinets = softwareSystem "Petri Nets" "Симулятор временных сетей Петри в браузере, собственное приложение (petri-nets.example.com)" {
                 tags "apps"
             }
@@ -258,9 +254,6 @@ workspace {
             tags "http"
         }
         traefik -> homeassistant "маршрутизирует Host(ha.*)" "HTTPS" {
-            tags "http"
-        }
-        traefik -> mermaid "маршрутизирует Host(mermaid.*)" "HTTPS" {
             tags "http"
         }
         traefik -> petrinets "маршрутизирует Host(petri-nets.*)" "HTTPS" {

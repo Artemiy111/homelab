@@ -87,10 +87,6 @@
         icon: mdi-heart-pulse
         href: https://uptime.{{HOMEPAGE_VAR_DOMAIN}}/
         description: Декларативный status page
-    - Mermaid Live Editor:
-        icon: mdi-chart-sankey
-        href: https://mermaid.{{HOMEPAGE_VAR_DOMAIN}}/
-        description: Редактор диаграмм
     - Petri Nets:
         icon: mdi-transit-connection-variant
         href: https://petri-nets.{{HOMEPAGE_VAR_DOMAIN}}/

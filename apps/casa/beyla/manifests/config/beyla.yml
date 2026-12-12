@@ -69,7 +69,6 @@ discovery:
     - k8s_namespace: home-assistant
     - k8s_namespace: talk-hpb
     - k8s_namespace: pdf
-    - k8s_namespace: mermaid-live-editor
     - k8s_namespace: structurizr
     - k8s_namespace: homepage
     - k8s_namespace: oauth2-proxy

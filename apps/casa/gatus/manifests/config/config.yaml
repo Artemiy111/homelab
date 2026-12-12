@@ -151,14 +151,6 @@ endpoints:
       - "[BODY].database == ok"
     alerts: *alerts-all
 
-  - name: Mermaid Live Editor
-    group: Applications
-    url: https://mermaid.${DOMAIN}/
-    interval: 60s
-    client: *https-client
-    conditions: *https-ok
-    alerts: *alerts-all
-
   - name: Petri Nets
     group: Applications
     url: https://petri-nets.${DOMAIN}/

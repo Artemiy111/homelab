@@ -1,18 +1,18 @@
 {
   "schema": 1,
   "source": "scripts/status-badges.sh",
-  "services": 57,
-  "manifests": 662,
+  "services": 56,
+  "manifests": 656,
   "images": {
-    "pinned": 103,
-    "total": 103,
+    "pinned": 102,
+    "total": 102,
     "percent": 100,
     "exceptions": []
   },
   "network_policy": {
-    "objects": 159,
-    "namespaces": 61,
-    "namespaces_total": 63,
+    "objects": 157,
+    "namespaces": 60,
+    "namespaces_total": 62,
     "percent": 96,
     "exceptions": ["default", "gitlab"]
   },

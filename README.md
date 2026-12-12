@@ -4,7 +4,7 @@
 
 <h1 align="center">Homelab</h1>
 
-**A home Kubernetes platform run like production: fifty-seven services, one operator, no manual deploys.**
+**A home Kubernetes platform run like production: fifty-six services, one operator, no manual deploys.**
 Photos and media, files, mail, chat and video calls, identity, Git with CI, secrets and monitoring run on
 a single-node k0s cluster. Every change reaches it through Git and Argo CD, with the same checks a
 product team applies before release.

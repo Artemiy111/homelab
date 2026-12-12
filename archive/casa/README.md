@@ -18,6 +18,7 @@ GitHub и бинарей CI), `athens` (Go-модули), `verdaccio` (npm), `zo
 
 - `beszel` — метрики хоста и Docker-контейнеров; данные на PVC и сокет удалены.
 - `lute` — чтение и изучение иностранных языков; данные на PVC удалены.
+- `mermaid-live-editor` — редактор Mermaid-диаграмм в браузере; данных не было.
 
 Внутри — README, RUNBOOK и `manifests/` каждого юнита; `athens` и `zot` несли
 ещё `scrape/` для VictoriaMetrics. Ничего из этого не деплоится.
