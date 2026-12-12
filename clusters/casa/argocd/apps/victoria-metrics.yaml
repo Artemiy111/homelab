@@ -11,36 +11,6 @@ spec:
     - repoURL: https://github.com/Artemiy111/homelab.git
       targetRevision: main
       path: apps/casa/victoria-metrics/manifests
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: platform/casa/kube-state-metrics/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/oauth2-proxy/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/local-ai/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/home-assistant/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/uptime-kuma/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/forgejo/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/technitium/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/dawarich/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/mailserver/scrape
-    - repoURL: https://github.com/Artemiy111/homelab.git
-      targetRevision: main
-      path: apps/casa/navidrome/scrape
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring

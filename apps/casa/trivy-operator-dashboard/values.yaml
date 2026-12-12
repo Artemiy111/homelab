@@ -20,6 +20,10 @@ image:
 
 # По умолчанию приложение раз в несколько часов ходит на GitHub за версией.
 # Версия зафиксирована дайджестом, обновление ручное — запрос не нужен.
+openTelemetry:
+  enabled: true
+  prometheusExporterPort: 8901
+
 gitHub:
   serverCheckForUpdates: false
 

@@ -681,7 +681,7 @@ argocd app diff kube-state-metrics
 
 `syncPolicy` автоматический (prune + selfHeal): Argo приводит кластер к
 состоянию чарта. Сбор метрик объявлен через `VMServiceScrape` в
-`platform/casa/kube-state-metrics/scrape/`.
+`platform/casa/kube-state-metrics/manifests/`.
 
 ## Адопция существующего Helm-релиза
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "scripts/status-badges.sh",
   "services": 56,
-  "manifests": 656,
+  "manifests": 670,
   "images": {
     "pinned": 102,
     "total": 102,
@@ -10,14 +10,14 @@
     "exceptions": []
   },
   "network_policy": {
-    "objects": 157,
+    "objects": 158,
     "namespaces": 60,
     "namespaces_total": 62,
     "percent": 96,
     "exceptions": ["default", "gitlab"]
   },
   "secrets": {
-    "vault_static_secret": 101
+    "vault_static_secret": 96
   },
   "docs": {
     "adr": 15,

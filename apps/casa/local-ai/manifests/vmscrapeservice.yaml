@@ -1,20 +1,21 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: forgejo
-  namespace: monitoring
+  name: local-ai
+  namespace: local-ai
   labels:
     monitoring: enabled
 spec:
   namespaceSelector:
-    matchNames: [forgejo]
-  jobLabel: app
+    matchNames: [local-ai]
   selector:
     matchLabels:
-      app: forgejo
+      app: local-ai
   endpoints:
     - port: http
       authorization:
         credentials:
-          name: vmagent-forgejo
-          key: FORGEJO_METRICS_TOKEN
+          name: vmagent-local-ai
+          key: LOCALAI_API_KEY
+      vm_scrape_params:
+        disable_compression: true

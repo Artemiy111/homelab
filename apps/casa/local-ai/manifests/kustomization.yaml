@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: local-ai
 resources:
+  - vmscrapeservice.yaml
   - homelab-config.yaml
   - deployment.yaml
   - namespace.yaml
@@ -12,3 +13,4 @@ resources:
   - service.yaml
   - vaultauth.yaml
   - vaultstaticsecret.yaml
+  - vaultstaticsecret-scrape.yaml

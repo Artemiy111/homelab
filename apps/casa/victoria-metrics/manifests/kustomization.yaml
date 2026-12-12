@@ -4,7 +4,6 @@ namespace: monitoring
 resources:
   - vaultauth.yaml
   - route.yaml
-  - vaultstaticsecret.yaml
   - vmsingle.yaml
   - victoriametrics.service.yaml
   - vmagent-rbac.yaml
@@ -14,5 +13,4 @@ resources:
   - vmnodescrape.yaml
   - vmpodscrape.yaml
   - vmstaticscrape.yaml
-  - scrape-basic-auth-users.secret.yaml
   - vmdata.pvc.yaml

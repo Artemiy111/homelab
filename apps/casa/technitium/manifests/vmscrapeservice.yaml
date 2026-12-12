@@ -1,21 +1,20 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: local-ai
-  namespace: monitoring
+  name: technitium
+  namespace: technitium
   labels:
     monitoring: enabled
 spec:
   namespaceSelector:
-    matchNames: [local-ai]
+    matchNames: [technitium]
   selector:
     matchLabels:
-      app: local-ai
+      app: technitium
   endpoints:
     - port: http
+      path: /api/dashboard/metrics/text
       authorization:
         credentials:
-          name: vmagent-local-ai
-          key: LOCALAI_API_KEY
-      vm_scrape_params:
-        disable_compression: true
+          name: technitium-metrics
+          key: TECHNITIUM_METRICS_TOKEN

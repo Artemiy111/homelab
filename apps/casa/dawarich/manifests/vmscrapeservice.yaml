@@ -2,7 +2,7 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: dawarich
-  namespace: monitoring
+  namespace: dawarich
   labels:
     monitoring: enabled
 spec:
@@ -18,7 +18,7 @@ spec:
           name: vmagent-scrape-users
           key: dawarich
         password:
-          name: vmagent-dawarich
+          name: dawarich-metrics
           key: DAWARICH_METRICS_PASSWORD
       vm_scrape_params:
         headers:

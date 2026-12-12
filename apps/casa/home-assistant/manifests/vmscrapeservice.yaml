@@ -1,20 +1,21 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: technitium
-  namespace: monitoring
+  name: home-assistant
+  namespace: home-assistant
   labels:
     monitoring: enabled
 spec:
   namespaceSelector:
-    matchNames: [technitium]
+    matchNames: [home-assistant]
+  discoveryRole: service
   selector:
     matchLabels:
-      app: technitium
+      app: home-assistant
   endpoints:
     - port: http
-      path: /api/dashboard/metrics/text
+      path: /api/prometheus
       authorization:
         credentials:
-          name: vmagent-technitium
-          key: TECHNITIUM_METRICS_TOKEN
+          name: vmagent-home-assistant
+          key: HOME_ASSISTANT_TOKEN

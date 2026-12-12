@@ -2,7 +2,7 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: stalwart
-  namespace: monitoring
+  namespace: mailserver
   labels:
     monitoring: enabled
 spec:
@@ -19,7 +19,7 @@ spec:
           name: vmagent-scrape-users
           key: stalwart
         password:
-          name: vmagent-mailserver
+          name: mailserver-metrics
           key: STALWART_METRICS_PASSWORD
       relabelConfigs:
         - target_label: job

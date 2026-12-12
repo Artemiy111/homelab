@@ -2,7 +2,7 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
   name: navidrome
-  namespace: monitoring
+  namespace: navidrome
   labels:
     monitoring: enabled
 spec:
@@ -15,8 +15,8 @@ spec:
     - port: http
       basicAuth:
         username:
-          name: vmagent-navidrome
+          name: navidrome-metrics
           key: username
         password:
-          name: vmagent-navidrome
+          name: navidrome-metrics
           key: password

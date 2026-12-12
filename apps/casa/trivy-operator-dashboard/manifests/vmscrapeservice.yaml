@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: trivy-operator-dashboard
+  namespace: trivy-operator-dashboard
+  labels:
+    monitoring: enabled
+spec:
+  namespaceSelector:
+    matchNames: [trivy-operator-dashboard]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: trivy-operator-dashboard
+      app.kubernetes.io/instance: trivy-operator-dashboard
+  endpoints:
+    - port: metrics

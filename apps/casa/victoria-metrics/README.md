@@ -75,7 +75,11 @@ Retention, порог свободного места и размер тома �
 
 ## Креды целей
 
-`VaultStaticSecret` в неймспейсе `monitoring`, по одному на путь
+`VMServiceScrape` приложений лежит рядом с их манифестами и применяется
+собственным Argo CD Application в неймспейсе приложения. Secret-ссылки
+разрешаются в неймспейсе scrape-объекта. `VaultStaticSecret` для отдельно
+поставляемых scrape-кредов живёт рядом с scrape, `vaultAuthRef` —
+`monitoring/vso-vmagent`. По одному `VaultStaticSecret` на путь
 `kv/<владелец>/@monitoring/<кред>`. Владельцы: `uptime-kuma`, `dawarich`,
 `forgejo`, `technitium`, `mailserver`, `local-ai`, `home-assistant`,
 `navidrome`. Источник правды — Vault; в кластере каждый кред лежит в своём
