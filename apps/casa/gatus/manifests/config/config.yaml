@@ -117,14 +117,6 @@ endpoints:
     conditions: *https-ok
     alerts: *alerts-all
 
-  - name: Beszel
-    group: Monitoring
-    url: https://beszel.${DOMAIN}/api/health
-    interval: 60s
-    client: *https-client
-    conditions: *https-ok
-    alerts: *alerts-all
-
   - name: VictoriaMetrics
     group: Monitoring
     # TSDB и vmagent наружу не публикуются, проверяем напрямую; /health отдаёт
@@ -288,14 +280,6 @@ endpoints:
     client: *docker-client
     conditions:
       - "[STATUS] == 200"
-    alerts: *alerts-all
-
-  - name: Lute
-    group: Applications
-    url: https://lute.${DOMAIN}/
-    interval: 60s
-    client: *https-client
-    conditions: *https-ok
     alerts: *alerts-all
 
   - name: 3x-ui backend

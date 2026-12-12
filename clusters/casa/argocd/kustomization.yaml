@@ -11,7 +11,6 @@ resources:
   - apps/alloy-profiler.yaml
   - apps/alloy.yaml
   - apps/authentik.yaml
-  - apps/beszel.yaml
   - apps/beyla.yaml
   - apps/code-server.yaml
   - apps/dawarich.yaml
@@ -31,7 +30,6 @@ resources:
   - apps/linkwarden.yaml
   - apps/local-ai.yaml
   - apps/loki.yaml
-  - apps/lute.yaml
   - apps/mailserver.yaml
   - apps/mas.yaml
   - apps/mermaid-live-editor.yaml

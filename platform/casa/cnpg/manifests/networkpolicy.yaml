@@ -6,7 +6,7 @@
 # glitchtip, postgres (pgweb), authentik, sure, nextcloud, open-webui,
 # gatus, grafana (под gatus/grafana из общего namespace monitoring), element
 # (synapse), mas, linkwarden и openartifact.
-# Egress не ограничивается — см. комментарий в apps/casa/lute/manifests/networkpolicy.yaml.
+# Egress сознательно не ограничивается: политика закрывает только ingress.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

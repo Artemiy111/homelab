@@ -108,15 +108,6 @@ locals {
       accepted_status_codes = ["200"]
     }
 
-    "beszel" = {
-      name                  = "Beszel"
-      group                 = "monitoring"
-      kind                  = "http"
-      description           = "Публичный health endpoint Beszel Hub через локальный DNS, TLS и Traefik."
-      url                   = "https://beszel.${var.domain}/api/health"
-      accepted_status_codes = ["200"]
-    }
-
     "victoria-metrics" = {
       name                  = "VictoriaMetrics"
       group                 = "monitoring"
@@ -297,15 +288,6 @@ locals {
       kind                  = "http"
       description           = "Backend Structurizr в кластере; публичный маршрут закрыт forward auth."
       url                   = "http://structurizr.structurizr.svc.cluster.local/"
-      accepted_status_codes = ["200"]
-    }
-
-    "lute" = {
-      name                  = "Lute"
-      group                 = "applications"
-      kind                  = "http"
-      description           = "Пользовательский HTTPS-маршрут Lute через локальный DNS, TLS и Traefik."
-      url                   = "https://lute.${var.domain}/"
       accepted_status_codes = ["200"]
     }
 

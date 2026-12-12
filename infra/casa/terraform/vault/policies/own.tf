@@ -10,15 +10,6 @@ resource "vault_policy" "app_3x_ui" {
   EOT
 }
 
-resource "vault_policy" "app_beszel" {
-  name = "app/beszel"
-
-  policy = <<-EOT
-    path "kv/data/beszel/agent"      { capabilities = ["read"] }
-    path "kv/metadata/beszel/agent"  { capabilities = ["read", "list"] }
-  EOT
-}
-
 resource "vault_policy" "app_home_assistant" {
   name = "app/home-assistant"
 

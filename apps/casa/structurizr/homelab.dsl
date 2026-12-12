@@ -71,10 +71,6 @@ workspace {
                 tags "monitoring"
             }
 
-            beszel = softwareSystem "Beszel" "Метрики хоста и Docker-контейнеров (beszel.example.com)" {
-                tags "monitoring"
-            }
-
             victoriametrics = softwareSystem "VictoriaMetrics" "Долговременное хранилище метрик (vm.example.com)" {
                 tags "monitoring"
             }
@@ -174,10 +170,6 @@ workspace {
                 tags "apps"
             }
 
-            lute = softwareSystem "Lute" "Приложение для чтения и изучения языков (lute.example.com)" {
-                tags "apps"
-            }
-
             mermaid = softwareSystem "Mermaid Live Editor" "Редактор Mermaid-диаграмм в браузере (mermaid.example.com)" {
                 tags "apps"
             }
@@ -237,9 +229,6 @@ workspace {
         traefik -> gatus "маршрутизирует Host(uptime.*)" "HTTPS" {
             tags "http"
         }
-        traefik -> beszel "маршрутизирует Host(beszel.*)" "HTTPS" {
-            tags "http"
-        }
         traefik -> zitadel "аутентифицирует через OIDC" "OIDC"
         traefik -> xui "маршрутизирует Host(xui.*)" "HTTPS" {
             tags "http"
@@ -269,9 +258,6 @@ workspace {
             tags "http"
         }
         traefik -> homeassistant "маршрутизирует Host(ha.*)" "HTTPS" {
-            tags "http"
-        }
-        traefik -> lute "маршрутизирует Host(lute.*)" "HTTPS" {
             tags "http"
         }
         traefik -> mermaid "маршрутизирует Host(mermaid.*)" "HTTPS" {
@@ -332,7 +318,6 @@ workspace {
         tailscale -> tailscaleSaaS "координация tailnet (WireGuard)" "WireGuard"
 
         dockerEngine -> traefik "docker.sock (ro) — discovery сервисов" "docker.sock (ro)"
-        dockerEngine -> beszel "docker.sock (ro) — метрики контейнеров" "docker.sock (ro)"
 
         jellyfin -> mediaLibrary "читает /storage/media" "host bind mount"
         navidrome -> mediaLibrary "читает /storage/media/music" "host bind mount"

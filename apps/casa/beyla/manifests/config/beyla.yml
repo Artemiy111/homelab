@@ -67,9 +67,7 @@ discovery:
     - k8s_namespace: uptime-kuma
     - k8s_namespace: code-server
     - k8s_namespace: home-assistant
-    - k8s_namespace: beszel
     - k8s_namespace: talk-hpb
-    - k8s_namespace: lute
     - k8s_namespace: pdf
     - k8s_namespace: mermaid-live-editor
     - k8s_namespace: structurizr

@@ -11,10 +11,6 @@
         icon: mdi-monitor-eye
         href: https://kuma.{{HOMEPAGE_VAR_DOMAIN}}/
         description: Мониторинг доступности
-    - Beszel:
-        icon: mdi-chart-line
-        href: https://beszel.{{HOMEPAGE_VAR_DOMAIN}}/
-        description: Метрики хоста и контейнеров
     - 3x-ui:
         icon: mdi-vpn
         href: https://xui.{{HOMEPAGE_VAR_DOMAIN}}/
@@ -85,10 +81,6 @@
         icon: mdi-music-box
         href: https://music.{{HOMEPAGE_VAR_DOMAIN}}/
         description: Музыкальная библиотека
-    - Lute:
-        icon: mdi-book-open-page-variant
-        href: https://lute.{{HOMEPAGE_VAR_DOMAIN}}/
-        description: Изучение языков с чтением
 
 - Инструменты:
     - Gatus:

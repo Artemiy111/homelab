@@ -122,7 +122,7 @@ untracked-файл (`*.tfstate` в `.gitignore`), в публичное зерк
 instance feature.
 
 Проекция `apps7_oidc_configs.login_version` для v2 API не показательна: у
-Oauth Proxy, Beszel, Immich и test в ней лежит `1`, но v2 API для них значения не
+Oauth Proxy, Immich и test в ней лежит `1`, но v2 API для них значения не
 возвращает. Почему они расходятся — не выяснено; на конфиг это не влияет, но
 выводить `login_version` из проекции нельзя.
 
