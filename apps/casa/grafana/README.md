@@ -102,7 +102,9 @@ API отвечала 403. У `UpdateDataSourceCommand` поля `editable` не�
 
 ## Дашборды
 
-Семь дашбордов описаны CR `GrafanaDashboard`, все в
+`HTTP: сервисы и latency` показывает p50, p90, p95 и p99 HTTP-запросов к backend Traefik, RPS и долю ответов 5xx. Для сравнения одного сервиса выберите namespace и Service. Это измерения на стороне Traefik; при отсутствии запросов доля ошибок и перцентили не определены. Имена backend сопоставляются с `kube_service_info` по составному ключу, поэтому совпадения склеенных имён namespace и Service неоднозначны.
+
+Дашборды описаны CR `GrafanaDashboard`, все в
 папке `homelab` (`GrafanaFolder`, та же CR — на неё ссылаются и правила
 алертинга). JSON лежит в `config/dashboards/`, собирается в ConfigMap
 `grafana-dashboards` и подтягивается оператором через `spec.configMapRef` — JSON
