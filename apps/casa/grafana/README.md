@@ -100,8 +100,41 @@ API отвечала 403. У `UpdateDataSourceCommand` поля `editable` не�
 ## Дашборды
 
 Дашборды описаны CR `GrafanaDashboard` в папке `homelab`. JSON хранится в
-`config/dashboards/`, собирается в ConfigMap и подтягивается оператором. Среди
-них — обзоры PostgreSQL, хранилища, логов и Trivy Operator.
+`config/dashboards/`, каждый файл собирается в свой ConfigMap
+`grafana-dashboard-<имя>`, CR ссылается на него через `configMapRef`.
+
+По одному ConfigMap на дашборд, а не один общий, по двум причинам: сумма JSON —
+2001967 Б, в один объект это не влезает (лимит etcd на объект — 1 МиБ), и правка
+одного дашборда перестаёт менять `checksum/secrets`, а с ним и перезапускать под
+Grafana.
+
+Десять из пятнадцати — не наши: они взяты из `victoria-metrics-k8s-stack`
+(`defaultDashboards.sources`), с их оригинальных upstream-адресов.
+
+| Источник | Дашборды |
+| --- | --- |
+| [VictoriaMetrics](https://github.com/VictoriaMetrics/VictoriaMetrics/tree/master/dashboards) | `victoriametrics-single-node`, `victoriametrics-vmagent`, `victoriametrics-vmalert`, `victoriametrics-operator` |
+| [dotdc/grafana-dashboards-kubernetes](https://github.com/dotdc/grafana-dashboards-kubernetes) | `kubernetes-views-global`, `kubernetes-views-namespaces`, `kubernetes-views-pods`, `kubernetes-views-nodes` |
+| [rfmoz/grafana-dashboards](https://github.com/rfmoz/grafana-dashboards) | `node-exporter-full` |
+| [kubernetes-mixin](https://github.com/kubernetes-monitoring/kubernetes-mixin) через kube-prometheus | `kubelet` |
+
+После скачивания в JSON сделаны три правки — вручную, не скриптом, поэтому при
+обновлении дашборда снизу их надо повторить:
+
+- удалён `__inputs` — это «выбери источник при импорте», для провижининга он не
+  нужен;
+- у templating-переменной типа `datasource` (`ds`, `ds_prometheus`, `datasource`)
+  заполнены `current` и `options` с uid `victoriametrics`. Без этого панели
+  открываются с пустым источником: uid подставляет Grafana, а не JSON;
+- у переменной `cluster` в дашбордах dotdc выставлено `current: casa`. Выбирать
+  её руками никто не должен, а «All» на пустом значении умножил бы каждую панель
+  на число кластеров.
+
+Что из чарта не взяли: `kubernetes-system-api-server` и
+`kubernetes-system-coredns` — apiserver и coredns у нас не скрейпятся, панели
+были бы пустыми; victorialogs и victoriatraces — таких компонентов нет;
+etcd/controller-manager/scheduler/proxy и `k8s-resources-*` — чарт сам держит их
+выключенными.
 
 **Правки в UI откатываются сами.** У реконсиля `GrafanaDashboard` нет пропуска
 реконсиля по хэшу, он перезаписывает дашборд на каждом проходе, а период
@@ -140,11 +173,14 @@ ConfigMap, упомянутых в CR. Отсюда следует, что су�
 оператора это было главным дефектом схемы (ротация пароля БД не применялась до
 рестарта).
 
-JSON-файлы хранятся в читаемом виде (`indent=2`), суммарно 437234 Б. Это больше
-лимита аннотации `kubectl.kubernetes.io/last-applied-configuration` (262144 Б),
-с которым падает client-side apply, поэтому **Grafana применяется только
-server-side apply** — он эту аннотацию не пишет. Проверено на стенде:
-`metadata.annotations: Too long` при 437234 Б.
+JSON-файлы хранятся в читаемом виде (`indent=2`), суммарно 2001967 Б, самый
+большой объект — `node-exporter-full.json`, 468348 Б. Это больше лимита аннотации
+`kubectl.kubernetes.io/last-applied-configuration` (262144 Б), с которым падает
+client-side apply, поэтому **Grafana применяется только server-side apply** — он
+эту аннотацию не пишет. Проверено на стенде: `metadata.annotations: Too long` для
+`grafana-dashboard-cloudnative-pg`, `-node-exporter-full`,
+`-victoriametrics-single-node` и `-victoriametrics-vmagent` без
+`ServerSideApply=true`.
 
 ## Алёрты
 

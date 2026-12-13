@@ -20,13 +20,17 @@ spec:
       app: grafana
   title: homelab
 ---
-# Пять дашбордов. JSON лежит в ConfigMap `grafana-dashboards` (ключ — имя
-# файла из config/dashboards/), CR на него ссылается через configMapRef.
-# Так JSON не дублируется в CR: 249 КБ в CR — это CR на четверть мегабайта,
-# который нечитаем в diff и упирается в лимит размера объекта.
+# Пятнадцать дашбордов, у каждого свой ConfigMap `grafana-dashboard-<имя>`
+# (ключ — имя файла из config/dashboards/), CR ссылается на него через
+# configMapRef. Так JSON не дублируется в CR: 468 КБ в CR — это CR на
+# полмегабайта, который нечитаем в diff и упирается в лимит размера объекта.
 #
-# Сам провижининг дашбордов удалён: файлы из config/dashboards/ теперь
-# забирает оператор и пишет через API.
+# По одному ConfigMap на дашборд, а не один общий: сумма JSON — 1.6 МБ, а
+# ConfigMap больше 1 МиБ etcd не примет. Заодно правка одного дашборда
+# перестаёт трогать остальные объекты.
+#
+# Сам провижининг дашбордов удалён: файлы из config/dashboards/ забирает
+# оператор и пишет через API.
 #
 # `spec.uid` не задаётся намеренно. Оператор берёт uid из самого JSON
 # (`dashboardModel["uid"]`), а `spec.uid` был бы вторым местом, где он живёт, и
@@ -39,6 +43,8 @@ spec:
 # Grafana uid вместо прежних. Ничего не сломалось, ссылок на uid в репозитории и
 # в БД нет, но uid были бы нестабильны: каждая пересоздачала бы их заново.
 # Исходные значения вернули в JSON.
+
+---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
@@ -50,8 +56,106 @@ spec:
       app: grafana
   folderRef: homelab
   configMapRef:
-    name: grafana-dashboards
+    name: grafana-dashboard-cloudnative-pg
     key: cloudnative-pg.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubelet
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubelet
+    key: kubelet.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-global
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubernetes-views-global
+    key: kubernetes-views-global.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-namespaces
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubernetes-views-namespaces
+    key: kubernetes-views-namespaces.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-nodes
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubernetes-views-nodes
+    key: kubernetes-views-nodes.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-views-pods
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubernetes-views-pods
+    key: kubernetes-views-pods.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: logs-overview
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-logs-overview
+    key: logs-overview.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: node-exporter-full
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-node-exporter-full
+    key: node-exporter-full.json
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
@@ -64,7 +168,7 @@ spec:
       app: grafana
   folderRef: homelab
   configMapRef:
-    name: grafana-dashboards
+    name: grafana-dashboard-postgresql-database
     key: postgresql-database.json
 ---
 apiVersion: grafana.integreatly.org/v1beta1
@@ -78,22 +182,8 @@ spec:
       app: grafana
   folderRef: homelab
   configMapRef:
-    name: grafana-dashboards
+    name: grafana-dashboard-storage-capacity
     key: storage-capacity.json
----
-apiVersion: grafana.integreatly.org/v1beta1
-kind: GrafanaDashboard
-metadata:
-  name: logs-overview
-  namespace: monitoring
-spec:
-  instanceSelector:
-    matchLabels:
-      app: grafana
-  folderRef: homelab
-  configMapRef:
-    name: grafana-dashboards
-    key: logs-overview.json
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
@@ -106,5 +196,61 @@ spec:
       app: grafana
   folderRef: homelab
   configMapRef:
-    name: grafana-dashboards
+    name: grafana-dashboard-trivy-operator
     key: trivy-operator.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: victoriametrics-operator
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-victoriametrics-operator
+    key: victoriametrics-operator.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: victoriametrics-single-node
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-victoriametrics-single-node
+    key: victoriametrics-single-node.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: victoriametrics-vmagent
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-victoriametrics-vmagent
+    key: victoriametrics-vmagent.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: victoriametrics-vmalert
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-victoriametrics-vmalert
+    key: victoriametrics-vmalert.json

@@ -38,15 +38,95 @@ configMapGenerator:
         app.kubernetes.io/managed-by: grafana-operator
     files:
       - config/alerting/contact-points.yaml
-  - name: grafana-dashboards
+  - name: grafana-dashboard-cloudnative-pg
     options:
       labels:
         app.kubernetes.io/managed-by: grafana-operator
     files:
       - config/dashboards/cloudnative-pg.json
-      - config/dashboards/postgresql-database.json
-      - config/dashboards/storage-capacity.json
+  - name: grafana-dashboard-kubelet
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubelet.json
+  - name: grafana-dashboard-kubernetes-views-global
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubernetes-views-global.json
+  - name: grafana-dashboard-kubernetes-views-namespaces
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubernetes-views-namespaces.json
+  - name: grafana-dashboard-kubernetes-views-nodes
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubernetes-views-nodes.json
+  - name: grafana-dashboard-kubernetes-views-pods
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubernetes-views-pods.json
+  - name: grafana-dashboard-logs-overview
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
       - config/dashboards/logs-overview.json
+  - name: grafana-dashboard-node-exporter-full
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/node-exporter-full.json
+  - name: grafana-dashboard-postgresql-database
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/postgresql-database.json
+  - name: grafana-dashboard-storage-capacity
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/storage-capacity.json
+  - name: grafana-dashboard-trivy-operator
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
       - config/dashboards/trivy-operator.json
+  - name: grafana-dashboard-victoriametrics-operator
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/victoriametrics-operator.json
+  - name: grafana-dashboard-victoriametrics-single-node
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/victoriametrics-single-node.json
+  - name: grafana-dashboard-victoriametrics-vmagent
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/victoriametrics-vmagent.json
+  - name: grafana-dashboard-victoriametrics-vmalert
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/victoriametrics-vmalert.json
 generatorOptions:
   disableNameSuffixHash: true

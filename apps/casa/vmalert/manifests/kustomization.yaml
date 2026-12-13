@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - vmalert.yaml
   - vmrules.yaml
+  - vmscrapeservice.yaml
