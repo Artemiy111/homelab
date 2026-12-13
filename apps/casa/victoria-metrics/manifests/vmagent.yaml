@@ -16,6 +16,7 @@ spec:
   nodeScrapeSelector:
     matchLabels:
       monitoring: enabled
+  podScrapeNamespaceSelector: {}
   podScrapeSelector:
     matchLabels:
       monitoring: enabled
