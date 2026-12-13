@@ -12,3 +12,4 @@ spec:
       app.kubernetes.io/instance: kube-state-metrics
   endpoints:
     - port: http
+      honorLabels: true
