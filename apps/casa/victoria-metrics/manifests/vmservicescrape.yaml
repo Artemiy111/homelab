@@ -49,6 +49,11 @@ spec:
       tlsConfig:
         caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
         serverName: kubernetes
+      metricRelabelConfigs:
+        - sourceLabels:
+            - __name__
+          regex: apiserver_request_total|apiserver_request_duration_seconds_(bucket|sum|count)|process_(cpu_seconds_total|resident_memory_bytes)
+          action: keep
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape

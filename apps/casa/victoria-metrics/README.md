@@ -30,6 +30,13 @@ netdata-префиксов, поэтому готовые дашборды Grafa
 | CNPG | с подов во всех namespace; базы `template0/1`, `postgres`, `app` отфильтрованы |
 | cert-manager | три job'а по Service'ам; pod-discovery по аннотациям не настроен |
 
+kube-apiserver отдаёт `/metrics` на 22 МБ — больше дефолтного лимита vmagent
+`-promscrape.maxScrapeSize` (16 МиБ), поэтому в `extraArgs` стоит 32MB. Лимит
+проверяется до `metricRelabelConfigs`, так что фильтром его не обойти: поднимать
+пришлось сам лимит. В хранение при этом идут только шесть семейств, которые
+использует дашборд `kubernetes-system-api-server`, — иначе apiserver добавлял бы
+сотни тысяч серий при интервале 30s.
+
 Особые случаи: у `home-assistant` `discoveryRole: service` — под в hostNetwork,
 до адреса узла из vmagent нет маршрута. `dawarich` проверяет `Host` по
 `APPLICATION_HOSTS`, домен и схема идут заголовками. У `stalwart` Service

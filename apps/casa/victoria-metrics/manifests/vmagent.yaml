@@ -10,6 +10,7 @@ spec:
   externalLabels:
     cluster: casa
   extraArgs:
+    promscrape.maxScrapeSize: 32MB
     promscrape.streamParse: "true"
   serviceAccountName: vmagent
   selectAllByDefault: false
