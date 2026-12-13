@@ -7,6 +7,10 @@ spec:
   replicaCount: 1
   enableServiceLinks: false
   scrapeInterval: 15s
+  externalLabels:
+    cluster: casa
+  extraArgs:
+    promscrape.streamParse: "true"
   serviceAccountName: vmagent
   selectAllByDefault: false
   serviceScrapeNamespaceSelector: {}

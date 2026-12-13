@@ -239,8 +239,8 @@ spec:
     rules:
     - record: node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate
       expr: |
-        sum by (namespace, pod, container) (
+        sum by (cluster, namespace, pod, container) (
           irate(container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}[5m])
-        ) * on (namespace, pod) group_left(node) topk by (namespace, pod) (
-          1, max by(namespace, pod, node) (kube_pod_info{node!=""})
+        ) * on (cluster, namespace, pod) group_left(node) topk by (cluster, namespace, pod) (
+          1, max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
         )

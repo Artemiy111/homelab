@@ -28,7 +28,9 @@ PromQL. Пока старые правила не удалены, определ
 Правило `node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate`
 перенесено из группы `k8s.rules.container_cpu_usage_seconds_total` kube-prometheus
 и нужно панелям CPU в дашборде CloudNativePG: это не метрика экспортёра, а
-результат вычисления. Из селекторов убран лейбл `cluster` — у нас его нет.
+результат вычисления. Правило совпадает с upstream посимвольно: `cluster` в
+`by` и в джойне работает, потому что лейбл `cluster` добавлен внешним — его
+ставят `VMAgent` и `VMAlert` в `externalLabels`.
 
 `remoteWrite.url` указывается базой (`http://...:8428`), потому что vmalert
 дописывает `/api/v1/write` сам; в `VMAgent` тот же URL, наоборот, используется
