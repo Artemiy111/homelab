@@ -4,6 +4,9 @@
 живут в `VMRule`, процесс читает их по селектору, опрашивает VictoriaMetrics и
 шлёт алерты в Alertmanager. UI и своей базы нет.
 
+Кроме алертов vmalert считает recording rules: результат правила уходит обратно
+в VictoriaMetrics через `remoteWrite` и дальше читается как обычная серия.
+
 ## Зачем
 
 13 правил перенесены из `GrafanaAlertRuleGroup` с сохранением выражения, `for`,
@@ -19,6 +22,18 @@ PromQL. Пока старые правила не удалены, определ
 - цепочка `A → reduce → threshold` стала одним PromQL;
 - где редьюсер был `max`, добавлена обёртка `max(...) > 0`;
 - `{{ $values.A }}` заменён на `{{ $value }}`: в Alertmanager нет `$values`.
+
+## Recording rules
+
+Правило `node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate`
+перенесено из группы `k8s.rules.container_cpu_usage_seconds_total` kube-prometheus
+и нужно панелям CPU в дашборде CloudNativePG: это не метрика экспортёра, а
+результат вычисления. Из селекторов убран лейбл `cluster` — у нас его нет.
+
+`remoteWrite.url` указывается базой (`http://...:8428`), потому что vmalert
+дописывает `/api/v1/write` сам; в `VMAgent` тот же URL, наоборот, используется
+как есть. С неверным путём vmalert не падает: он пишет 400 в лог и дропает
+серии, поэтому проверять надо появлением серии в VictoriaMetrics.
 
 ## Ограничения
 
