@@ -38,6 +38,11 @@ discovery.relabel "pods" {
     target_label  = "container"
   }
 
+  rule {
+    source_labels = ["__meta_kubernetes_pod_node_name"]
+    target_label  = "node"
+  }
+
   // job = namespace/container — устойчивый идентификатор в UI Grafana.
   rule {
     source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
@@ -155,6 +160,11 @@ loki.relabel "journal" {
   rule {
     source_labels = ["__journal__priority_keyword"]
     target_label  = "level"
+  }
+
+  rule {
+    target_label = "node"
+    replacement  = sys.env("NODE_NAME")
   }
 
   // job=node-journal — чтобы отличать логи узла от логов подов.
