@@ -92,7 +92,7 @@ kubectl -n mas exec deploy/mas -- mas-cli manage promote-admin -c /etc/mas/confi
 | Панель не находит homeserver | `curl -fsS https://<домен>/.well-known/matrix/client` — apex обязан отдавать `m.homeserver` |
 | CORS-ошибка в консоли | preflight-проверки выше; для MAS — ресурс `adminapi` и `Origin` |
 | Отказ на запросе скоупа в MAS | `can_request_admin` у пользователя и `policy.data.admin_users` в конфиге MAS |
-| Редирект после логина уводит на `oauth.<домен>` | `--reverse-proxy=true` у oauth2-proxy и `X-Forwarded-*` от Traefik |
+| Редирект после логина уводит на `oauth.<домен>` | `--reverse-proxy=true` у oauth2-proxy и `X-Forwarded-*` от Envoy Gateway |
 
 ## Обновление версии
 

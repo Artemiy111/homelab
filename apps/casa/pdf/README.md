@@ -1,6 +1,6 @@
 # Stirling PDF
 
-Stirling PDF — веб-сервис для операций с PDF. Он доступен через Traefik по
+Stirling PDF — веб-сервис для операций с PDF. Он доступен через Envoy Gateway по
 адресу `https://pdf.example.com/`; порты контейнера на хост не
 публикуются.
 

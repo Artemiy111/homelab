@@ -14,7 +14,7 @@ kubectl get pod,svc -n monitoring -l app=tempo
 kubectl -n monitoring exec deploy/grafana-deployment -- curl -s http://tempo.monitoring.svc.cluster.local:3200/ready
 ```
 
-Трейсы доходят до Tempo (после нескольких запросов через Traefik):
+Трейсы доходят до Tempo (после нескольких запросов через Envoy Gateway):
 
 ```sh
 kubectl -n monitoring exec deploy/grafana-deployment -- \

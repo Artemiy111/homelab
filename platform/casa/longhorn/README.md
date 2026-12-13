@@ -20,8 +20,8 @@ Longhorn подключается явным `storageClassName` в PVC. Тома
 опечатки в `kubectl delete pvc`. Пока не настроен backup target, `longhorn` = «удаление PVC
 стирает данные безвозвратно», поэтому для ценного без бэкапа брать `longhorn-retain`.
 
-`oauth2-proxy` и `secure-headers` продублированы в `longhorn-system`: `ExtensionRef` ищет
-`Middleware` рядом с маршрутом, а не в `traefik`.
+Доступ к UI защищён SecurityPolicy с внешней авторизацией через oauth2-proxy.
+Заголовки безопасности задаёт фильтр HTTPRoute в `longhorn-system`.
 
 Исследование по теме: [docs/research/k8s/storage-classes-and-csi-provisioners.md](../../../docs/research/k8s/storage-classes-and-csi-provisioners.md).
 

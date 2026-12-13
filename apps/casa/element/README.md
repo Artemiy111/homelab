@@ -17,7 +17,7 @@ Element — web-клиент Matrix, а Synapse — его homeserver. В это
 - база `synapse` живёт в CloudNativePG в общем кластере `shared`
   (namespace `databases`), см. `platform/casa/cnpg/README.md`.
 
-Traefik маршрутизирует HTTP(S): корень домена ведёт в Element Web,
+Envoy Gateway маршрутизирует HTTP(S): корень домена ведёт в Element Web,
 `/_matrix` — в Synapse, `/livekit/sfu` — в LiveKit, `/livekit/jwt` — в
 MatrixRTC authorization service.
 
@@ -32,10 +32,9 @@ Synapse. Delegation ссылается на apex-домен (`example.com`), п�
 резолвиться (A-запись в Technitium) и иметь маршрут `/_matrix` на слушателе
 `apex` Gateway.
 
-Порядок правил в HTTPRoute значим: Traefik выбирает маршрут по длине правила, а
-Gateway API — по порядку правил в списке. Поэтому точные совпадения (`/livekit/*`)
-объявлены выше префиксов, а сам клиент Element ловит всё оставшееся последним
-правилом без `matches`.
+Gateway API выбирает совпадение по специфичности пути: точный путь имеет
+приоритет перед префиксом, а более длинный префикс — перед коротким. Правило
+без `matches` обслуживает остальные запросы.
 
 ## Сеть
 
@@ -46,7 +45,7 @@ Talk и Element работают одновременно и не конкури
 | Element TURN (LAN и tailnet) | `3479/tcp,udp` |
 | Element TURN over TLS (интернет) | `443/tcp` на `turn.<домен>`, внутри — `5349/tcp` |
 | Element TURN relay | `21000–21499/tcp,udp` |
-| LiveKit signaling/API | `7880/tcp` через Traefik, `7881/tcp` для WebRTC fallback |
+| LiveKit signaling/API | `7880/tcp` через Envoy Gateway, `7881/tcp` для WebRTC fallback |
 | LiveKit media | `50000–50499/udp` |
 | Nextcloud Talk (отдельный сервис) | `3478/tcp,udp`, `20000–20499/tcp,udp` |
 
@@ -57,7 +56,7 @@ LiveKit рекламирует LAN-адрес сервера (`<node1-ip>`), а 
 TURN-серверы, которые Synapse отдаёт клиентам, объявлены в `homeserver.yaml`
 литералом: конфиг Synapse — статический файл, значения из `status.hostIP` в
 него не подставляются. Это единственное место юнита, где адрес узла
-задублирован; при переезде узла его правят вместе с `externalIPs` Traefik.
+задублирован; при переезде узла его правят вместе с `externalIPs` Envoy Gateway.
 
 ## Звонки из интернета
 
@@ -74,14 +73,14 @@ Synapse, — учётные данные SFU подписывает сам, и �
 
 Порт `443` уже опубликован балансировщиком, поэтому новых слушателей не
 требуется: TLS не терминируется на входе, `casa-edge` различает соединения по
-SNI и уводит `turn.<домен>` на TLS-порт coturn в обход Traefik. В
+SNI и уводит `turn.<домен>` на TLS-порт coturn в обход Envoy Gateway. В
 `rtc.turn_servers` порт указан как `443`, хотя внутри coturn слушает другой
 порт: публичный и внутренний расходятся, и SNI — единственное, что их сводит.
 Публиковать UDP и диапазон relay не нужно: клиент ходит только на порт TURN, а
 relay-адрес видит лишь SFU, который живёт на том же узле.
 
 Сертификат для coturn — отдельный `Certificate` на `turn.<домен>` в namespace
-юнита, а не wildcard из namespace `traefik`: Secret нельзя смонтировать в
+юнита, а не wildcard из namespace `envoy-gateway-system`: Secret нельзя смонтировать в
 другой namespace, а копия сертификата разъезжается с оригиналом. Выпуск идёт
 тем же DNS-01 эмитентом, что и wildcard.
 
@@ -116,12 +115,12 @@ file-capability на этот же capability, а ядро отказывает 
 если capability нет в bounding set контейнера: с одним `drop: ALL` получается
 `exec /usr/bin/turnserver: operation not permitted`.
 
-Сеть закрыта в обе стороны. Внутрь пускают Traefik (порты сервисов) и vmagent
+Сеть закрыта в обе стороны. Внутрь пускают Envoy Gateway (порты сервисов) и vmagent
 (метрики); наружу — DNS, адреса кластера и LAN, а из внешнего мира только порты
 протокола: federation у Synapse, OIDC и LiveKit у сервиса авторизации. Доступ к
 публичному адресу стека разрешён отдельно: `matrix-rtc-auth` ходит в Synapse и
 LiveKit по публичным именам, а не по service-DNS, и трафик выходит из пода и
-возвращается через Traefik. `livekit` и `coturn` живут в `hostNetwork`, где
+возвращается через Envoy Gateway. `livekit` и `coturn` живут в `hostNetwork`, где
 NetworkPolicy не применяется — медиа идёт напрямую через узел.
 
 ## Учётные записи

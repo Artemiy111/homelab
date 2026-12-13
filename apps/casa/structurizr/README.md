@@ -1,7 +1,7 @@
 # Structurizr
 
 Structurizr vNext (open-core) — инструмент для диаграмм C4. Сервис развёрнут
-в Kubernetes и доступен через Traefik кластера по
+в Kubernetes и доступен через Envoy Gateway кластера по
 адресу `https://structurizr.example.com/` (за oauth2-proxy).
 
 ## Образ
@@ -46,7 +46,7 @@ pull-only и отзывается одной командой.
 
 ## Конфигурация
 
-Настройки (браузерный DSL-редактор + базовый URL за Traefik) заданы в ConfigMap
+Настройки (браузерный DSL-редактор + базовый URL за Envoy Gateway) заданы в ConfigMap
 `structurizr-properties`, который монтируется в
 `/usr/local/structurizr/structurizr.properties`.
 
@@ -54,7 +54,7 @@ pull-only и отзывается одной командой.
 аутентификации у open-core сборки нет.
 
 DNS-запись `structurizr.${DOMAIN} → <node1-ip>` (IP узла) указывает на
-Traefik кластера, поэтому forward auth больше не обходится: он единственная
+Envoy Gateway кластера, поэтому forward auth больше не обходится: он единственная
 защита сервиса.
 
 ## Рабочие пространства (workspace)

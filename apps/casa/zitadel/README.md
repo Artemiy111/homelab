@@ -43,7 +43,7 @@ capabilities и `RuntimeDefault` seccomp; токен ServiceAccount в них н
 Записывать приложению некуда и нечего: конфиг и ключ приходят из ConfigMap и
 Secret, состояние живёт в базе.
 
-Сеть закрыта в обе стороны. Ingress разрешён Traefik (Login UI и API), vmagent
+Сеть закрыта в обе стороны. Ingress разрешён Envoy Gateway (Login UI и API), vmagent
 (метрики ZITADEL и экспортёр CNPG), оператору CloudNativePG и Login UI — ему
 нужен API ZITADEL. Egress — DNS, база, OTLP-коллектор и HTTPS наружу: по нему
 идут back-channel logout на адреса приложений и федерация с внешними IdP.

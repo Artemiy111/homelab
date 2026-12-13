@@ -31,7 +31,7 @@ PVC у сервиса нет: мониторы, история и настрой
 неизменно: положить файл рядом с `server/` больше нельзя, только через UI в
 `upload/`.
 
-Сеть закрыта default-deny в обе стороны. Ingress разрешён Traefik и vmagent на
+Сеть закрыта default-deny в обе стороны. Ingress разрешён Envoy Gateway и vmagent на
 3001, mariadb-operator на 3306 базы, vmagent на 9104 mysqld-экспортёра, Kuma — на
 3306 базы. Egress разрешён DNS и базе на 3306, а самой Kuma — весь остальной мир.
 

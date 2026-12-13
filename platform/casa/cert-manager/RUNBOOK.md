@@ -91,8 +91,8 @@ kubectl -n cert-manager annotate vaultstaticsecret dns01-webhook-spaceship \
 ## Диагностика
 
 ```sh
-kubectl -n traefik get certificate
-kubectl -n traefik describe certificate wildcard-casa          # Renewal Time
+kubectl -n envoy-gateway-system get certificate
+kubectl -n envoy-gateway-system describe certificate wildcard-casa          # Renewal Time
 kubectl -n cert-manager get challenge,order,certificaterequest
 kubectl -n cert-manager logs deploy/cert-manager --since=10m
 kubectl -n cert-manager logs deploy/dns01-webhook --since=10m

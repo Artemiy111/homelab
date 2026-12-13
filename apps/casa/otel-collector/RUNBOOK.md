@@ -14,7 +14,7 @@ kubectl -n monitoring exec deploy/vmsingle-main -- wget -qO- \
 `up{job="otel-collector"}=1` и наличие `rustfs_*` метрик с лейблом
 `service_name="rustfs"`.
 
-Принятые трейсы (растёт при запросах через Traefik) видны в Tempo:
+Принятые трейсы (растёт при запросах через Envoy Gateway) видны в Tempo:
 
 ```sh
 kubectl -n monitoring exec deploy/grafana-deployment -- \

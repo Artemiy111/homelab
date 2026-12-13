@@ -49,7 +49,7 @@ kube-linter, gitleaks, cosign и bun. Остальные форматы пере
   базе). Значение `OPENARTIFACT_SECRET_KEY` неизменно: после его потери
   сохранённые креды нечитаемы.
 - Метрики `/metrics` отвечают анонимно, доступ режет NetworkPolicy namespace:
-  снаружи ходят traefik, ns `forgejo` и `forgejo-runners` (npm-клиенты CI на
+  снаружи ходят Envoy Gateway, ns `forgejo` и `forgejo-runners` (npm-клиенты CI на
   порт 8080), поды самого namespace и vmagent. Скрейп — `VMServiceScrape`
   рядом с манифестами.
 

@@ -53,7 +53,7 @@ Argo. На пустом кластере `ssh://git@forgejo…` недостиж
 раздел «Бутстрап».
 
 Gateway, `ClusterIssuer` и wildcard-`Certificate` отдельным шагом не ставятся: они
-объявлены в юнитах `gateway-api`, `traefik` и `cert-manager` и приезжают первыми
+объявлены в юнитах `gateway-api`, `envoy-gateway-crds` и `cert-manager` и приезжают первыми
 волнами root'а. HTTPS начнёт отвечать, когда cert-manager выпустит сертификат.
 
 Адрес репозитория продублирован в `root.yaml` и во всех юнитах: Argo сопоставляет

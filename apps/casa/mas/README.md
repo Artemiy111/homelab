@@ -15,7 +15,7 @@ redirect `https://mas.<домен>/upstream/callback/<ulid>`, и тот же `<u
 перенести существующие маппинги upstream-IdP при миграции.
 
 Листенеров два: `web` (discovery, human, oauth, compat, assets, adminapi)
-смотрит наружу через Traefik, `internal` отдаёт только `/health` для проб.
+смотрит наружу через Envoy Gateway, `internal` отдаёт только `/health` для проб.
 Публично health не торчит: он ничего не раскрывает, но и отвечать из LAN ему
 незачем.
 

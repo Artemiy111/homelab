@@ -15,7 +15,7 @@ sudo ss -lntup | grep ':53 '
 
 ### Через веб-интерфейс
 
-Открыть `https://dns.${DOMAIN}/` (через Traefik). Войти под `admin`; пароль
+Открыть `https://dns.${DOMAIN}/` (через Envoy Gateway). Войти под `admin`; пароль
 берётся из Vault (`kv/technitium/secret`, `TECHNITIUM_ADMIN_PASSWORD`).
 
 1. Zones → New Zone → Primary → ввести `${DOMAIN}`.

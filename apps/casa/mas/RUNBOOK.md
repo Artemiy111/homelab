@@ -113,7 +113,7 @@ kubectl -n mas annotate vaultstaticsecret mas-oidc \
 `kubectl -n mas describe pod` и статус `vaultstaticsecret`: чаще всего путь в
 Vault ещё не заведён.
 
-`502` от Traefik — под не `Ready`. Проверять `/health` на порту `8081` изнутри
+`502` от Envoy Gateway — под не `Ready`. Проверять `/health` на порту `8081` изнутри
 пода и логи: при недоступной БД MAS не поднимется, миграции идут на старте.
 
 Вход циклит между MAS и Zitadel — не совпал redirect URI: в Zitadel он должен

@@ -41,7 +41,7 @@ helm install argocd argo/argo-cd \
 (`clusters/casa/argocd/platform/argocd.yaml`), релиз забывается — см. «Обновление Argo».
 
 Gateway, `ClusterIssuer` и wildcard-`Certificate` отдельным шагом не ставятся:
-они объявлены в юнитах `gateway-api`, `traefik` и `cert-manager` и приезжают
+они объявлены в юнитах `gateway-api`, `envoy-gateway-crds` и `cert-manager` и приезжают
 первыми волнами root'а.
 
 ## Проверка
@@ -74,7 +74,7 @@ CLI — два способа, потому что gRPC через прокси 
 # 1) через ингресс, поверх HTTP/1.1 (grpc-web)
 argocd login argocd.example.com --grpc-web
 
-# 2) через port-forward, вообще минуя Traefik
+# 2) через port-forward, вообще минуя Envoy Gateway
 kubectl -n argocd port-forward svc/argocd-server 8080:80 &
 argocd login localhost:8080 --plaintext
 ```
@@ -262,7 +262,7 @@ argocd proj get upstream              # проект создан
 argocd app list --project upstream               # 18 компонентов
 argocd app list --project homelab                # 8 сервисов
 argocd app list --project homelab-cluster-readers # 5 сервисов, alloy-profiler OutOfSync
-argocd app diff traefik               # пусто
+argocd app diff envoy-gateway         # пусто
 ```
 
 Дальше спеки меняются только коммитом: правка в git доезжает сама, `kubectl apply`
@@ -337,13 +337,12 @@ argocd app diff traefik               # пусто
 
 ### Внутренние значения (домен, externalIPs)
 
-Часть values — environment-specific: адрес узла в `traefik` и `forgejo`, домен в `dns01-webhook`. Секретов среди них
+Часть values — environment-specific: адрес узла в `envoy-gateway` и `forgejo`, домен в `dns01-webhook`. Секретов среди них
 нет: реальные credentials приходят из Vault через VSO, в Application лежат
 ссылки `existingSecret` и `secretKeyRef`.
 
-Значения лежат в публичном репозитории: у `traefik` — в
-`platform/casa/traefik/values.yaml`, у остальных компонентов пока инлайн в
-`valuesObject` Application. Отдельный приватный слой был отменён
+Значения лежат в публичном репозитории: адрес ingress задан в EnvoyProxy,
+значения чарта — в `platform/casa/envoy-gateway/values.yaml`. Отдельный приватный слой был отменён
 (`docs/adr/0009`): домен и так публичен — wildcard-сертификат Let's Encrypt
 попадает в Certificate Transparency, где виден базовый домен, — а приватный
 репозиторий стоил второго источника в каждом Application, SSH-подключения Argo,
@@ -719,34 +718,20 @@ kubectl -n <namespace> delete secret -l owner=helm,name=<релиз>
 что именно меняет хозяина, а `skipCrds` в Application решает, попадают ли туда
 CRD.
 
-### Traefik
+### Envoy Gateway
 
-`traefik.yaml` — тот же приём для боевого ingress (единственный вход на
-`<node1-ip>`, поэтому проверять `argocd app diff` особенно внимательно).
-Особенности:
-
-- `skipCrds: true` — CRD `*.traefik.io` кластерные; под управлением Argo они
-  при удалении приложения снесли бы все `IngressRoute`/`Middleware` кластера.
-- values лежат в `platform/casa/traefik/values.yaml` и подключены через `$values` —
-  второй источник в `spec.sources`, ссылающийся на тот же репозиторий (зеркало по
-  HTTPS).
-  Раньше те же 32 значения были продублированы инлайн в `valuesObject`, и правка
-  файла молча расходилась с кластером. Теперь файл — единственный источник.
-- `service.spec.externalIPs` — адрес узла, и это нагрузочное значение: без него
-  Traefik не принимает трафик на адрес узла. Живёт в values-файле.
-  Домен здесь не нужен — он в `Gateway` (`platform/casa/traefik/manifests/gateway-homelab.yaml`)
-  и в маршрутах юнитов, а не в values Traefik.
-- Значения из приватного репозитория сюда не возвращаются (`docs/adr/0009`):
-  домен и адрес узла публичны по решению.
-- Чарт сам создаёт `ClusterRole`/`ClusterRoleBinding`/`IngressClass` — они под
-  управлением Argo.
+Входной Gateway и общие инфраструктурные маршруты принадлежат юниту
+`envoy-gateway`. Gateway API и Envoy Gateway CRD устанавливаются отдельными
+приложениями. Service прокси получает адрес узла через `externalIPs`; TLS
+завершается сертификатом cert-manager в namespace шлюза. Подробности проверки —
+в [RUNBOOK Envoy Gateway](../envoy-gateway/RUNBOOK.md).
 
 ## Отклонения от дефолтов чарта
 
 | Параметр | Дефолт | Здесь | Зачем |
 |---|---|---|---|
 | `global.domain` | `argocd.example.com` | реальный домен | попадает в генерируемые URL |
-| `configs.params."server.insecure"` | `false` | `true` | TLS терминирует Traefik |
+| `configs.params."server.insecure"` | `false` | `true` | TLS терминирует Envoy Gateway |
 | `configs.cm."timeout.reconciliation"` | `120s` | `60s` | реактивнее на одном репо |
 | `dex.enabled` | `true` | `false` | SSO будет внешний (authentik) |
 | `notifications.enabled` | `true` | `false` | контроллер уведомлений пока не нужен |

@@ -14,11 +14,11 @@
 
 ## Топология
 
-- Signaling (HTTP/WS) проходит через Traefik: `Host(talk-signaling.*) +
+- Signaling (HTTP/WS) проходит через Envoy Gateway: `Host(talk-signaling.*) +
   PathPrefix(/standalone-signaling)` → контейнер `8081`. Публикуется порт `3478`
   (tcp+udp) для TURN/STUN.
 - Пиhole-запись `address=/example.com/<node1-ip>` уже покрывает
-  поддомен `talk-signaling`, wildcard-сертификат Traefik тоже существует — новых
+  поддомен `talk-signaling`, wildcard-сертификат Envoy Gateway тоже существует — новых
   DNS/TLS-записей не требуется.
 - Внутри контейнера relay-адреса eturnal привязаны к адресу контейнера, поэтому
   для клиентов за NAT важен проброс `3478/udp` (см. «Сетевая модель»).

@@ -1,7 +1,7 @@
 # Nextcloud
 
 Файловое облако доступно только в локальной сети и через Tailscale по адресу
-`https://nextcloud.example.com/`. Traefik завершает TLS; порты Nextcloud,
+`https://nextcloud.example.com/`. Envoy Gateway завершает TLS; порты Nextcloud,
 PostgreSQL и Redis на хост не публикуются.
 
 ## Состав

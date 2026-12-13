@@ -27,15 +27,9 @@ Argo применяет свой чарт тем же способом, что �
 ## Вход
 
 Панель Argo обслуживается `HTTPRoute` и использует собственный вход Argo.
-Активная конфигурация OIDC в отслеживаемых values не обнаружена. Middleware
-`oauth2-proxy` к нему **не подключен
-намеренно**: forward auth поверх сгорает — ломает сессию Argo и его CLI.
-`secure-headers` подключён, `ratelimit-default` нет: UI Argo постоянно опрашивает
-API, и лимит 100/50 срабатывает при обычном просмотре синка.
-
-`secure-headers` продублирован в каждом namespace, где его использует
-`ExtensionRef`: ссылка в `HTTPRoute` ищет `Middleware` рядом с маршрутом, а не
-в `traefik`. Оригинал — `platform/casa/traefik/manifests/oauth2-proxy.middleware.yaml`.
+Активная конфигурация OIDC в отслеживаемых values не обнаружена. Внешняя
+авторизация oauth2-proxy к панели не подключена; заголовки безопасности задаются
+фильтром HTTPRoute.
 
 ## Как Argo применяет манифесты
 
@@ -112,7 +106,7 @@ kubectl -n <ns> annotate <kind> <name> kubectl.kubernetes.io/last-applied-config
 |---|---|---|
 | 0 | `gateway-api`, `priorityclasses` | то, без чего не создастся ничто: CRD Gateway API и классы приоритетов |
 | 10 | операторы, их CRD и хранилище: `cert-manager`, `cloudnative-pg`, `mariadb-operator`, `vault-secrets-operator`, `victoria-metrics-operator`, `vpa`, `trivy-operator`, `elastic-operator`, `falco`, `longhorn`, `snapshot-controller`, `local-path-provisioner`, `local-storage` | CR нельзя применить раньше CRD, а PVC — раньше CSI и класса хранилища |
-| 20 | платформа и то, от чего зависят приложения: `traefik`, `vault`, `monitoring`, UI, `dns01-webhook`, `technitium` | секреты из Vault нужны базам, Gateway — маршрутам, зона DNS — выпуску wildcard-сертификата |
+| 20 | платформа и то, от чего зависят приложения: `envoy-gateway`, `vault`, `monitoring`, UI, `dns01-webhook`, `technitium` | секреты из Vault нужны базам, Gateway — маршрутам, зона DNS — выпуску wildcard-сертификата |
 | 30 | кластеры баз: `cnpg` | базы нужны приложениям, но не друг другу |
 | 40 | приложения | последними: потребителей у них нет |
 

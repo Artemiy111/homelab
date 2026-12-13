@@ -3,7 +3,7 @@
 Принимает телеметрию по OTLP (push): метрики переотдаёт в Prometheus-формате,
 чтобы vmagent мог их скрейпить обычным pull'ом, а трейсы — в Tempo по OTLP.
 Нужен для приложений, которые не отдают нативный `/metrics`, а только push'ат
-OTLP (сейчас это RustFS), и как единая точка приёма трейсов (Traefik).
+OTLP (сейчас это RustFS), и как единая точка приёма трейсов (Envoy Gateway).
 
 ```
 RustFS ──OTLP──> otel-collector:4318 ──Prometheus──> :8889 <──vmagent

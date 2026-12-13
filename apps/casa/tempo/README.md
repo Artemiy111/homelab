@@ -5,13 +5,12 @@
 наблюдаемости.
 
 ```
-Traefik ──OTLP/HTTP:4318──> otel-collector ──OTLP/gRPC:4317──> tempo <── Grafana
+Envoy Gateway ──OTLP/gRPC:4317──> otel-collector ──OTLP/gRPC:4317──> tempo <── Grafana
 ```
 
 Приложения отдают трейсы в `otel-collector` по OTLP; отдельный приёмник у Tempo
-наружу не публикуется. Первый источник — Traefik: он шлёт OTLP на
-`otel-collector:4318/v1/traces` (см. `clusters/casa/argocd/platform/traefik.yaml`), поэтому
-трейс появляется от любого HTTP-запроса через ingress без правки приложений.
+наружу не публикуется. Envoy Gateway отправляет трейсы через OTLP/gRPC в
+OpenTelemetry Collector; трейсы формируются на входном слое.
 
 ## Хранилище
 

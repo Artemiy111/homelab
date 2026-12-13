@@ -30,11 +30,11 @@ postgres, ...) и ~10 Gi RAM. Если понадобится «как в про
 
 Что задано и зачем:
 
-- `external_url` — https за Traefik; внутренний nginx переведён на plain HTTP
+- `external_url` — https за Envoy Gateway; внутренний nginx переведён на plain HTTP
   на 80 (`listen_https=false`, `redirect_http_to_https=false`), иначе
-  Traefik → GitLab → Traefik даёт цикл редиректов.
+  Envoy Gateway → GitLab → Envoy Gateway даёт цикл редиректов.
 - `gitlab_rails['trusted_proxies']` — pod CIDR k0s, чтобы Rails доверял
-  `X-Forwarded-Proto` от Traefik и строил ссылки как https.
+  `X-Forwarded-Proto` от Envoy Gateway и строил ссылки как https.
 - `prometheus_monitoring['enable'] = false` — снимает Prometheus, Grafana,
   Alertmanager и все экспортёры (~1 Gi).
 - `gitlab_kas`, `gitlab_pages`, `registry`, `mattermost` — выключены, тестовому

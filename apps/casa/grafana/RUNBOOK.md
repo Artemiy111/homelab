@@ -46,24 +46,6 @@ kubectl -n grafana-operator logs deploy/grafana-operator --since=30s | grep -c G
 
 Второй счётчик обязан быть больше нуля.
 
-## Обновление вендоренного дашборда
-
-Обновление: перекачать JSON, повторить те же три правки, обновить ревизию в
-таблице в `README.md`.
-
-```sh
-curl -s -o apps/casa/grafana/manifests/config/dashboards/traefik-official.json \
-  https://grafana.com/api/dashboards/17346/revisions/latest/download
-```
-
-После применения **проверять логи**, а не только состояние Grafana:
-
-```sh
-kubectl logs deploy/grafana-deployment -n monitoring --tail=200 | grep provisioning.dashboard
-```
-
-Ожидается `finished to provision dashboards` без записей `level=error`.
-
 ## Проверка алертинга
 
 Оператор доставил правила — по статусам CR, а не по логам Grafana:

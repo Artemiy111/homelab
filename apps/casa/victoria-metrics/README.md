@@ -46,7 +46,7 @@ Discovery работает от ServiceAccount vmagent с ролью `vmagent-di
 Secret и читаются оператором. CNPG собирается с подов во всех namespace;
 метрики баз `template0`, `template1`, `postgres` и `app` отфильтрованы.
 
-Цели: `victoriametrics`, `vmagent`, `traefik`, `authentik`,
+Цели: `victoriametrics`, `vmagent`, `envoy-gateway`, `authentik`,
 `gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`,
 `talk-hpb`, `longhorn`, `trivy-operator` (без аутентификации);
 `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`, `technitium`,
