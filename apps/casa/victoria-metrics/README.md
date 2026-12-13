@@ -25,6 +25,8 @@ netdata-префиксов, поэтому готовые дашборды Grafa
 |---|---|
 | `victoriametrics`, `vmagent`, `envoy-gateway`, `authentik`, `gatus`, `synapse`, `immich`, `livekit`, `tempo`, `glitchtip`, `talk-hpb`, `longhorn`, `trivy-operator` | без аутентификации |
 | `local-ai`, `home-assistant`, `uptime-kuma`, `forgejo`, `technitium`, `dawarich`, `stalwart`, `navidrome` | `VMServiceScrape`, креды из Secret |
+| kube-apiserver | `VMServiceScrape` по Service `kubernetes` в `default`, job из лейбла `component` |
+| coredns | `VMServiceScrape` по Service `kube-dns` в `kube-system`, job из лейбла `k8s-app` |
 | CNPG | с подов во всех namespace; базы `template0/1`, `postgres`, `app` отфильтрованы |
 | cert-manager | три job'а по Service'ам; pod-discovery по аннотациям не настроен |
 

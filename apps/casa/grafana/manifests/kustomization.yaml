@@ -50,6 +50,18 @@ configMapGenerator:
         app.kubernetes.io/managed-by: grafana-operator
     files:
       - config/dashboards/kubelet.json
+  - name: grafana-dashboard-kubernetes-system-api-server
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubernetes-system-api-server.json
+  - name: grafana-dashboard-kubernetes-system-coredns
+    options:
+      labels:
+        app.kubernetes.io/managed-by: grafana-operator
+    files:
+      - config/dashboards/kubernetes-system-coredns.json
   - name: grafana-dashboard-kubernetes-views-global
     options:
       labels:

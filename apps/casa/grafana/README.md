@@ -108,13 +108,13 @@ API отвечала 403. У `UpdateDataSourceCommand` поля `editable` не�
 одного дашборда перестаёт менять `checksum/secrets`, а с ним и перезапускать под
 Grafana.
 
-Десять из пятнадцати — не наши: они взяты из `victoria-metrics-k8s-stack`
+Двенадцать из семнадцати — не наши: они взяты из `victoria-metrics-k8s-stack`
 (`defaultDashboards.sources`), с их оригинальных upstream-адресов.
 
 | Источник | Дашборды |
 | --- | --- |
 | [VictoriaMetrics](https://github.com/VictoriaMetrics/VictoriaMetrics/tree/master/dashboards) | `victoriametrics-single-node`, `victoriametrics-vmagent`, `victoriametrics-vmalert`, `victoriametrics-operator` |
-| [dotdc/grafana-dashboards-kubernetes](https://github.com/dotdc/grafana-dashboards-kubernetes) | `kubernetes-views-global`, `kubernetes-views-namespaces`, `kubernetes-views-pods`, `kubernetes-views-nodes` |
+| [dotdc/grafana-dashboards-kubernetes](https://github.com/dotdc/grafana-dashboards-kubernetes) | `kubernetes-views-global`, `kubernetes-views-namespaces`, `kubernetes-views-pods`, `kubernetes-views-nodes`, `kubernetes-system-api-server`, `kubernetes-system-coredns` |
 | [rfmoz/grafana-dashboards](https://github.com/rfmoz/grafana-dashboards) | `node-exporter-full` |
 | [kubernetes-mixin](https://github.com/kubernetes-monitoring/kubernetes-mixin) через kube-prometheus | `kubelet` |
 
@@ -130,11 +130,11 @@ Grafana.
   её руками никто не должен, а «All» на пустом значении умножил бы каждую панель
   на число кластеров.
 
-Что из чарта не взяли: `kubernetes-system-api-server` и
-`kubernetes-system-coredns` — apiserver и coredns у нас не скрейпятся, панели
-были бы пустыми; victorialogs и victoriatraces — таких компонентов нет;
-etcd/controller-manager/scheduler/proxy и `k8s-resources-*` — чарт сам держит их
-выключенными.
+Что из чарта не взяли: victorialogs и victoriatraces — таких компонентов нет;
+etcd/controller-manager/scheduler/proxy — их метрики на k0s не выставлены;
+`k8s-resources-*` и `prometheus*` — чарт сам держит их выключенными, а панели
+`k8s-resources-*` требуют записи `kube_pod_container_resource_*` в другом виде,
+чем их отдаёт наш kube-state-metrics.
 
 **Правки в UI откатываются сами.** У реконсиля `GrafanaDashboard` нет пропуска
 реконсиля по хэшу, он перезаписывает дашборд на каждом проходе, а период

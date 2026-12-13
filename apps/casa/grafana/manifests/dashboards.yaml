@@ -20,7 +20,7 @@ spec:
       app: grafana
   title: homelab
 ---
-# Пятнадцать дашбордов, у каждого свой ConfigMap `grafana-dashboard-<имя>`
+# Семнадцать дашбордов, у каждого свой ConfigMap `grafana-dashboard-<имя>`
 # (ключ — имя файла из config/dashboards/), CR ссылается на него через
 # configMapRef. Так JSON не дублируется в CR: 468 КБ в CR — это CR на
 # полмегабайта, который нечитаем в diff и упирается в лимит размера объекта.
@@ -43,7 +43,6 @@ spec:
 # Grafana uid вместо прежних. Ничего не сломалось, ссылок на uid в репозитории и
 # в БД нет, но uid были бы нестабильны: каждая пересоздачала бы их заново.
 # Исходные значения вернули в JSON.
-
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
@@ -72,6 +71,34 @@ spec:
   configMapRef:
     name: grafana-dashboard-kubelet
     key: kubelet.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-system-api-server
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubernetes-system-api-server
+    key: kubernetes-system-api-server.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: kubernetes-system-coredns
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      app: grafana
+  folderRef: homelab
+  configMapRef:
+    name: grafana-dashboard-kubernetes-system-coredns
+    key: kubernetes-system-coredns.json
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
