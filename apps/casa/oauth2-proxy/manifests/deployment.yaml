@@ -35,7 +35,7 @@ spec:
             - --cookie-secure=true
             - --cookie-domain=.$(DOMAIN)
             - --email-domain=*
-            - --upstream=static://202
+            - --upstream=static://200
             - --reverse-proxy=true
             - --skip-provider-button=true
             - --set-xauthrequest=true
