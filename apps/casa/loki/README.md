@@ -1,21 +1,16 @@
 # Loki
 
-Хранилище логов. Принимает push по Loki HTTP API от Grafana Alloy
-(`apps/casa/alloy/`) и отдаёт логи Grafana как datasource. Развёрнут в namespace
-`monitoring`; наружу не публикуется — доступ только через Grafana.
+Хранилище логов. Принимает push по Loki HTTP API от Alloy и отдаёт логи Grafana
+как datasource. Namespace `monitoring`, наружу не публикуется.
 
-Модель — монолит в одном поде (`grafana/loki`), хранение на локальном диске
-(файловая система), индексируются только лейблы, содержимое строк сжато.
+Монолит в одном поде (`grafana/loki`), хранение на локальном диске,
+индексируются только лейблы.
 
 ```
-Alloy (DaemonSet) ──push──> loki:3100 <── Grafana (Explore)
+Alloy (DaemonSet) ──push──> loki:3100 <── Grafana
 ```
-
-## Хранилище
 
 Конфиг: `auth_enabled: false`, схема `tsdb`/`v13`, filesystem-хранилище,
-retention задан в конфиге и удаляет старые данные через compactor. Данные лежат
-на PVC `loki-data` (Longhorn, `longhorn-retain`); размер тома — в манифесте PVC
-и расширяется на месте, порядок — в `RUNBOOK.md`.
-
-Проверка — в `RUNBOOK.md`.
+retention удаляет старые данные через compactor. PVC `loki-data` на Longhorn,
+класс `longhorn-retain`; размер — в манифесте, расширение на месте — в
+`RUNBOOK.md`.

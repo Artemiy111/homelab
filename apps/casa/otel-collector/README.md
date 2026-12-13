@@ -1,34 +1,27 @@
 # OpenTelemetry Collector
 
-Принимает телеметрию по OTLP (push): метрики переотдаёт в Prometheus-формате,
-чтобы vmagent мог их скрейпить обычным pull'ом, а трейсы — в Tempo по OTLP.
-Нужен для приложений, которые не отдают нативный `/metrics`, а только push'ат
-OTLP (сейчас это RustFS), и как единая точка приёма трейсов (Envoy Gateway).
+Принимает OTLP (push): метрики отдаёт в Prometheus-формате для pull от vmagent,
+трейсы — в Tempo по OTLP. Нужен приложениям без `/metrics` (RustFS) и как единая
+точка приёма трейсов.
 
 ```
 RustFS ──OTLP──> otel-collector:4318 ──Prometheus──> :8889 <──vmagent
-Open WebUI ──OTLP/gRPC──> otel-collector:4317
-Envoy Gateway ──OTLP──> otel-collector:4317 ──OTLP──> tempo:4317
+Open WebUI ──OTLP/gRPC──> :4317
+Envoy Gateway ──OTLP──> :4317 ──OTLP──> tempo:4317
 ```
 
-## Как устроен
-
-Pipeline: receiver `otlp` (gRPC 4317, HTTP 4318) → exporter `prometheus` (8889) с
-`resource_to_telemetry_conversion`, чтобы resource-атрибуты (напр. `service_name`)
-становились лейблами, и exporter `otlp/tempo` для трейсов; processors
-`memory_limiter` и `batch`; extension `health_check` (13133).
+Pipeline: `otlp` (gRPC 4317, HTTP 4318) → `prometheus` (8889,
+`resource_to_telemetry_conversion`) и `otlp/tempo`; processors `memory_limiter`
+и `batch`; `health_check` (13133).
 
 ## Подключение приложения
 
-RustFS шлёт OTLP на этот коллектор (`RUSTFS_OBS_ENDPOINT` в его Deployment).
-Open WebUI шлёт метрики по OTLP/gRPC (`ENABLE_OTEL*` в его Deployment).
-Чтобы добавить ещё сервис — нужно указать ему **FQDN** коллектора
+RustFS шлёт OTLP через `RUSTFS_OBS_ENDPOINT`; Open WebUI — через `ENABLE_OTEL*`.
+
+Новому сервису нужен **FQDN** коллектора
 `http://otel-collector.monitoring.svc.cluster.local:4318` (HTTP) или `:4317`
-(gRPC): короткое имя `otel-collector` резолвится только внутри namespace
-`monitoring`. Отдельный scrape-job не нужен — метрики придут в job
-`otel-collector`. Дополнительно namespace приложения надо внести в
-`platform/casa/monitoring/manifests/networkpolicy.yaml` (default-deny ingress) на порты
-4317/4318. Трейсы принимаются на тот же эндпоинт и уходят в Tempo
-(`apps/casa/tempo/`).
+(gRPC): короткое имя резолвится только в `monitoring`. Затем namespace — в
+`platform/casa/monitoring/manifests/networkpolicy.yaml` на порты 4317/4318.
+Отдельный scrape-job не нужен: метрики придут в job `otel-collector`.
 
 Проверка — в `RUNBOOK.md`.

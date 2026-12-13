@@ -1,38 +1,34 @@
 # Mailserver (Stalwart + Bulwark)
 
-Почтовый сервер [Stalwart](https://stalwarthq.com) с веб-почтой
-[Bulwark](https://github.com/bulwarkmail). Stalwart совмещает MTА, SMTP, IMAP
-и JMAP в одном контейнере; Bulwark — лёгкий JMAP-клиент поверх него.
+Stalwart — MTА, SMTP, IMAP и JMAP в одном контейнере. Bulwark — JMAP-клиент
+поверх него.
 
-- SMTP: `25` (приём), `465` (implicit TLS)
-- IMAP: `993`
-- JMAP / API Stalwart: порт `80` (Service; в контейнере слушает 8080), за Envoy Gateway на
-  `https://mailserver.example.com/`
-- Веб-почта Bulwark: `https://mail.example.com/`
+| Что | Порт |
+|---|---|
+| SMTP приём | `25` |
+| SMTP implicit TLS | `465` |
+| IMAP | `993` |
+| JMAP / API Stalwart | `80` (в контейнере 8080), наружу `https://mailserver.example.com/` |
+| Веб-почта Bulwark | `https://mail.example.com/` |
 
-Секреты сервиса приходят из Vault (`kv/mailserver/secret`): домен подставляется
-из `DOMAIN`, случайный пароль администратора — в `STALWART_ADMIN_PASS`.
+Секреты — `kv/mailserver/secret`: `DOMAIN` и `STALWART_ADMIN_PASS`.
 
-## Хранение данных
+## Хранение
 
-`JMAP_SERVER_URL` указывает на публичный HTTPS-адрес
-админки Stalwart (`https://mailserver.<домен>`), а не на внутренний
-`http://mailserver.mailserver.svc.cluster.local`: Bulwark v1.8 выполняет
-обнаружение JMAP-сессии из браузера, и внутренний хостнейм там недоступен.
-Публичный адрес обходит и CSP (`connect-src 'self' https:`), и недоступность
-`mailserver` вне внутренней сети.
+Три каталога: конфигурация Stalwart (`/etc/stalwart`), база Stalwart (каталоги,
+почта) и данные Bulwark.
 
-Персистентные данные сервиса разделены на три каталога: конфигурация Stalwart
-(монтируется в `/etc/stalwart`), база Stalwart (каталоги, почта) и данные
-Bulwark.
+`JMAP_SERVER_URL` — публичный `https://mailserver.<домен>`, а не внутренний
+`http://mailserver.mailserver.svc.cluster.local`: Bulwark v1.8 ищет JMAP-сессию из
+браузера, и внутренний хостнейм там недоступен. Публичный адрес проходит CSP
+(`connect-src 'self' https:`).
 
 ## DNS и сертификаты
 
-HTTPS для `mailserver.*` и `mail.*` использует wildcard-сертификат
-cert-manager на шлюзе Envoy. Записи `A`/`AAAA` на эти имена должны указывать на сервер.
+HTTPS для `mailserver.*` и `mail.*` — wildcard cert-manager на Envoy Gateway.
+Записи `A`/`AAAA` должны указывать на сервер.
 
-Обратите внимание: публикация порта `25` на роутере требует, чтобы провайдер не
-блокировал входящий SMTP. Порт `465` — альтернативная точка приёма для
-клиентов.
+Порт `25` требует, чтобы провайдер не блокировал входящий SMTP. `465` —
+альтернативная точка приёма.
 
 Управление и первый вход — в `RUNBOOK.md`.

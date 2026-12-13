@@ -1,65 +1,37 @@
 # GitLab CE (тестовый стенд)
 
-GitLab CE одним подом из образа `gitlab/gitlab-ce` — для проверки, а не
-эксплуатации. Внутри пода сразу всё: nginx, puma (Rails), sidekiq, Gitaly,
-встроенные PostgreSQL и Redis.
+GitLab CE одним подом из `gitlab/gitlab-ce` — для проверки, не для
+эксплуатации. Внутри nginx, puma, sidekiq, Gitaly и встроенные PostgreSQL с
+Redis. URL: `https://gitlab.example.com/`.
 
-URL: `https://gitlab.example.com/`
+Один под — это single point of failure, простой при обновлении и нет
+масштабирования. Для теста приемлемо: чарт `gitlab/gitlab` требует десяток подов
+и ~10 Gi RAM, на текущем узле не влезет.
 
-## Почему одним подом
+## Конфигурация
 
-Официальная документация GitLab прямо не рекомендует этот образ для
-Kubernetes: под один, значит single point of failure, обновление с простоем, нет
-горизонтального масштабирования. Для теста это приемлемая цена за то, что не
-нужно поднимать десяток подов (webservice, sidekiq, gitaly, minio, redis,
-postgres, ...) и ~10 Gi RAM. Если понадобится «как в проде» — брать чарт
-`gitlab/gitlab`, но на текущем узле он не влезет.
+Весь `gitlab.rb` лежит в ConfigMap `gitlab-omnibus` и передаётся через
+`GITLAB_OMNIBUS_CONFIG`; `/etc/gitlab` остаётся чистым PVC под секреты и host
+keys.
 
-## Как развёрнуто
+| Параметр | Зачем |
+|---|---|
+| `external_url` https, nginx на HTTP :80 | иначе Envoy Gateway → GitLab → Envoy Gateway даёт цикл редиректов |
+| `trusted_proxies` | pod CIDR k0s, чтобы Rails верил `X-Forwarded-Proto` |
+| `prometheus_monitoring` off | снимает Prometheus, Grafana, Alertmanager и экспортеры (~1 Gi) |
+| `gitlab_kas`, `gitlab_pages`, `registry`, `mattermost` off | тестовому инстансу не нужны |
+| `puma['worker_processes'] = 0`, `sidekiq['max_concurrency'] = 5`, `postgresql['shared_buffers'] = "256MB"` | omnibus сайзит по хосту (16 CPU, 27 Gi), а не по лимитам пода |
 
-`configmap.yaml` содержит документ для namespace
-`gitlab` (DOMAIN, TZ) — оттуда Deployment берёт env, а `gitlab.rb` подставляет
-их как `ENV['DOMAIN']` и `ENV['TZ']`.
+`DOMAIN` и `TZ` приходят из ConfigMap `gitlab` в namespace `gitlab`.
 
-### Конфигурация
+## Ограничения
 
-Весь `gitlab.rb` лежит в ConfigMap `gitlab-omnibus` (ключ `omnibus.rb`) и
-передаётся в образ через `GITLAB_OMNIBUS_CONFIG`. Образ оценивает эту
-переменную как ruby **до** собственного `/etc/gitlab/gitlab.rb` и не пишет в
-файл, поэтому `/etc/gitlab` остаётся чистым PVC под секреты и host keys.
-
-Что задано и зачем:
-
-- `external_url` — https за Envoy Gateway; внутренний nginx переведён на plain HTTP
-  на 80 (`listen_https=false`, `redirect_http_to_https=false`), иначе
-  Envoy Gateway → GitLab → Envoy Gateway даёт цикл редиректов.
-- `gitlab_rails['trusted_proxies']` — pod CIDR k0s, чтобы Rails доверял
-  `X-Forwarded-Proto` от Envoy Gateway и строил ссылки как https.
-- `prometheus_monitoring['enable'] = false` — снимает Prometheus, Grafana,
-  Alertmanager и все экспортёры (~1 Gi).
-- `gitlab_kas`, `gitlab_pages`, `registry`, `mattermost` — выключены, тестовому
-  инстансу не нужны.
-- `puma['worker_processes'] = 0`, `sidekiq['max_concurrency'] = 5`,
-  `postgresql['shared_buffers'] = "256MB"` — обязательно: omnibus сайзит
-  puma/sidekiq/Postgres по ресурсам **хоста** (16 CPU, 27 Gi), а не по лимитам
-  пода. Без явных значений Postgres мог бы зарезервировать несколько GiB
-  shared_buffers и получить OOM.
-
-## Ресурсы
-
-На узле свободно ~5 Gi, поэтому GitLab с остальными сервисами помещается
-впритык.
-
-## Ограничения тестового стенда
-
-- Нет SMTP: приглашения и уведомления не уходят; MTA в образ не входит.
-- Нет GitLab Runner: CI-пайплайны настроить можно, но исполнять их некому —
-  раннер ставится отдельно (`gitlab/gitlab-runner`).
-- HTTPS-порты 22 (git over SSH) наружу не выставлены: работать с репозиториями
-  по HTTP. SSH добавляется Service'ом `2222:22` и
-  `gitlab_rails['gitlab_shell_ssh_port'] = 2222`.
-- NetworkPolicy для namespace не заведена: на kube-router есть риск, что
-  default-deny заблокирует http-пробы kubelet (они идут с IP узла, а не пода).
-- Резервных копий нет. Для теста — ок; для нужных данных это отдельная задача.
+- Нет SMTP: приглашения и уведомления не уходят.
+- Нет Runner: пайплайны настроить можно, исполнять некому.
+- Git по SSH не выставлен: только HTTP. Добавляется Service `2222:22` и
+  `gitlab_shell_ssh_port`.
+- NetworkPolicy нет: риск, что default-deny заблокирует http-пробы kubelet с IP
+  узла.
+- Резервных копий нет.
 
 Вход, проверка и удаление — в `RUNBOOK.md`.

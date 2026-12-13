@@ -412,25 +412,7 @@ ConfigMap, меняется его ResourceVersion, оператор перес�
 но не документировано здесь непроверенным: перед тем как на него ссылаться, его
 надо открыть с сервис-аккаунтом и убедиться, что он отвечает.
 
-## Развёртывание в Kubernetes
-
-CR `Grafana` задаёт версию образа, `GF_DATABASE_*`, креды через
-`secretKeyRef`, probes, ресурсы и тома провижининга. Deployment, Service,
-ServiceAccount, ConfigMap с `grafana.ini` и headless-Service для алертинга
-создаёт `grafana-operator`; в репозитории их нет.
-
-Ресурсы оператора получают суффикс к имени CR: `grafana-deployment`,
-`grafana-service` (порт 3000), `grafana-alerting`, `grafana-sa`. Лейбл подов
-оператор ставит `app: grafana` — поэтому NetworkPolicy в `platform/casa/cnpg/`,
-выпускающий доступ к Postgres, продолжает работать без правок.
-
-Маршрут (`Host(grafana…)` за `oauth2-proxy` + `secure-headers` +
-`ratelimit-default`) ведёт на `grafana-service:3000`; Gatus и vmagent ходят на
-тот же адрес.
-
 CR применяется **после** установки `grafana-operator`: без CRD `Grafana`
-невалиден, и Argo не ставит оператор и CR в одном приложении (см. комментарий
-в `clusters/casa/argocd/platform/cloudnative-pg.yaml`).
-
-Проверка, диагностика и удаление — в `RUNBOOK.md`.
+невалиден, и Argo не ставит оператор и CR в одном приложении. Проверка,
+диагностика и удаление — в `RUNBOOK.md`.
 

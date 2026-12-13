@@ -217,36 +217,6 @@ kubectl -n argocd get cm argocd-cm -o jsonpath='{.data}' \
 argocd app diff argocd
 ```
 
-Раньше это приходилось делать вручную — `helm get values --all` против файла,
-потому что настройки ехали Helm'ом мимо git и расхождение не ловил никто. Тот
-способ, для истории, сравнивал только ключи, заданные файлом:
-
-```sh
-python3 - <<'EOF'
-import json, subprocess, yaml
-live = json.loads(subprocess.run(
-    ["helm", "get", "values", "argocd", "-n", "argocd", "--all", "-o", "json"],
-    capture_output=True, text=True).stdout)
-want = yaml.safe_load(open("platform/casa/argocd/values.yaml"))
-
-def flat(d, p=""):
-    out = {}
-    for k, v in (d.items() if isinstance(d, dict) else []):
-        out.update(flat(v, f"{p}.{k}" if p else str(k)) or {f"{p}.{k}": v})
-    return out
-
-L, W = flat(live), flat(want)
-for k in sorted(W):
-    if str(L.get(k)).strip() != str(W[k]).strip():
-        print(f"{k}\n   live: {str(L.get(k))[:90]}\n   file: {str(W[k])[:90]}")
-EOF
-```
-
-Проверено 2026-10-11, когда `traefik` не сходился с репозиторием из-за
-неприменённого правила для `Gateway`: файл содержал его с #921, а в `argocd-cm`
-его не было, потому что `helm upgrade` после #921 не делался. Ничто это
-расхождение не ловило — релиз Helm и репозиторий живут отдельно.
-
 Сам root применяется руками — ровно как и сам Argo ставится `helm install`:
 контроллер не может применить Application, который сам его и создаёт.
 
@@ -380,24 +350,6 @@ argocd app diff envoy-gateway         # пусто
 стоит: генератор собирает `Application` в рантайме, спека не лежит в git, и
 PR, добавляющий сервис, не показывает ни `prune`, ни `selfHeal`, ни
 `syncOptions` — то есть ровно то, что Argo сделает с кластером.
-
-Что было вместо этого: `ApplicationSet` с git-генератором файлов, который читал
-реестр `app.yaml` из каталога сервиса — файл из четырёх полей (`name`, `dir`,
-`namespace`, `project`). От него отказались, и вот почему:
-
-| Проблема реестра | Что вместо |
-|---|---|
-| `Application` собирается в рантайме, в git не лежит | спека в файле, видна в диффе PR |
-| реестр `app.yaml` не проверялся ни одним гейтом: `kubeconform` сканирует `apps/casa/*/manifests`,
-`platform/casa` и `clusters/casa/argocd`, а `app.yaml` в каталоге сервиса не попадал ни в одну дорожку | спека лежит в `clusters/casa/argocd/apps/` и проверяется kubeconform как `Application` |
-| `prune` задан литералом в `spec.template` и достаётся всем без исключения — сервисы с данными защищены только тем, что их не добавили | `prune` виден в файле сервиса |
-| поля реестра — подмножество `spec.Application`: чарты (`3x-ui`, `element`) и multi-source values (`traefik`) не выражались | выражаются, отдельный `Application` на каждый случай |
-| `path` в реестре перекрывается служебным параметром генератора — пришлось переименовать в `dir` | таких коллизий нет |
-| добавление сервиса — одна строка в git, но сервис появляется в кластере сам и незаметно | добавление сервиса — новый файл плюс строка в `clusters/casa/argocd/kustomization.yaml`, и в ревью видно, что сервис добавлен под Argo |
-
-Обходной путь для boolean-полей (`templatePatch`, где `prune: {{ .prune }}`
-рендерится как YAML, а не как строка) существует и был бы пригоден — но он не
-решает ни одну из проблем выше, только последнюю.
 
 ### Перевод сервиса на Argo
 

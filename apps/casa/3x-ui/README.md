@@ -1,79 +1,48 @@
 # 3x-ui
 
-3x-ui — веб-панель для управления Xray-core. Она создаёт inbound-подключения,
-клиентов и подписки, считает трафик, задаёт лимиты и сроки действия, показывает
-активные подключения и экспортирует готовые клиентские конфигурации. Поддерживает
-VLESS, VMess, Trojan, Shadowsocks, WireGuard, Hysteria2, HTTP/SOCKS и несколько
-транспортов, включая TCP, WebSocket, gRPC и XHTTP.
+Веб-панель управления Xray-core: inbound'ы, клиенты, подписки, лимиты и
+клиентские конфиги. Поддерживает VLESS, VMess, Trojan, Shadowsocks, WireGuard,
+Hysteria2, HTTP/SOCKS и транспорты TCP, WebSocket, gRPC, XHTTP.
 
-Проект предназначен авторами для личного использования. Панель получает полный
-контроль над прокси-конфигурацией, поэтому её нельзя публиковать напрямую в
-интернет. В этом репозитории интерфейс доступен только через локальный Envoy Gateway,
-а Xray получает один заранее опубликованный порт `8443` по TCP и UDP.
+Панель даёт полный контроль над прокси-конфигурацией, поэтому наружу не
+публикуется: интерфейс доступен только через локальный Envoy Gateway, а Xray
+получает один порт `8443` по TCP и UDP. `TZ` приходит из ConfigMap
+`homelab-config`, который создаёт платформенный чарт.
 
-Панель читает `homelab-config` (`TZ`) из своего namespace — ConfigMap создаёт
-платформенный чарт, чарт 3x-ui от него зависит и сам его не создаёт.
+## Egress-прокси (8440)
 
-## Egress-прокси (порт 8440)
-
-На порту `XUI_EGRESS_PORT` (по умолчанию `8440`) работает HTTP forward proxy.
-Внутри Xray пересылает трафик через VLESS-подключение на внешний сервер в
-другой стране. Из кластера прокси доступен по внутреннему DNS-имени
+HTTP forward proxy на `XUI_EGRESS_PORT` (по умолчанию `8440`). Xray пересылает
+трафик через VLESS на внешний сервер в другой стране. Из кластера адрес —
 `xui-egress.3x-ui.svc.cluster.local`.
 
 Порт открыт для namespace `monitoring`, `cert-manager` и `forgejo`
-(`NetworkPolicy` `allow-ingress`). С узла путь работает, потому что сервис
-объявлен с `externalIPs`; из LAN и из tailnet порт закрыт политикой.
+(`NetworkPolicy` `allow-ingress`). С узла путь работает через `externalIPs`; из
+LAN и tailnet порт закрыт.
 
-Gatus использует этот прокси для:
+Потребители:
 
-- Доставки Telegram-уведомлений (Telegram заблокирован в России).
-- Мониторинга доступности самого прокси: HTTP-запрос к `api.telegram.org`
-  через `client.proxy-url` показывает реальную задержку маршрута.
+- Gatus — Telegram и проверка доступности прокси;
+- cert-manager — API Spaceship, WAF отвечает `403` из этой сети;
+- Renovate — реестры и github.com, реестр HashiCorp режет по геолокации;
+- mirror-sync — Terraform-провайдеры.
 
-Cert-manager ходит через прокси к API Spaceship (WAF провайдера отвечает `403`
-на запросы из этой сети), а Renovate — в реестры и на github.com: реестр
-HashiCorp режет запросы по геолокации и отвечает `404` с
-`x-amzn-waf-reason: geo`.
+## Аутентификация
 
-## Аутентификация прокси
+Режим `auth: password`, по учётке на потребителя: отзыв и ротация одного не
+ломают соседей (ADR 0006). Записи живут в базе панели и заводятся в UI вручную.
 
-Прокси работает в режиме `auth: password`. Учётная запись одна на потребителя,
-поэтому у каждого своя: сейчас их четыре — `gatus`, `dns01-webhook`, `renovate`
-и `mirror-sync`.
-Записи живут в базе панели: панель не читает их из окружения, поэтому заводятся
-в UI вручную.
+| Потребитель | Путь Vault | Ключи | Secret | Namespace |
+|---|---|---|---|---|
+| Gatus | `kv/3x-ui/@gatus/egress` | `XUI_EGRESS_USERNAME`, `XUI_EGRESS_PASSWORD` | `xui-egress` | `monitoring` |
+| dns01-webhook | `kv/3x-ui/@dns01-webhook/egress` | `XUI_EGRESS_*` | `dns01-webhook-egress` | `cert-manager` |
+| Renovate | `kv/3x-ui/@renovate/egress` | `username`, `password` | `forgejo-renovate-egress` | `forgejo` |
+| mirror-sync | `kv/3x-ui/@mirror-sync/egress` | `username`, `password` | `mirror-sync-egress` | `rustfs` |
 
-Почему по записи на потребителя, а не одна общая: пароль можно отозвать,
-не ломая соседей, и ротация одного не трогает остальных
-(`docs/adr/0006-vault-secret-path-layout.md`).
+Пароль попадает в URL: только буквы, цифры и `-`, `_`, `.`. Символы `@`, `:`,
+`/`, `#`, `%` и пробелы ломают разбор.
 
-Значение хранится в Vault по пути `kv/3x-ui/@gatus/egress` с ключами
-`XUI_EGRESS_USERNAME` и `XUI_EGRESS_PASSWORD` и доставляется в namespace
-`monitoring` как Secret `xui-egress`. Сегмент `@gatus` — потому что кред
-выдан отдельному потребителю и должен отзываться независимо от секретов 3x-ui
-(`docs/adr/0006-vault-secret-path-layout.md`).
+Запись, созданная при `auth: noauth`, не используется: её пароль
+скомпрометирован.
 
-База панели уже содержит запись, созданную при `auth: noauth`. Переключать
-auth на неё нельзя: её пароль скомпрометирован, нужна новая пара.
-
-Реквизиты подставляются в URL прокси, поэтому пароль обязан состоять из букв,
-цифр и `-`, `_`, `.`. Символы `@`, `:`, `/`, `#`, `%` и пробелы ломают разбор
-URL.
-
-Учётная запись `dns01-webhook` — по пути `kv/3x-ui/@dns01-webhook/egress`,
-Secret `dns01-webhook-egress` в namespace `cert-manager`.
-
-Учётная запись `renovate` — по пути `kv/3x-ui/@renovate/egress` с ключами
-`username` и `password`, Secret `forgejo-renovate-egress` в namespace `forgejo`.
-Имена ключей здесь короче, чем у `gatus` и `dns01-webhook` (`XUI_EGRESS_*`):
-у новых записей они совпадают с остальными парными кредами репозитория
-(`kv/<сервис>/admin`), а старые остаются как есть, чтобы не переписывать
-значения ради имени.
-
-Учётная запись `mirror-sync` — по пути `kv/3x-ui/@mirror-sync/egress` с теми же
-ключами `username` и `password`, Secret `mirror-sync-egress` в namespace
-`rustfs`.
-
-Значение существует в двух местах — в базе панели и в Vault, — поэтому ротация
-это два шага. Порядок и команды — в `RUNBOOK.md`.
+Значение есть в базе панели и в Vault, поэтому ротация — два шага. Порядок — в
+`RUNBOOK.md`.

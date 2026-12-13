@@ -4,53 +4,29 @@
 `https://nextcloud.example.com/`. Envoy Gateway завершает TLS; порты Nextcloud,
 PostgreSQL и Redis на хост не публикуются.
 
-## Состав
-
-- `app` — Nextcloud с Apache;
-- `db` — PostgreSQL в общем кластере CNPG `shared` (подробнее «База»);
-- `redis` — кеш, сессии и блокировки файлов;
-- `cron` — рекомендуемый Nextcloud планировщик фоновых заданий;
-
-Постоянное состояние хранится в томе сервиса. Каталог `html` разделяется
-контейнерами `app` и `cron`.
-
 ## База
 
-PostgreSQL в общем кластере CNPG `shared` (namespace `databases`, эндпоинт
-`shared-rw.databases.svc.cluster.local:5432`). Роль `nextcloud`, база `nextcloud`
-и NetworkPolicy объявлены в `platform/casa/cnpg/`; пароль роль берёт из Secret'а
-`nextcloud-db-auth`, а приложение — из своего Secret'а `nextcloud-db` (ключ
-`password`). Значение одно: путь `kv/nextcloud/db`.
+PostgreSQL в общем кластере CNPG `shared` (namespace `databases`). Роль
+`nextcloud`, база и NetworkPolicy объявлены в `platform/casa/cnpg/`; пароль
+приходит из Vault (`kv/nextcloud/db`) в два Secret'а: `nextcloud-db-auth` для
+роли и `nextcloud-db` для приложения.
 
 Реальные параметры подключения живут в `config.php` внутри тома `html`, а не в
-env: переменная `POSTGRES_HOST` учитывается только при первой установке. Поэтому
-при переезде хост, пользователь и пароль БД меняются через
-`occ config:system:set dbhost/dbuser/dbpassword`, а не правкой Deployment'ов.
-Данные перенесены из локального `nextcloud-db` дампом (`pg_dump`/`pg_restore`);
-пользователь БД сменился с установочного `oc_admin` на роль `nextcloud`. Старый
-DB-Deployment и его hostPath-каталог удалены.
+env: переменная `POSTGRES_HOST` учитывается только при первой установке. Хост,
+пользователь и пароль БД меняются через
+`occ config:system:set dbhost/dbuser/dbpassword`.
 
-## Секреты
-
-Независимые пароли PostgreSQL и администратора задаются в Vault:
-`kv/nextcloud/db` (выдаёт CNPG) и `kv/nextcloud/admin`
-(`NEXTCLOUD_ADMIN_USER` / `NEXTCLOUD_ADMIN_PASSWORD`).
-
-## Фоновые задания и административные предупреждения
+## Фоновые задания
 
 Контейнер `cron` запускает `cron.php` каждые пять минут. После первого запуска
-режим фоновых заданий автоматически переключится на `Cron`. Предупреждения
-проверять в `Administration settings → Overview`.
+режим фоновых заданий переключается на `Cron`. Тяжёлые ежедневные задания идут в
+00:00 UTC, `default_phone_region` — `RU`.
 
-Окно тяжёлых ежедневных заданий — 00:00 UTC, телефонный регион — российский
-(`default_phone_region=RU`).
-
-SMTP намеренно не задаётся в конфигурации: его следует настроить в
-административном интерфейсе после выбора почтового провайдера.
+SMTP намеренно не задаётся в конфигурации: его настраивают в административном
+интерфейсе после выбора провайдера.
 
 ## Резервное копирование
 
-Манифест задания `backup-db` в репозитории отсутствует. Проверенной процедуры
-резервного копирования и восстановления базы и тома здесь не описано.
+Не настроено, проверенной процедуры восстановления нет.
 
 Первый запуск, проверка и обновление — в `RUNBOOK.md`.

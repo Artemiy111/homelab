@@ -1,78 +1,40 @@
 # High Performance Backend для Nextcloud Talk
 
-Разворачивает официальный all-in-one контейнер
-[`aio-talk`](https://github.com/nextcloud/all-in-one/tree/main/Containers/talk):
-внутри одного контейнера работают spreed-signaling server (путь
-`/standalone-signaling`), Janus MCU/SFU, NATS и eturnal TURN/STUN. Это включает
-серверное перекодирование и раздачу видео: вместо прямых P2P-соединений между
-участниками трафик идёт через сервер, поэтому качество больше не ограничено
-слабым клиентом-участником, а для больших звонков хватает одного восходящего
-потока на участника.
+Официальный all-in-one контейнер `aio-talk`: spreed-signaling
+(`/standalone-signaling`), Janus MCU/SFU, NATS и eturnal TURN/STUN. Медиа идёт
+через сервер, а не P2P: качество не зависит от слабого участника, а большим
+звонкам хватает одного восходящего потока.
 
-Адрес: `https://talk-signaling.example.com/standalone-signaling`
-(SFTP-адрес для настроек Talk). TURN/STUN слушает `<node1-ip>:3478`.
+Signaling — `https://talk-signaling.example.com/standalone-signaling`,
+TURN/STUN — `<node1-ip>:3478`.
 
 ## Топология
 
-- Signaling (HTTP/WS) проходит через Envoy Gateway: `Host(talk-signaling.*) +
-  PathPrefix(/standalone-signaling)` → контейнер `8081`. Публикуется порт `3478`
-  (tcp+udp) для TURN/STUN.
-- Пиhole-запись `address=/example.com/<node1-ip>` уже покрывает
-  поддомен `talk-signaling`, wildcard-сертификат Envoy Gateway тоже существует — новых
-  DNS/TLS-записей не требуется.
-- Внутри контейнера relay-адреса eturnal привязаны к адресу контейнера, поэтому
-  для клиентов за NAT важен проброс `3478/udp` (см. «Сетевая модель»).
+- Signaling через Envoy Gateway: `Host(talk-signaling.*) +
+  PathPrefix(/standalone-signaling)` → контейнер `:8081`.
+- `3478` (tcp+udp) привязан к `<node1-ip>`.
+- Wildcard-запись Pi-hole и сертификат Envoy Gateway уже покрывают поддомен.
 
-## Настройка Nextcloud Talk
+## Настройка
 
-HPB регистрируется в самом Talk (signaling, STUN и TURN); секреты
-`SIGNALING_SECRET` и `TURN_SECRET` лежат в Vault (`kv/talk-hpb/secret`).
+HPB регистрируется в Talk (signaling, STUN, TURN). `SIGNALING_SECRET` и
+`TURN_SECRET` — в Vault (`kv/talk-hpb/secret`).
 
-## Метрики
+## Сеть
 
-eturnal отдаёт метрики через модуль `mod_stats_prometheus` на `/metrics`
-(порт `9105`, потому что дефолтный `8081` занят signaling). Модуль включается
-патчем сгенерированного `/conf/eturnal.yml` в args Deployment'а; цель скрейпит
-vmagent (job `talk-hpb`) через Service на порту `9105`. Метрики включают
-STUN/TURN-события и состояние виртуальной машины Erlang.
+- TCP `443` терминируется на Envoy Gateway и ведёт на `8081`.
+- eturnal получает `3478`; relay-адрес патчится на `HOST_IP`, потому что
+  `hostname -i` даёт внутренний IP контейнера.
+- Диапазон relay — `TALK_RELAY_MIN_PORT..MAX_PORT`, ниже эпифемеральных портов
+  ядра; тот же диапазон публикуется (udp+tcp).
+- `whitelist_peers` — `TALK_RELAY_NETWORK`.
+- `janus.jcfg` патчится: `turn_server` → `127.0.0.1`, чтобы не было hairpin NAT.
 
-## Сетевая модель
+При изменении `TALK_RELAY_MIN/MAX_PORT` синхронно менять публикуемый диапазон.
+SELinux и firewalld не отключать. Внешним клиентам нужен проброс `3478/udp` и
+relay-диапазона на роутере.
 
-- TCP `443` завершается на Traefик и ведёт на `8081` с префиксом
-  `/standalone-signaling`.
-- UDP/TCP `3478` привязан к `<node1-ip>` и передаётся eturnal (TURN+STUN).
-- TURN relay: `/start.sh` генерирует `relay_ipv4_addr` из `hostname -i` — это
-  внутренний IP контейнера, недостижимый из LAN, поэтому конфиг патчится:
-  relay-адрес становится `HOST_IP` (LAN-IP), диапазон relay-портов
-  сужается до `TALK_RELAY_MIN_PORT..TALK_RELAY_MAX_PORT` (по умолчанию
-  `20000..20499`; диапазон выбран ниже зоны эпифемеральных портов ядра
-  `32768-60999`, чтобы избежать конфликта с исходящими соединениями) и в
-  `whitelist_peers` добавляется `TALK_RELAY_NETWORK` (`192.168.0.0/16`). Тот же
-  диапазон портов публикуется (udp+tcp) — без этого клиенты не смогут
-  достучаться до relay-адреса.
-- Janus TURN: после генерации конфига `/start.sh` патчим `janus.jcfg`,
-  заменяя `turn_server` на `127.0.0.1`, чтобы Janus обращался к eturnal
-  напрямую (localhost), а не через внешний домен. Это устраняет «hairpin NAT»
-  (трафик идёт из контейнера наружу и обратно), что снижает задержку и
-  предотвращает потерю пакетов (симптомы: `No packet received on substream`,
-  fallback на низкое качество).
-- Janus принимает медиа изнутри (через тот же eturnal); для внешних участников
-  необходим проброс `3478/udp` и relay-диапазона на роутере.
-
-SELinux и firewalld не отключать.
-
-При изменении `TALK_RELAY_MIN/MAX_PORT` синхронно менять публикуемый диапазон
-портов.
-
-## Качество видео
-
-Максимальный битрейт медиапотока настраивается переменными `TALK_MAX_STREAM_BITRATE`
-(видео) и `TALK_MAX_SCREEN_BITRATE` (шаринг экрана). Текущие значения:
-- Видео: 15 Мбит/с — достаточно для 1440p@30fps с запасом.
-- Экран: 25 Мбит/с — для高质量 шаринга.
-
-Оба значения задаются в секретах сервиса и применяются как в signaling server
-(`maxstreambitrate` / `maxscreenbitrate` в `signaling.conf`), так и в Janus MCU.
-Изменять синхронно в секретах сервиса.
+Максимальный битрейт — `TALK_MAX_STREAM_BITRATE` и `TALK_MAX_SCREEN_BITRATE`,
+задаются в секретах и применяются в signaling и Janus.
 
 Firewall и проверка — в `RUNBOOK.md`.
