@@ -11,6 +11,7 @@ resources:
   - config.pvc.yaml
   - networkpolicy.yaml
   - route.yaml
+  - backendtrafficpolicy.yaml
   - vaultauth.yaml
   - vaultstaticsecret.yaml
   - vaultstaticsecret-scrape.yaml

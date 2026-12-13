@@ -10,8 +10,6 @@ spec:
   hostnames:
     - ha.biplane.casa
   rules:
-    # nativeLB не переносим: в Gateway API его нет, и он здесь не нужен —
-    # под hostNetwork, endpoint сервиса и так адрес узла.
     - backendRefs:
         - name: home-assistant
           port: 80
