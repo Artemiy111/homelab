@@ -106,6 +106,7 @@ metrics:
     service:
       enabled: true
     addRoutersLabels: true
+    buckets: "0.005,0.01,0.025,0.05,0.1,0.3,1.2,5"
 
 # Нативный health-endpoint entrypoint'а. Нужен, чтобы мониторинг проверял
 # живость Traefik без авторизации: панель /dashboard закрыта oauth2-proxy и
