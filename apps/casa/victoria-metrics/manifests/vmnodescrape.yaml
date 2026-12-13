@@ -11,6 +11,13 @@ spec:
   tlsConfig:
     insecureSkipVerify: true
   path: /metrics
+  honorLabels: true
+  honorTimestamps: false
+  relabelConfigs:
+    - sourceLabels: [__metrics_path__]
+      targetLabel: metrics_path
+    - targetLabel: job
+      replacement: kubelet
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMNodeScrape
@@ -25,3 +32,10 @@ spec:
   tlsConfig:
     insecureSkipVerify: true
   path: /metrics/cadvisor
+  honorLabels: true
+  honorTimestamps: false
+  relabelConfigs:
+    - sourceLabels: [__metrics_path__]
+      targetLabel: metrics_path
+    - targetLabel: job
+      replacement: kubelet
