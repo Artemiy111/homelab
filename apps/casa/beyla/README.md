@@ -8,7 +8,7 @@ Synapse поддерживает только legacy Opentracing (Jaeger), у Li
 секции `otel`, coturn и lk-jwt-service OTel не поддерживают. Beyla снимает
 данные eBPF-пробами на уровне протокола — приложения остаются нетронутыми.
 
-Трейсы на входном слое (Traefik) при этом сохраняются: Traefik пропагирует
+Трейсы на входном слое (Envoy Gateway) при этом сохраняются: Envoy пропагирует
 `traceparent`, и сэмплер `parentbased_traceidratio` уважает решение родителя,
 поэтому один запрос даёт и ingress-span, и span сервиса.
 

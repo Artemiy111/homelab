@@ -8,7 +8,7 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - element.biplane.casa
   rules:
@@ -22,6 +22,15 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
       backendRefs:
         - name: livekit
           port: 80
@@ -35,6 +44,15 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
       backendRefs:
         - name: matrix-rtc-auth
           port: 80
@@ -63,6 +81,16 @@ spec:
           name: mas
           namespace: mas
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
     - matches:
         - path:
             type: PathPrefix
@@ -70,6 +98,16 @@ spec:
       backendRefs:
         - name: synapse
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
     - matches:
         - path:
             type: PathPrefix
@@ -77,6 +115,16 @@ spec:
       backendRefs:
         - name: synapse
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
     - matches:
         - path:
             type: Exact
@@ -84,10 +132,31 @@ spec:
       backendRefs:
         - name: synapse
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
     - backendRefs:
         - name: element-web
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
 ---
+
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -98,7 +167,7 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - biplane.casa
   rules:
@@ -109,6 +178,16 @@ spec:
       backendRefs:
         - name: synapse
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
     - matches:
         - path:
             type: Exact
@@ -116,6 +195,16 @@ spec:
       backendRefs:
         - name: synapse
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
     - matches:
         - path:
             type: PathPrefix
@@ -123,3 +212,13 @@ spec:
       backendRefs:
         - name: synapse
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN

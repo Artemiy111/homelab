@@ -1,0 +1,51 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: homelab
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: envoy-gateway
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: homelab
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: '*.biplane.casa'
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: wildcard-casa-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: apex
+      protocol: HTTPS
+      port: 443
+      hostname: biplane.casa
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: wildcard-casa-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: '*.biplane.casa'
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: http-apex
+      protocol: HTTP
+      port: 80
+      hostname: biplane.casa
+      allowedRoutes:
+        namespaces:
+          from: Same

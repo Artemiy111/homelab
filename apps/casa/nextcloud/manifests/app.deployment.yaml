@@ -133,7 +133,7 @@ spec:
                 configMapKeyRef:
                   name: homelab-config
                   key: DEFAULT_LOCALE
-            # Обратный прокси — Traefik в кластере (pod CIDR k0s).
+            # Обратный прокси — Envoy Gateway в кластере (pod CIDR k0s).
             - name: TRUSTED_PROXIES
               value: "10.244.0.0/16"
             - name: APACHE_DISABLE_REWRITE_IP

@@ -20,7 +20,7 @@ spec:
       app: grafana
   title: homelab
 ---
-# Шесть дашбордов. JSON лежит в ConfigMap `grafana-dashboards` (ключ — имя
+# Пять дашбордов. JSON лежит в ConfigMap `grafana-dashboards` (ключ — имя
 # файла из config/dashboards/), CR на него ссылается через configMapRef.
 # Так JSON не дублируется в CR: 249 КБ в CR — это CR на четверть мегабайта,
 # который нечитаем в diff и упирается в лимит размера объекта.
@@ -84,34 +84,6 @@ spec:
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
-  name: traefik
-  namespace: monitoring
-spec:
-  instanceSelector:
-    matchLabels:
-      app: grafana
-  folderRef: homelab
-  configMapRef:
-    name: grafana-dashboards
-    key: traefik.json
----
-apiVersion: grafana.integreatly.org/v1beta1
-kind: GrafanaDashboard
-metadata:
-  name: traefik-official
-  namespace: monitoring
-spec:
-  instanceSelector:
-    matchLabels:
-      app: grafana
-  folderRef: homelab
-  configMapRef:
-    name: grafana-dashboards
-    key: traefik-official.json
----
-apiVersion: grafana.integreatly.org/v1beta1
-kind: GrafanaDashboard
-metadata:
   name: logs-overview
   namespace: monitoring
 spec:
@@ -136,17 +108,3 @@ spec:
   configMapRef:
     name: grafana-dashboards
     key: trivy-operator.json
----
-apiVersion: grafana.integreatly.org/v1beta1
-kind: GrafanaDashboard
-metadata:
-  name: traefik-service-traffic
-  namespace: monitoring
-spec:
-  instanceSelector:
-    matchLabels:
-      app: grafana
-  folderRef: homelab
-  configMapRef:
-    name: grafana-dashboards
-    key: traefik-service-traffic.json

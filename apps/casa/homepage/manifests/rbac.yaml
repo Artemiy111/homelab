@@ -27,13 +27,6 @@ rules:
       - get
       - list
   - apiGroups:
-      - traefik.io
-    resources:
-      - ingressroutes
-    verbs:
-      - get
-      - list
-  - apiGroups:
       - metrics.k8s.io
     resources:
       - nodes

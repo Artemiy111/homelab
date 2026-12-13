@@ -1,12 +1,10 @@
-# NetworkPolicy для namespace сервиса: default-deny ingress плюс явные
-# разрешения. DNS публикуется через externalIPs, поэтому клиенты приходят с
+# DNS публикуется через externalIPs, поэтому клиенты приходят с
 # реальных адресов — их приходится перечислять:
 #   - 192.168.0.0/16 — локальная сеть: клиенты ходят на <node1-ip>:53, и роутер
 #     форвардит DNS-запросы оттуда же;
 #   - 100.64.0.0/10 — tailnet;
 #   - 10.244.0.0/16 — поды кластера: gatus (и любой другой под) явно
 #     резолвит через Technitium (dns-resolver в конфиге).
-# Админка (5380) доступна только через traefik. Egress не ограничивается.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -32,7 +30,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system
     - from:
         - namespaceSelector:
             matchLabels:

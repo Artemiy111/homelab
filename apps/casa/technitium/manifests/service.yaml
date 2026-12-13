@@ -10,7 +10,6 @@ spec:
   selector:
     app: technitium
   ports:
-    # Админка/API за Traefik (dns.<домен>).
     - name: http
       port: 80
       targetPort: http

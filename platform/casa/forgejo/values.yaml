@@ -3,27 +3,16 @@
 # dns01-webhook). Ставится официальным чартом forgejo-contrib/forgejo-helm из
 # каталога `.` репозитория, Argo рендерит его сам.
 #
-# Значения вынесены из `spec.source.helm.valuesObject` в
-# `platform/casa/forgejo/values.yaml`, Application подключает их через `$values` —
-# второй источник в `spec.sources`.
 
 image:
   registry: data.forgejo.org
   repository: forgejo/forgejo
   tag: 17.0.2-rootless
-  # Образ пинен по дагисту: чарт рендерит tag@digest, и разворачивается именно
-  # дайджест — правка одного тега образ не меняет. Тег версионный, чтобы он и
-  # дайджест называли одну и ту же версию.
   digest: sha256:6554520f7574602100b7d6620c6ac5b18cec30325f823777497eac36234f5cf8
   rootless: true
 
 gitea:
   admin:
-    # Служебный админ forgejo-admin, не личный аккаунт: роль в сервисе и
-    # человек — разные сущности. Логин не может быть `admin` — Forgejo
-    # резервирует это имя («name is reserved»). Пароль приходит из
-    # Secret'а forgejo-admin в values не попадает.
-    #
     # keepUpdated перетирал бы пароль при каждом рестарте пода, поэтому
     # initialOnlyNoReset: выставляем один раз, дальше правит человек.
     email: admin@biplane.casa
@@ -62,7 +51,7 @@ gitea:
       SSH_DOMAIN: forgejo.biplane.casa
       # PROTOCOL — про листенер самого Forgejo, а не про внешний адрес: с
       # `https` он пытается поднять TLS на :3000 и падает («Failed to load https
-      # cert file»). TLS терминирует Traefik, поэтому здесь http, а внешний
+      # cert file»). TLS терминирует Envoy Gateway, поэтому здесь http, а внешний
       # адрес задаёт ROOT_URL.
       PROTOCOL: http
       # Без явного DOMAIN чарт берёт его из дефолтного ingress.hosts
@@ -74,7 +63,7 @@ gitea:
       NAME: forgejo
       USER: forgejo
     security:
-      # Обратный прокси — Traefik в кластере (pod CIDR k0s).
+      # Обратный прокси — Envoy Gateway в кластере (pod CIDR k0s).
       REVERSE_PROXY_TRUSTED_PROXIES: 10.244.0.0/16
     service:
       DISABLE_REGISTRATION: true
@@ -177,11 +166,6 @@ service:
     externalIPs:
       - 192.168.1.254
 
-# Ingress — свой файл (apps/casa/forgejo/manifests/route.yaml), как у остальных
-# сервисов. Встроенный выключен: он собирал ROOT_URL из наличия ingress.tls, а
-# Argo считал объект нездоровым, потому что Traefik не пишет
-# status.loadBalancer. Поэтому ROOT_URL и PROTOCOL заданы явно и не зависят от
-# чарта.
 ingress:
   enabled: false
 

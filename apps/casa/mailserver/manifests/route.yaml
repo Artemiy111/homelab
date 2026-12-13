@@ -6,14 +6,25 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - mailserver.biplane.casa
   rules:
     - backendRefs:
         - name: mailserver
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
 ---
+
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -22,10 +33,20 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - mail.biplane.casa
   rules:
     - backendRefs:
         - name: mail
           port: 80
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN

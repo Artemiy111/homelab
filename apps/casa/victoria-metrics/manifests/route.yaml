@@ -6,30 +6,20 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - vm.biplane.casa
   rules:
     - backendRefs:
-        # Имя Service — без дефиса, как в victoriametrics.service.yaml. Здесь
-        # стояло victoria-metrics, и Traefik не находил бэкенд: 500 с
-        # OriginStatus 0. Имя самого HTTPRoute остаётся с дефисом — оно в
-        # идентификаторе ресурса.
         - name: victoriametrics
           port: 80
-          filters:
-            - type: ExtensionRef
-              extensionRef:
-                group: traefik.io
-                kind: Middleware
-                name: oauth2-proxy
-            - type: ExtensionRef
-              extensionRef:
-                group: traefik.io
-                kind: Middleware
-                name: secure-headers
-            - type: ExtensionRef
-              extensionRef:
-                group: traefik.io
-                kind: Middleware
-                name: ratelimit-default
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN

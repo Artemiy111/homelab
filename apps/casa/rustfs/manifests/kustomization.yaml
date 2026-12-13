@@ -12,7 +12,6 @@ resources:
   - networkpolicy.yaml
   - mirror-sync.cronjob.yaml
   - route.yaml
-  - rustfs-root-redirect.middleware.yaml
 configMapGenerator:
   # Скрипт синка и манифест артефактов. CronJob ссылается на имя `mirror-sync`,
   # kustomize подставляет хэш контента — правка файлов пересоздаёт ConfigMap и

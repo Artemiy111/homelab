@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - vmscrapeservice.yaml
+  - vmpodscrape-envoy-proxy.yaml
+  - namespace.yaml
+  - networkpolicy-default-deny.yaml
+  - networkpolicy-envoy-proxy.yaml
+  - networkpolicy-control-plane.yaml
+  - networkpolicy-default-content.yaml
+  - gatewayclass.yaml
+  - envoyproxy.yaml
+  - gateway-homelab.yaml
+  - certificate-wildcard-casa.yaml
+  - http-redirect.route.yaml
+  - default-content.configmap.yaml
+  - default-content.deployment.yaml
+  - default-content.service.yaml
+  - default-content.route.yaml

@@ -69,6 +69,8 @@ resources:
   - platform/coredns.yaml
   - platform/dns01-webhook.yaml
   - platform/eck-operator.yaml
+  - platform/envoy-gateway-crds.yaml
+  - platform/envoy-gateway.yaml
   - platform/falco.yaml
   - platform/forgejo.yaml
   - platform/gateway-api.yaml
@@ -82,7 +84,6 @@ resources:
   - platform/monitoring.yaml
   - platform/priorityclasses.yaml
   - platform/snapshot-controller.yaml
-  - platform/traefik.yaml
   - platform/trivy-operator.yaml
   - platform/vault-secrets-operator.yaml
   - platform/vault.yaml

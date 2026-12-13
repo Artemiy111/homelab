@@ -5,6 +5,7 @@ resources:
   - vmscrapeservice.yaml
   - deployment.yaml
   - service.yaml
+  - referencegrant.yaml
 configMapGenerator:
   # config.yaml собирается в ConfigMap `otel-collector`; kustomize добавляет хэш
   # содержимого к имени и переписывает ссылку в Deployment, поэтому правка

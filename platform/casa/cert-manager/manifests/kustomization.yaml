@@ -6,6 +6,5 @@ resources:
   - namespace.yaml
   - vaultauth.yaml
   - vaultstaticsecret.yaml
-  - certificate-wildcard-casa.yaml
   - clusterissuer-letsencrypt-prod-casa.yaml
   - clusterissuer-letsencrypt-staging-casa.yaml

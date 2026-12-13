@@ -8,7 +8,7 @@ OTLP (сейчас это RustFS), и как единая точка приём�
 ```
 RustFS ──OTLP──> otel-collector:4318 ──Prometheus──> :8889 <──vmagent
 Open WebUI ──OTLP/gRPC──> otel-collector:4317
-Traefik ──OTLP──> otel-collector:4318 ──OTLP──> tempo:4317
+Envoy Gateway ──OTLP──> otel-collector:4317 ──OTLP──> tempo:4317
 ```
 
 ## Как устроен

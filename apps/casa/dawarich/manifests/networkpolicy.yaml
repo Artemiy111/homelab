@@ -3,7 +3,7 @@
 # Внутри namespace общаются:
 #   dawarich → dawarich-db:5432, dawarich-redis:6379
 # Снаружи:
-#   traefik     → dawarich:3000
+#   envoy-gateway     → dawarich:3000
 #   cnpg-system → dawarich-db:8000, 5432
 #   vmagent     → dawarich:3000, dawarich-db:9187, dawarich-redis-exporter:9121
 #
@@ -36,7 +36,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: monitoring

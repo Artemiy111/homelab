@@ -1,6 +1,6 @@
 # NetworkPolicy: default-deny ingress + явные разрешения.
 # SMTP/IMAP публикуются через externalIPs (25/465/993) и должны принимать
-# клиентов из интернета — открыты всем. Веб (8080) — только traefik,
+# клиентов из интернета — открыты всем. Веб (8080) — только envoy-gateway,
 # метрики скрейпит vmagent из monitoring. Egress не ограничивается.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -27,7 +27,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system
     - from:
         - namespaceSelector:
             matchLabels:

@@ -1,5 +1,5 @@
 # Базовый NetworkPolicy: default-deny ingress + явные разрешения.
-# traefik — веб; SSH (2222) открыт наружу для git-клиентов; vmagent из
+# envoy-gateway — веб; SSH (2222) открыт наружу для git-клиентов; vmagent из
 # monitoring скрейпит метрики приложения на порту 80 — чарт тянул containerPort
 # за service.http.port (см. clusters/casa/argocd/platform/forgejo.yaml).
 # CNPG отдаёт метрики базы отдельно, из namespace databases.
@@ -29,7 +29,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system
     - from:
         - namespaceSelector:
             matchLabels:

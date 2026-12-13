@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - talk-signaling.biplane.casa
   rules:
@@ -20,6 +20,15 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN
       backendRefs:
         - name: talk-hpb
           port: 80

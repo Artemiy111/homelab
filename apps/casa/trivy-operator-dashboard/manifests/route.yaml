@@ -6,26 +6,20 @@ metadata:
 spec:
   parentRefs:
     - name: homelab
-      namespace: traefik
+      namespace: envoy-gateway-system
   hostnames:
     - trivy.biplane.casa
   rules:
     - backendRefs:
         - name: trivy-operator-dashboard
           port: 8900
-          filters:
-            - type: ExtensionRef
-              extensionRef:
-                group: traefik.io
-                kind: Middleware
-                name: oauth2-proxy
-            - type: ExtensionRef
-              extensionRef:
-                group: traefik.io
-                kind: Middleware
-                name: secure-headers
-            - type: ExtensionRef
-              extensionRef:
-                group: traefik.io
-                kind: Middleware
-                name: ratelimit-default
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Strict-Transport-Security
+                value: 'max-age=31536000; includeSubDomains'
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-Frame-Options
+                value: SAMEORIGIN

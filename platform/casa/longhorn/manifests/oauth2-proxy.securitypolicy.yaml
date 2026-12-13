@@ -1,0 +1,28 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: oauth2-proxy
+  namespace: longhorn-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: longhorn
+  extAuth:
+    headersToExtAuth:
+      - cookie
+      - x-forwarded-for
+      - x-forwarded-host
+      - x-forwarded-proto
+      - user-agent
+      - accept
+    http:
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: oauth2-proxy
+          namespace: oauth2-proxy
+          port: 4180
+      headersToBackend:
+        - x-auth-request-user
+        - x-auth-request-email

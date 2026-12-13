@@ -41,7 +41,7 @@ Every number above is computed from git and checked by a CI gate, so it cannot d
 
 ## Stack
 
-- **Platform and storage:** k0s, Argo CD, Traefik, cert-manager, Longhorn, Technitium DNS
+- **Platform and storage:** k0s, Argo CD, Envoy Gateway, cert-manager, Longhorn, Technitium DNS
 - **Identity and secrets:** Zitadel, Vault
 - **Data:** CloudNativePG, MariaDB, RustFS
 - **Git:** Forgejo

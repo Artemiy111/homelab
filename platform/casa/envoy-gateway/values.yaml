@@ -1,0 +1,18 @@
+crds:
+  enabled: false
+
+deployment:
+  replicas: 1
+  priorityClassName: platform-critical
+  envoyGateway:
+    resources:
+      requests:
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+
+config:
+  envoyGateway:
+    logging:
+      level:
+        default: info

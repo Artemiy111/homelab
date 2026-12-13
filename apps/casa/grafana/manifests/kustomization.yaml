@@ -46,9 +46,6 @@ configMapGenerator:
       - config/dashboards/cloudnative-pg.json
       - config/dashboards/postgresql-database.json
       - config/dashboards/storage-capacity.json
-      - config/dashboards/traefik.json
-      - config/dashboards/traefik-service-traffic.json
-      - config/dashboards/traefik-official.json
       - config/dashboards/logs-overview.json
       - config/dashboards/trivy-operator.json
 generatorOptions:

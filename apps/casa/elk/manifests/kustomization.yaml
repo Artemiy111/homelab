@@ -9,4 +9,3 @@ resources:
   - filebeat-rbac.yaml
   - filebeat.yaml
   - networkpolicy.yaml
-  - serverstransport.yaml

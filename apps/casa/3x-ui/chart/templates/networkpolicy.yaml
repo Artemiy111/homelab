@@ -6,7 +6,7 @@
 #     cert-manager (DNS-01 webhook ходит к API Spaceship через прокси),
 #     forgejo (Renovate: WAF часть апстримов режет запросы из этой сети) и
 #     rustfs (mirror-sync: реестр Terraform режет запросы по геолокации);
-#   - панель 2053 доступна через traefik, мониторингу и uptime-kuma.
+#   - панель 2053 доступна через envoy-gateway, мониторингу и uptime-kuma.
 # Egress не ограничивается.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -33,7 +33,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system
     - from:
         - namespaceSelector:
             matchLabels:

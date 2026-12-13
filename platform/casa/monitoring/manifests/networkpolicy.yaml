@@ -1,10 +1,3 @@
-# Базовый NetworkPolicy для namespace monitoring: default-deny ingress плюс
-# явные разрешения. traefik — UI (grafana, vm); gatus и
-# uptime-kuma проверяют внутренние сервисы (victoriametrics, vmagent,
-# grafana) напрямую по к8s-именам; kube-state-metrics приходит из default;
-# opencost читает метрики для расчёта стоимости; grafana-operator ходит в
-# API инстанса Grafana, которым сам же управляет (#645).
-# Egress не ограничивается.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -30,7 +23,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system
     - from:
         - namespaceSelector:
             matchLabels:

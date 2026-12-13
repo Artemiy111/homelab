@@ -10,7 +10,7 @@ spec:
   selector:
     app: mailserver
   ports:
-    # JMAP/API/админка Stalwart за Traefik (mailserver.<домен>).
+    # JMAP/API/админка Stalwart за Envoy Gateway (mailserver.<домен>).
     - name: http
       port: 80
       targetPort: http

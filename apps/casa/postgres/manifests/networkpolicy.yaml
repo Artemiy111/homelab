@@ -1,5 +1,5 @@
 # Базовый NetworkPolicy для namespace сервиса: default-deny ingress плюс
-# явные разрешения. Внутрь ходят traefik (pgweb) и поды namespace.
+# явные разрешения. Внутрь ходят envoy-gateway (pgweb) и поды namespace.
 # Метрики базы отдаёт CNPG, не этот namespace. Egress не ограничивается.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -26,4 +26,4 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: traefik
+              kubernetes.io/metadata.name: envoy-gateway-system

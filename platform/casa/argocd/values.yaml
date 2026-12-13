@@ -4,15 +4,14 @@
 # Посмотреть все ~4900 строк дефолтов:
 #   helm show values argo/argo-cd --version 10.9.1
 #
-# ─── Почему в этом файле нет ничего про Traefik ──────────────────────────
+# ─── Почему в этом файле нет ничего про ingress ──────────────────────────
 # Чарт не определяет ingress-контроллер и не должен: он лишь умеет рендерить
 # обычный networking.k8s.io/v1 Ingress, если включить server.ingress.enabled
 # (по умолчанию false). Даже у server.ingress.controller выбор всего из
-# generic | aws | gke — Traefik там не предусмотрен, потому что это
-# не аннотации, а отдельный CRD-провайдер.
-# Мы используем IngressRoute (см. argocd/route.yaml), поэтому
+# generic | aws | gke — Gateway API там не предусмотрен.
+# Мы используем HTTPRoute (см. argocd/route.yaml), поэтому
 # от Argo требуется ровно одно: отдавать HTTP-бэкенд, раз TLS терминирует
-# Traefik. За это отвечает configs.params."server.insecure" ниже.
+# Envoy Gateway. За это отвечает configs.params."server.insecure" ниже.
 # ─────────────────────────────────────────────────────────────────────────
 
 global:
@@ -30,7 +29,7 @@ global:
 configs:
   # → argocd-cmd-params-cm. Ключ = имя флага без "--".
   params:
-    # терминируем TLS в Traefik
+    # терминируем TLS в Envoy Gateway
     server.insecure: true
 
     # кэш отрендеренных манифестов, дефолт 24h. Ошибка рендера кэшируется на
@@ -65,6 +64,18 @@ configs:
   # → argocd-cm.
   cm:
     timeout.reconciliation: 60s
+
+    resource.customizations.health.argoproj.io_Application: |
+      if obj.metadata.name ~= "envoy-gateway-crds" and obj.metadata.name ~= "gateway-api" then
+        return { status = "Healthy" }
+      end
+      if obj.status == nil or obj.status.health == nil or obj.status.sync == nil then
+        return { status = "Progressing", message = "Waiting for CRD application" }
+      end
+      if obj.status.sync.status ~= "Synced" then
+        return { status = "Progressing", message = "Waiting for CRDs to sync" }
+      end
+      return obj.status.health
 
     resource.customizations.health.postgresql.cnpg.io_Cluster: |
       hs = {}

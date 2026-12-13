@@ -70,7 +70,7 @@ namespace'ов закрыто NetworkPolicy. Все они считаются и
 Список исключений пересчитывается генератором и лежит в `status.json`, здесь —
 разбор каждого.
 
-- **Control plane:** `argocd`, `cert-manager` и `traefik` ограничивают входящие
+- **Control plane:** `argocd`, `cert-manager` и `envoy-gateway` ограничивают входящие
   соединения NetworkPolicy; обоснование и ограничения — в
   [ADR 0017](../adr/0017-control-plane-networkpolicy.md).
 - **Остальные исключения:** список в `status.json` требует сверки с живым

@@ -54,7 +54,7 @@ critical=(
   platform/casa/cert-manager
   platform/casa/cloudnative-pg
   platform/casa/cnpg
-  platform/casa/traefik
+  platform/casa/envoy-gateway
   platform/casa/vault
   platform/casa/vault-secrets-operator
 )

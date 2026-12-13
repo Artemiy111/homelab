@@ -54,7 +54,7 @@ endpoints:
     url: ${HOST_IP}
     interval: 60s
     dns:
-      query-name: traefik.${DOMAIN}
+      query-name: oauth.${DOMAIN}
       query-type: A
     conditions:
       - "[DNS_RCODE] == NOERROR"
@@ -404,7 +404,7 @@ endpoints:
   - name: Talk signaling
     group: Applications
     # Nextcloud Talk high-performance backend (eturnal); префикс
-    # /standalone-signaling Traefik снимает перед проксированием.
+    # /standalone-signaling ingress снимает перед проксированием.
     url: https://talk-signaling.${DOMAIN}/standalone-signaling/api/v1/welcome
     interval: 60s
     client: *https-client

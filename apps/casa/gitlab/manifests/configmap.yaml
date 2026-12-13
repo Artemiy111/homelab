@@ -17,21 +17,21 @@ data:
     external_url "https://gitlab.#{ENV['DOMAIN']}"
     gitlab_rails['time_zone'] = ENV['TZ']
 
-    # TLS терминирует Traefik, поэтому внутренний nginx отдаёт plain HTTP на 80.
-    # redirect_http_to_https=false — иначе GitLab отвечал бы 301 на https и
-    # получился бы цикл редиректов Traefik -> GitLab -> Traefik.
+    # TLS терминирует Envoy Gateway, поэтому внутренний nginx отдаёт plain HTTP
+    # на 80. redirect_http_to_https=false — иначе GitLab отвечал бы 301 на https и
+    # получился бы цикл редиректов Envoy Gateway -> GitLab -> Envoy Gateway.
     nginx['listen_port'] = 80
     nginx['listen_https'] = false
     nginx['redirect_http_to_https'] = false
 
-    # Pod CIDR k0s: запросам от Traefik можно доверять и брать из
+    # Pod CIDR k0s: запросам от Envoy Gateway можно доверять и брать из
     # X-Forwarded-Proto схему https. Без этого Rails строит ссылки как http.
     gitlab_rails['trusted_proxies'] = ['10.244.0.0/16']
 
     # /-/readiness, /-/health и /-/liveness отвечают только клиентам из этого
     # allowlist (по умолчанию — только localhost). http-пробы kubelet приходят
     # с IP узла (<node1-ip>), поэтому без него пробы получают 404, под
-    # навсегда остаётся NotReady, а Traefik — без endpoints. Под CIDR — на
+    # навсегда остаётся NotReady, а ingress — без endpoints. Под CIDR — на
     # случай проверок изнутри кластера (например, gatus).
     gitlab_rails['monitoring_whitelist'] = ['127.0.0.0/8', '::1', '10.244.0.0/16', '<lan-cidr>']
 

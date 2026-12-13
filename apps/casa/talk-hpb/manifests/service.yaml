@@ -5,11 +5,6 @@ metadata:
     app: talk-hpb
   name: talk-hpb
   namespace: talk-hpb
-  annotations:
-    # hostNetwork: endpoint сервиса — адрес узла, dial в него попадает в сам
-    # Traefik. nativeLB уводит запрос на clusterIP → hostPort. Подробности в
-    # apps/casa/home-assistant/manifests/service.yaml.
-    traefik.io/service.nativelb: "true"
 spec:
   type: ClusterIP
   selector:

@@ -7,5 +7,5 @@ data:
   structurizr.properties: |
     # включить браузерный DSL editor
     structurizr.feature.ui.dslEditor=true
-    # базовый URL сервера за обратным прокси (Traefik)
+    # базовый URL сервера за обратным прокси
     structurizr.url=https://structurizr.biplane.casa

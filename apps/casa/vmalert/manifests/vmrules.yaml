@@ -196,7 +196,7 @@ spec:
       annotations:
         summary: В Tempo не поступают трейсы
         description: 'Tempo и OTel Collector живы, но поток спанов пуст. Источники
-          трейсов: Traefik (ingress) и Beyla (сервисы namespace element). После #542
+          трейсов: Envoy Gateway (ingress) и Beyla (сервисы namespace element). После #542
           именно поломка Beyla делает внутренние трейсы пустыми незаметно. Проверить
           up{job="beyla"} и логи подов beyla.'
         runbook: apps/casa/beyla/README.md

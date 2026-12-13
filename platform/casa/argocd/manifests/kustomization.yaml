@@ -6,4 +6,3 @@ resources:
   - networkpolicy.yaml
   - argocd-application-controller.vpa.yaml
   - route.yaml
-  - secure-headers.middleware.yaml
