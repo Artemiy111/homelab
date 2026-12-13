@@ -17,7 +17,7 @@ node-exporter (9100) и alloy (12345).
 
 Namespace обслуживает больше десятка приложений, но правило прежнее: владелец
 объявляет свой namespace в своём каталоге, а не отдаёт его потребителям.
-Промежуточные middleware Traefik живут отдельно, в
+Политики входа Envoy Gateway живут отдельно, в
 `apps/casa/monitoring-middlewares/`.
 
 До появления этого юнита `namespace.yaml` и `networkpolicy.yaml` лежали в

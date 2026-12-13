@@ -6,7 +6,7 @@
 
 - SMTP: `25` (приём), `465` (implicit TLS)
 - IMAP: `993`
-- JMAP / API Stalwart: порт `80` (Service; в контейнере слушает 8080), за Traefik на
+- JMAP / API Stalwart: порт `80` (Service; в контейнере слушает 8080), за Envoy Gateway на
   `https://mailserver.example.com/`
 - Веб-почта Bulwark: `https://mail.example.com/`
 
@@ -28,8 +28,8 @@ Bulwark.
 
 ## DNS и сертификаты
 
-Сертификаты для `mailserver.*` и `mail.*` выпускает Traefik (DNS-01 через
-<dns-provider>). Записи `A`/`AAAA` на эти имена должны указывать на сервер.
+HTTPS для `mailserver.*` и `mail.*` использует wildcard-сертификат
+cert-manager на шлюзе Envoy. Записи `A`/`AAAA` на эти имена должны указывать на сервер.
 
 Обратите внимание: публикация порта `25` на роутере требует, чтобы провайдер не
 блокировал входящий SMTP. Порт `465` — альтернативная точка приёма для

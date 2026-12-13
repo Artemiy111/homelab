@@ -1,7 +1,7 @@
 # Grafana
 
 Grafana — единый UI для дашбордов поверх VictoriaMetrics. Сервис развёрнут в
-Kubernetes и доступен через Traefik кластера по адресу
+Kubernetes и доступен через Envoy Gateway кластера по адресу
 `https://grafana.example.com/` за `oauth2-proxy`.
 
 Отделён от `apps/casa/victoria-metrics/`: Grafana — независимый слой визуализации
@@ -78,12 +78,9 @@ uid зафиксированы в `spec.datasource.uid`: на них ссыла�
 `config/dashboards/`, и смена uid удалила бы старый datasource и создала новый —
 дашборды остались бы без источника.
 
-Связи между источниками: из трейса можно уйти в логи (`tracesToLogsV2` у Tempo),
-из лога — в трейс (`derivedFields` по `trace_id` у Loki), из профиля — в трейс
-(`tracesToProfiles` у Pyroscope). У Traefik включены JSON access-логи
-(`accessLog` в `clusters/casa/argocd/platform/traefik.yaml`), и в них есть поле
-`trace_id`, поэтому переходы trace↔log находят результат: логи Traefik попадают
-в Loki через Alloy.
+Связи между источниками позволяют переходить между трейсами, логами и
+профилями. Наличие данных на обеих сторонах перехода зависит от настроек
+инструментирования и полей логов.
 
 Значения `${...}` уходят в Grafana как есть — подстановки переменных
 провижининга на этом пути больше нет. Это чинит ошибку, которая была не видна
@@ -102,33 +99,9 @@ API отвечала 403. У `UpdateDataSourceCommand` поля `editable` не�
 
 ## Дашборды
 
-`HTTP: сервисы и latency` показывает p50, p90, p95 и p99 HTTP-запросов к backend Traefik, RPS и долю ответов 5xx. Для сравнения одного сервиса выберите Service из backend с HTTP-трафиком за выбранный период. Это измерения на стороне Traefik; при отсутствии запросов доля ошибок и перцентили не определены. Имена backend сопоставляются с `kube_service_info` по составному ключу, поэтому совпадения склеенных имён namespace и Service неоднозначны.
-
-Дашборды описаны CR `GrafanaDashboard`, все в
-папке `homelab` (`GrafanaFolder`, та же CR — на неё ссылаются и правила
-алертинга). JSON лежит в `config/dashboards/`, собирается в ConfigMap
-`grafana-dashboards` и подтягивается оператором через `spec.configMapRef` — JSON
-не дублируется в CR: 249 КБ на `cloudnative-pg` в CR были бы нечитаемым
-объектом на четверть мегабайта.
-
-Дашборды: `cloudnative-pg.json` и `postgresql-database.json` — экспорт из UI
-Grafana; `traefik.json` — написан руками под метрики Traefik;
-`traefik-official.json` — официальный дашборд Traefik с grafana.com, вендорен с
-правками под наш datasource (см. ниже); `storage-capacity.json` — обзор
-заполняемости томов: PVC по `kubelet_volume_stats_*`, тома и узлы Longhorn по
-`longhorn_*`, файловые системы узла; `trivy-operator.json` — community-дашборд
-Trivy Operator с grafana.com, вендорен так же, как `traefik-official.json`.
-
-`trivy-operator.json` живёт на метриках trivy-operator (`trivy_image_vulnerabilities`,
-`trivy_resource_configaudits`, `trivy_role_rbacassessments` и т. д.). Их забирает
-vmagent через `VMServiceScrape` юнита trivy-operator; без сбора
-панели пустые, а дашборд при этом выглядит рабочим.
-
-`traefik.json` и `traefik-official.json` не дублируют друг друга: официальный
-не содержит ни одного запроса `traefik_router_*` (все 14 панелей смотрят на
-service/entrypoint), per-router панели есть только в самописном. Per-router
-метрики появляются с `metrics.prometheus.addRoutersLabels=true` в
-`clusters/casa/argocd/platform/traefik.yaml` (#284).
+Дашборды описаны CR `GrafanaDashboard` в папке `homelab`. JSON хранится в
+`config/dashboards/`, собирается в ConfigMap и подтягивается оператором. Среди
+них — обзоры PostgreSQL, хранилища, логов и Trivy Operator.
 
 **Правки в UI откатываются сами.** У реконсиля `GrafanaDashboard` нет пропуска
 реконсиля по хэшу, он перезаписывает дашборд на каждом проходе, а период
@@ -172,52 +145,6 @@ JSON-файлы хранятся в читаемом виде (`indent=2`), су
 с которым падает client-side apply, поэтому **Grafana применяется только
 server-side apply** — он эту аннотацию не пишет. Проверено на стенде:
 `metadata.annotations: Too long` при 437234 Б.
-
-Дашборды: `cloudnative-pg.json` и `postgresql-database.json` — экспорт из UI
-Grafana; `traefik.json` — написан руками под метрики Traefik;
-`traefik-official.json` — официальный дашборд Traefik с grafana.com, вендорен с
-правками под наш datasource (см. ниже); `storage-capacity.json` — написан
-руками обзор заполняемости томов: PVC по `kubelet_volume_stats_*`, тома и узлы
-Longhorn по `longhorn_*`, файловые системы узла; `trivy-operator.json` —
-community-дашборд Trivy Operator с grafana.com, вендорен по тем же правилам.
-
-`traefik.json` и `traefik-official.json` не дублируют друг друга: официальный
-не содержит ни одного запроса `traefik_router_*` (все 14 панелей смотрят на
-service/entrypoint), per-router панели есть только в самописном. Per-router
-метрики появляются при `metrics.prometheus.addRoutersLabels=true` в
-`clusters/casa/argocd/platform/traefik.yaml` (#284).
-
-### Вендоренные дашборды с grafana.com
-
-Grafana не умеет импортировать дашборд с grafana.com по ID в рантайме —
-провижининг читает только файлы, git или HTTP. Поэтому community-дашборд
-скачивается один раз и коммитится, а обновляется вручную.
-
-| Файл | grafana.com ID | Ревизия | revisionId | uid в Grafana |
-|---|---|---|---|---|
-| `traefik-official.json` | 17346 | 9 | 33826 | `traefik-official` |
-| `trivy-operator.json` | 17813 | 2 | 28179 | `trivy-operator` |
-
-Файл **не** хранится дословной копией оригинала — в нём три отличия, каждое
-вызвано конкретной ошибкой, а не stylistic выбором:
-
-1. **`datasource` у всех панелей, targets и query-переменных заменён на
-   `uid: victoriametrics`.** В оригинале везде `${DS_PROMETHEUS}`. Если datasource
-   переменной не резолвится, Grafana показывает «Datasource ${DS_PROMETHEUS} was
-   not found», а панели, фильтруемые по `$service`/`$entrypoint`, остаются пустыми.
-   Так же сделано в `cloudnative-pg.json` и `postgresql-database.json`.
-2. **Переменная `DS_PROMETHEUS` оставлена объявленной**, но на неё никто не
-   ссылается — как в двух других дашбордах. Удалять её нельзя: Grafana 13
-   отбрасывает `type: datasource` переменные при загрузке из файла, и если
-   объявить, но не использовать, её исчезновение ничего не ломает.
-3. **`uid` — `traefik-official`, а не оригинальный `n5bu_kv45`.** С оригинальным
-   uid провижининг падал при каждой попытке сохранения:
-   `Operation cannot be fulfilled on dashboards.dashboard.grafana.app "n5bu_kv45":
-   deprecatedInternalID=... is already in use`. Пока uid не совпадает с тем, что
-   уже занято в unified storage, дашборд не перезаписывается — молча, без
-   ошибки в интерфейсе. Проверять это надо по логам Grafana
-   (`logger=provisioning.dashboard`), а не по содержимому БД: несохранённый
-   файл выглядит в базе как валидный.
 
 ## Алёрты
 

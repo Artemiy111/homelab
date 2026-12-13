@@ -52,10 +52,10 @@ URL: `https://auth.example.com/`
   namespace как переменные окружения. Считаем приемлемым на тестовом стенде.
 
 Остальной харденинг — как у остальных приложений: namespace под PSS
-`restricted`, NetworkPolicy с default-deny (входящий трафик только от Traefik и
+`restricted`, NetworkPolicy с default-deny (входящий трафик только от Envoy Gateway и
 vmagent), запуск без root, read-only rootfs, `drop: ALL`, образ по digest.
 
-## Почему Traefik ходит в Authentik по HTTP/1.1
+## Почему входной прокси ходит в Authentik по HTTP/1.1
 
 Сервис намеренно не помечен `appProtocol: kubernetes.io/h2c`, хотя для части
 других бэкендов кластера h2c включён. С h2c любая страница, которую проксирует

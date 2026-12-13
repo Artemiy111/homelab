@@ -130,10 +130,10 @@ merge, дождаться переката пода.
   система только для чтения; приложению нужна запись в `/tmp` и в
   `/app/.next/cache`, оба каталога — `emptyDir`. Новая точка записи добавляется
   монтированием, а не снятием `readOnlyRootFilesystem`.
-- **`503` от Traefik, под `Running`.** Смотреть `kubectl -n petri-nets get
+- **`503` от Envoy Gateway, под `Running`.** Смотреть `kubectl -n petri-nets get
   endpoints petri-nets`: пустой список означает, что под не прошёл readiness
   probe (проба ходит на `/`); отказ при живых эндпоинтах — NetworkPolicy
-  (разрешён только namespace `traefik` на порт приложения).
+  (разрешён только namespace `envoy-gateway-system` на порт приложения).
 - **Страница открывается без стилей.** В образе нет `.next/static` — ошибка
   сборки образа, а не кластера. Проверяется локально:
   `docker run --rm --entrypoint sh <image> -c 'ls /app/.next/static'`.

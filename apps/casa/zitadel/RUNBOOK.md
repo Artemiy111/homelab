@@ -12,7 +12,7 @@
 Одноразовую ссылку на регистрацию passkey без SMTP выдаёт
 `zitadel/zitadel-passkey-link.sh` (нужен PAT администратора). Домен передаётся
 переменной `DOMAIN` — тот же, что hostname в Gateway
-(`platform/casa/traefik/manifests/gateway-homelab.yaml`); вместо неё
+(`platform/casa/envoy-gateway/manifests/gateway-homelab.yaml`); вместо неё
 можно задать `ZITADEL_HOST`:
 
 ```sh
@@ -85,13 +85,13 @@ kubectl -n zitadel logs deploy/zitadel --since=5m | grep -iE "postgres|database"
 `zitadel_org_member`, `zitadel_project_role`, `zitadel_user_grant`,
 `zitadel_login_policy` и `zitadel_organization_domain` ходит в legacy v1 API по
 настоящему gRPC, а gRPC требует HTTP/2. ZITADEL отдаёт v1 только по gRPC и REST:
-Connect/JSON-транспорт для него убран в v4. Если Traefik идёт к поду по
+Connect/JSON-транспорт для него убран в v4. Если прокси идёт к поду по
 HTTP/1.1, каждый такой ресурс получает `404 Not Found` с content-type
 `application/json`, а провайдер показывает это как `rpc error: code =
 Unimplemented ... unexpected content-type`.
 
 Поэтому порт `http` в `zitadel.service.yaml` помечен `appProtocol:
-kubernetes.io/h2c` — по этому полю Gateway API провайдер Traefik выбирает схему
+kubernetes.io/h2c` — по этому полю Envoy Gateway выбирает схему
 бэкенда. Без него v2-ресурсы продолжают работать (Connect переживает HTTP/1.1),
 а v1 падают, и это выглядит как расхождение state, а не как проблема прокси.
 

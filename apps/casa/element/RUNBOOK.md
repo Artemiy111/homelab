@@ -96,10 +96,10 @@ curl -sI https://element.example.com/widgets/element-call/index.html | grep -i x
 ```
 
 Ожидаемый результат: `x-frame-options: SAMEORIGIN` (значение задаёт
-`secure-headers` на entrypoint Traefik, см. `platform/casa/traefik/README.md`).
+фильтр заголовков ответа в HTTPRoute).
 `DENY` блокирует виджет на любом origin.
 
-Подтверждение, что дело в клиенте, а не в сервисах: в access-логе Traefik по
+Подтверждение, что дело в клиенте, а не в сервисах: в access-логе Envoy по
 `/livekit/sfu/rtc` нет ни одного `101`, а по `/livekit/jwt/sfu/get` — ни одного
 `POST` от браузера. Ассеты `/widgets/element-call/assets/*` при этом тоже не
 запрашиваются: заблокированный документ не доходит до разбора.
@@ -149,7 +149,7 @@ kubectl -n element rollout restart deploy/element-turn
 ```
 
 TLS-порт coturn снаружи выглядит как `443` публичного входа. Проверяется
-хендшейком на `turn.<домен>`, то есть через `casa-edge`, минуя Traefik:
+хендшейком на `turn.<домен>`, то есть через `casa-edge`, минуя Envoy Gateway:
 
 ```sh
 openssl s_client -connect turn.<домен>:443 -servername turn.<домен> </dev/null | \
@@ -158,7 +158,7 @@ openssl s_client -connect turn.<домен>:443 -servername turn.<домен> </
 
 Ожидаемый результат: сертификат на `turn.<домен>` от Let's Encrypt. Обрыв —
 coturn не слушает TLS или SNI-ветка не сработала; сертификат на `*.<домен>`
-того же происхождения означает, что соединение ушло в Traefik вместо coturn.
+того же происхождения означает, что соединение ушло в Envoy Gateway вместо coturn.
 Если под coturn поднят, а порт всё равно закрыт, — смотреть firewalld на узле:
 coturn публикует порт напрямую, мимо kube-proxy, и правило для `5349/tcp`
 нужно отдельно.
