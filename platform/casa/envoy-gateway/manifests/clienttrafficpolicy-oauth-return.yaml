@@ -1,0 +1,15 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: oauth-return
+  namespace: envoy-gateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: homelab
+  headers:
+    earlyRequestHeaders:
+      set:
+        - name: X-Auth-Request-Redirect
+          value: 'https://%REQ(:AUTHORITY)%%REQ(:PATH)%'

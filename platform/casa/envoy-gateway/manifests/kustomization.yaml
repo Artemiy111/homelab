@@ -11,6 +11,7 @@ resources:
   - gatewayclass.yaml
   - envoyproxy.yaml
   - gateway-homelab.yaml
+  - clienttrafficpolicy-oauth-return.yaml
   - certificate-wildcard-casa.yaml
   - http-redirect.route.yaml
   - default-content.configmap.yaml

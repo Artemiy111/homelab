@@ -10,6 +10,7 @@ spec:
       name: structurizr
   extAuth:
     headersToExtAuth:
+      - x-auth-request-redirect
       - cookie
       - x-forwarded-for
       - x-forwarded-host
