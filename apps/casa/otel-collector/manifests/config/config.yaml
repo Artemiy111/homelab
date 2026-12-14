@@ -7,12 +7,10 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 exporters:
-  prometheus:
-    endpoint: 0.0.0.0:8889
-    resource_constant_labels:
-      included: [service.name, service.namespace]
-  prometheus/spanmetrics:
-    endpoint: 0.0.0.0:8890
+  prometheusremotewrite:
+    endpoint: http://victoriametrics.monitoring.svc.cluster.local:8428/api/v1/write
+    external_labels:
+      cluster: casa
   # Трейсы уходят в Tempo по OTLP/gRPC. Внутрикластерный трафик, TLS не нужен.
   otlp/tempo:
     endpoint: tempo.monitoring.svc.cluster.local:4317
@@ -42,6 +40,12 @@ processors:
       metric:
         - 'name == "rustfs_scanner_directories_scanned_total"'
         - 'name == "rustfs_scanner_objects_scanned_total"'
+  transform/service_labels:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["job"], resource.attributes["service.name"])
+          - set(attributes["instance"], resource.attributes["service.instance.id"]) where resource.attributes["service.instance.id"] != nil
 
 extensions:
   health_check:
@@ -109,8 +113,8 @@ service:
   pipelines:
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, filter/rustfs-dup, batch]
-      exporters: [prometheus]
+      processors: [memory_limiter, filter/rustfs-dup, transform/service_labels, batch]
+      exporters: [prometheusremotewrite]
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch]
@@ -119,8 +123,8 @@ service:
       exporters: [otlp/tempo, span_metrics]
     metrics/spanmetrics:
       receivers: [span_metrics]
-      processors: [memory_limiter, batch]
-      exporters: [prometheus/spanmetrics]
+      processors: [memory_limiter, transform/service_labels, batch]
+      exporters: [prometheusremotewrite]
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch]

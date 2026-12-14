@@ -1,40 +1,41 @@
 # OpenTelemetry Collector
 
-Принимает OTLP (push): метрики отдаёт в Prometheus-формате для pull от vmagent,
-трейсы — в Tempo по OTLP. Нужен приложениям без `/metrics` (RustFS) и как единая
-точка приёма трейсов.
+Принимает OTLP (push) и раздаёт телеметрию по бэкендам: метрики уходят в
+VictoriaMetrics remote write, трейсы в Tempo, логи в Loki. Нужен приложениям без
+`/metrics` (RustFS) и как единая точка приёма трейсов.
 
 ```
-RustFS ──OTLP──> otel-collector:4318 ──Prometheus──> :8889 <──vmagent
-Open WebUI ──OTLP/gRPC──> :4317
-Envoy Gateway ──OTLP──> :4317 ──OTLP──> tempo:4317
+RustFS      ──OTLP/HTTP──> :4318 ──remote write──> victoriametrics
+Open WebUI  ──OTLP/gRPC──> :4317 ──remote write──> victoriametrics
+Envoy GW    ──OTLP/gRPC──> :4317 ──OTLP──────────> tempo
 ```
 
-Pipeline: `otlp` (gRPC 4317, HTTP 4318) → `prometheus` (8889) и `otlp/tempo`;
-processors `memory_limiter` и `batch`; `health_check`; self-метрики коллектора
-отдаются отдельным pull-ридером и скрейпятся как `job="otel-collector"`.
+Pipeline: `otlp` (gRPC 4317, HTTP 4318) → `prometheusremotewrite` и `otlp/tempo`;
+processors `memory_limiter`, `filter/rustfs-dup`, `transform/service_labels`,
+`batch`; `health_check`; self-метрики отдаются отдельным pull-ридером и
+скрейпятся как `job="otel-collector"`.
 
 ## Решения и грабли
 
-- **В лейблы попадают только `service.name` и `service.namespace`** — при
-  включении всех resource-атрибутов экспорт падал на метриках RustFS, где имя
-  атрибута совпадало с лейблом точки данных, а в серии попадали pod IP, PID и
-  версия приложения.
-- **Скрейп идёт с `honorLabels: true`** — `job` равен `service.name` источника
-  (`rustfs`, `open-webui`, …). Без этого всё лежит в `job="otel-collector"`, а
-  настоящая идентичность уезжает в `exported_job`, и запросы по `job="rustfs"`
-  молча пусты.
-- **Span-метрики отдаются отдельным экспортёром и портом** — у них свой набор
-  лейблов из dimensions коннектора, а предохранитель по кардинальности и
-  `series_expiration` действуют только на этот поток.
+- **Метрики уходят remote write, а не pull'ом через prometheus-экспортёр.**
+  При pull'е целью скрейпа был под коллектора, и оператор вешал на каждую серию
+  его `pod`, `container` и `namespace`. Имя пода меняется на каждом rollout,
+  поэтому все метрики приложений получали новую идентичность, а `rate` и
+  `increase` молча теряли историю до последнего деплоя.
+- **Лейблы берутся из resource-атрибутов явно.** `job` — из `service.name`,
+  `instance` — из `service.instance.id`, `cluster` — из `external_labels`
+  экспортёра. Остальные resource-атрибуты в лейблы не попадают, поэтому pod IP,
+  PID и версия приложения не раздувают серии и не создают новые при апгрейде.
+- **Span-метрики идут через тот же экспортёр.** Коннектор `span_metrics` отдаёт
+  их в отдельный pipeline, но набор лейблов у них общий с метриками приложений.
 
 ## Ограничения
 
-- `instance` равен `service.instance.id` там, где SDK его шлёт (сейчас это
-  RustFS), иначе — адресу пода коллектора.
-- Серии приложений несут target-лейблы коллектора: `pod` — это имя его пода,
-  поэтому каждый rollout создаёт новый набор серий сразу для всех метрик. Push
-  по OTLP этого бы не давал.
+- `instance` есть только у источников, которые шлют `service.instance.id`
+  (сейчас это RustFS). У остальных его нет: в push-модели нет цели, чей адрес
+  можно было бы подставить.
+- Очередь remote write живёт в памяти: рестарт коллектора теряет то, что не
+  успело уйти. Персистентная очередь требует тома.
 
 ## Подключение приложения
 
@@ -44,7 +45,6 @@ RustFS шлёт OTLP через `RUSTFS_OBS_ENDPOINT`; Open WebUI — через
 `http://otel-collector.monitoring.svc.cluster.local:4318` (HTTP) или `:4317`
 (gRPC): короткое имя резолвится только в `monitoring`. Затем namespace — в
 `platform/casa/monitoring/manifests/networkpolicy.yaml` на порты 4317/4318.
-Отдельный scrape-job не нужен: `job` в метриках будет равен `service.name`
-приложения.
+Скрейп не нужен: `job` в метриках будет равен `service.name` приложения.
 
 Проверка — в `RUNBOOK.md`.

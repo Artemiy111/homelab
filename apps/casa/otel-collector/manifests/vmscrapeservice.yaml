@@ -10,8 +10,4 @@ spec:
     matchLabels:
       app: otel-collector
   endpoints:
-    - port: prometheus
-      honorLabels: true
-    - port: spanmetrics
-      honorLabels: true
     - port: telemetry
