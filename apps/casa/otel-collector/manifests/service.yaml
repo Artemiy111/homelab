@@ -26,3 +26,7 @@ spec:
       port: 8890
       targetPort: spanmetrics
       protocol: TCP
+    - name: telemetry
+      port: 8888
+      targetPort: telemetry
+      protocol: TCP

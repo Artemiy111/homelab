@@ -9,19 +9,10 @@ receivers:
 exporters:
   prometheus:
     endpoint: 0.0.0.0:8889
-    # Замена deprecated resource_to_telemetry_conversion: equivalent — included ["*"].
     resource_constant_labels:
-      included: ["*"]
-  # Span-метрики идут в отдельный экспортёр и на отдельный порт намеренно.
-  # У основного prometheus стоит resource_constant_labels: ["*"], и если
-  # отдать туда же span-метрики, то КАЖДЫЙ resource-атрибут трейса
-  # (service.instance.id, k8s.pod.uid, container.id) станет лейблом каждой
-  # серии. Кардинальность размножится на число подов — ровно то, что уже
-  # один раз уронило Loki. Изоляция ограничивает урон и делает откат
-  # одним действием.
+      included: [service.name, service.namespace]
   prometheus/spanmetrics:
     endpoint: 0.0.0.0:8890
-    send_timestamps: true
   # Трейсы уходят в Tempo по OTLP/gRPC. Внутрикластерный трафик, TLS не нужен.
   otlp/tempo:
     endpoint: tempo.monitoring.svc.cluster.local:4317
@@ -105,6 +96,15 @@ connectors:
     resource_metrics_key_attributes: [service.name]
 
 service:
+  telemetry:
+    metrics:
+      level: normal
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
   extensions: [health_check]
   pipelines:
     metrics:
