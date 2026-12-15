@@ -5,6 +5,11 @@
 [observability-standards.md](observability-standards.md)
 §3.1 (logfmt и JSON — оба структурированы) и issue #461.
 
+Формат вывода приложения не влияет на фильтр по уровню в Loki: Alloy приводит
+`level` к каноническому набору `trace | debug | info | warn | error | fatal`
+(см. `apps/casa/alloy/README.md`), в том числе для klog-строк. Поэтому сырой
+вывод ниже — вопрос удобства разбора полей, а не поиска по уровню.
+
 ## Как получено
 
 Источник — Loki API `detected_fields`: возвращает имена и типы полей, которые

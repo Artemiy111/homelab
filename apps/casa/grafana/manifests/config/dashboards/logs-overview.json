@@ -62,14 +62,14 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Ошибки (level=error) по namespace, стр/с",
+      "title": "Ошибки (level=error|fatal) по namespace, стр/с",
       "datasource": { "type": "loki", "uid": "loki" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
       "targets": [
         {
           "refId": "A",
           "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "sum by (namespace) (count_over_time({namespace=~\"$namespace\"} | level=~\"(?i)error\" [5m])) / 300",
+          "expr": "sum by (namespace) (count_over_time({namespace=~\"$namespace\"} | level=~\"error|fatal\" [5m])) / 300",
           "queryType": "range",
           "legendFormat": "{{namespace}}"
         }
@@ -123,7 +123,7 @@
         {
           "refId": "A",
           "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{namespace=~\"$namespace\"} | level=~\"(?i)(error|warn)\"",
+          "expr": "{namespace=~\"$namespace\"} | level=~\"warn|error|fatal\"",
           "queryType": "range"
         }
       ],

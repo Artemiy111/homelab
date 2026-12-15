@@ -24,6 +24,20 @@ password/token/…, Bearer, JWT), затем разбирает строки: `l
 только редакция секретов: строки systemd не разбираются, а `level`, `unit` и
 `node` приходят лейблами из `loki.relabel "journal"` (`node` — из `NODE_NAME`).
 
+## Уровни логов
+
+Поле `level` в structured metadata приводится к каноническому набору
+`trace | debug | info | warn | error | fatal`. Регистр опускается, синонимы
+сворачиваются: `warning` → `warn`, `err` → `error`, `crit`/`critical`/`emerg`/
+`alert`/`panic`/`dpanic` → `fatal`, `notice`/`informational` → `info`. Klog-строки
+получают `level` из первой буквы (`I` → `info`, `W` → `warn`, `E` → `error`,
+`F` → `fatal`), кроме неё в metadata остаётся `klog_level`. Строки без уровня
+поля `level` не получают.
+
+Запросы Loki и алерты фильтруют по каноническим значениям без `(?i)`:
+ошибки — `level=~"error|fatal"`, предупреждения и ошибки —
+`level=~"warn|error|fatal"`.
+
 - имя ноды — через Downward API; контейнер non-root;
 - journald: hostPath `/var/log/journal`, `/run/log/journal`, `/etc/machine-id`,
   `supplementalGroups: [190]`;

@@ -1,9 +1,8 @@
 # Правила алертинга по логам. Источник — Loki (uid `loki` из
 # manifests/datasources.yaml). Запрос — LogQL метрика: `count_over_time` по строкам
-# с уровнем error за окно. Поле `level` приходит как structured metadata из
-# Alloy (см. apps/casa/alloy/manifests/config/config.alloy), поэтому фильтр не требует парсера
-# и работает в алертах. Регистр значений разный у разных приложений, отсюда
-# `(?i)`.
+# с уровнем ошибки за окно. Поле `level` приходит как structured metadata из
+# Alloy (см. apps/casa/alloy/manifests/config/config.alloy) уже в каноническом
+# виде: trace|debug|info|warn|error|fatal.
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaAlertRuleGroup
 metadata:
@@ -31,7 +30,7 @@ spec:
               type: loki
               uid: loki
             editorMode: code
-            expr: 'sum by (namespace) (count_over_time({namespace=~".+"} | level=~"(?i)error" [5m])) > 20'
+            expr: 'sum by (namespace) (count_over_time({namespace=~".+"} | level=~"error|fatal" [5m])) > 20'
             instant: true
             intervalMs: 1000
             maxDataPoints: 43200
@@ -103,7 +102,7 @@ spec:
       annotations:
         summary: "Всплеск ошибок в логах (namespace {{ $labels.namespace }})"
         description: >-
-          Больше 20 строк с level=error за 5 минут в namespace {{ $labels.namespace }}. Открыть Grafana → Explore → Loki и отфильтровать `{namespace="{{ $labels.namespace }}"} | level=~"(?i)error"`.
+          Больше 20 строк с level=error или fatal за 5 минут в namespace {{ $labels.namespace }}. Открыть Grafana → Explore → Loki и отфильтровать `{namespace="{{ $labels.namespace }}"} | level=~"error|fatal"`.
         runbook: "docs/research/observability/log-output-formats.md"
     - uid: logs-pipeline-stalled
       title: Логи не пишутся
