@@ -31,7 +31,7 @@ spec:
         mode: Terminate
         certificateRefs:
           - kind: Secret
-            name: wildcard-casa-tls
+            name: apex-casa-tls
       allowedRoutes:
         namespaces:
           from: All
