@@ -34,7 +34,7 @@ HTTPS-слушатели должны отдавать HTTP/2:
 
 ```sh
 openssl s_client -connect <node-ip>:443 -servername <сервис>.example.com \
-  -alpn h2 -brief </dev/null 2>&1 | grep -i alpn
+  -alpn h2 </dev/null 2>/dev/null | grep -i alpn
 curl -sI --http2 --resolve <сервис>.example.com:443:<node-ip> \
   https://<сервис>.example.com/ | head -1
 ```
