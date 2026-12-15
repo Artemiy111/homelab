@@ -13,6 +13,7 @@ resources:
   - gateway-homelab.yaml
   - clienttrafficpolicy-oauth-return.yaml
   - certificate-wildcard-casa.yaml
+  - certificate-apex-casa.yaml
   - http-redirect.route.yaml
   - default-content.configmap.yaml
   - default-content.deployment.yaml
