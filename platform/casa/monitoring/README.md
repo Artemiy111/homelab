@@ -8,10 +8,11 @@ Konnectivity agent из `kube-system` может обращаться к VMSingl
 управляемого VMSingle — профиль `VictoriaMetrics` и Service
 `monitoring/victoriametrics:8428`.
 
-Тот же юнит владеет `monitoring-system` (`privileged`): там node-exporter и alloy
-с hostPath-монтами. В `monitoring` остаются grafana, vmagent, vmalert, vmsingle,
+Тот же юнит владеет `monitoring-system` (`privileged`): там node-exporter, alloy
+и vector. В `monitoring` остаются grafana, vmagent, vmalert, vmsingle,
 лейблы `restricted`. У `monitoring-system` своя пара NetworkPolicy:
-default-deny плюс vmagent на 9100 (node-exporter) и 12345 (alloy).
+default-deny плюс vmagent на 9100 (node-exporter), 12345 (alloy) и 9598
+(vector).
 
 Владелец объявляет свой namespace в своём каталоге. Политики входа Envoy Gateway —
 в `apps/casa/monitoring-middlewares/`.

@@ -32,3 +32,5 @@ spec:
           protocol: TCP
         - port: 12345
           protocol: TCP
+        - port: 9598
+          protocol: TCP

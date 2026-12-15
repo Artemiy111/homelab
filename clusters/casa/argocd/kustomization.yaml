@@ -58,6 +58,7 @@ resources:
   - apps/trivy-operator-dashboard.yaml
   - apps/uptime-kuma.yaml
   - apps/vault.yaml
+  - apps/vector.yaml
   - apps/victoria-metrics.yaml
   - apps/vmalert.yaml
   - apps/zitadel.yaml
