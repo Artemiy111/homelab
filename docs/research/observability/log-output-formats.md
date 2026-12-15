@@ -7,7 +7,8 @@
 
 Формат вывода приложения не влияет на фильтр по уровню в Loki: Alloy приводит
 `level` к каноническому набору `trace | debug | info | warn | error | fatal`
-(см. `apps/casa/alloy/README.md`), в том числе для klog-строк. Поэтому сырой
+(см. `apps/casa/alloy/README.md`), в том числе для klog-строк, plain-text
+форматов, альтернативных JSON/logfmt-полей и journald PRIORITY. Поэтому сырой
 вывод ниже — вопрос удобства разбора полей, а не поиска по уровню.
 
 ## Как получено
@@ -83,7 +84,7 @@ client-go. JSON нативно не отдаёт; настраивается т�
 
 - **konnectivity-agent**: klog, флаг `--logging-format` не поддерживает (и
   управляется k0s). Alloy вытаскивает уровень из первой буквы строки в
-  `klog_level`.
+  `level` и `klog_level`.
 - **glitchtip-worker**: Celery, воркер создаётся кодом без формата — JSON нет.
 - **dawarich**: Rails/Sidekiq — штатного JSON нет.
 - **Synapse**: JSON умеет (`log_config` + `synapse.logging.TerseJsonFormatter`),

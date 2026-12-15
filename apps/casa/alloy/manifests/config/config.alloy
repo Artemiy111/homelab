@@ -62,6 +62,8 @@ loki.source.kubernetes "pods" {
 loki.process "pods" {
   forward_to = [loki.write.loki.receiver]
 
+  stage.decolorize {}
+
   // Редакция секретов до парсинга: значение после чувствительного ключа.
   stage.replace {
     expression = "(?i)(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|cookie[_-]?secret|private[_-]?key|authorization)[\"']?\\s*[:=]\\s*[\"']?([^\"'\\s,}]+)"
@@ -97,29 +99,48 @@ loki.process "pods" {
   // JSON-логи: level и trace_id/span_id верхнего уровня.
   stage.json {
     expressions = {
-      level    = "level",
-      trace_id = "trace_id",
-      span_id  = "span_id",
+      json_level    = "level || severity || severity_text || lvl || levelname || level_name || log_level || \"log.level\" || \"@level\"",
+      json_trace_id = "trace_id || traceId || traceID || TraceId || TraceID || \"trace.id\" || extra.trace_id || extra.traceId || extra.traceID || extra.TraceID",
+      json_span_id  = "span_id || spanId || spanID || SpanId || SpanID || \"span.id\" || extra.span_id || extra.spanId || extra.spanID || extra.SpanID",
+      json_logger   = "logger || component || module || \"log.logger\" || \"@module\"",
     }
   }
 
   // logfmt-логи (Grafana-стек, Argo CD и т.п.).
   stage.logfmt {
     mapping = {
-      level    = "level",
-      trace_id = "traceId",
-      span_id  = "spanId",
+      logfmt_level         = "level",
+      logfmt_severity      = "severity",
+      logfmt_severity_text = "severity_text",
+      logfmt_lvl           = "lvl",
+      logfmt_levelname     = "levelname",
+      logfmt_level_name    = "level_name",
+      logfmt_log_level     = "log_level",
+      logfmt_at_level      = "@level",
+      logfmt_trace_id      = "trace_id",
+      logfmt_traceId       = "traceId",
+      logfmt_traceID       = "traceID",
+      logfmt_TraceId       = "TraceId",
+      logfmt_TraceID       = "TraceID",
+      logfmt_span_id       = "span_id",
+      logfmt_spanId        = "spanId",
+      logfmt_spanID        = "spanID",
+      logfmt_SpanId        = "SpanId",
+      logfmt_SpanID        = "SpanID",
+      logfmt_logger        = "logger",
+      logfmt_component     = "component",
+      logfmt_module        = "module",
     }
   }
 
   // trace_id в plain-text строке (в т.ч. JSON-фрагмент в конце) и TraceID= у Zitadel.
   stage.regex {
-    expression = "(?:trace_id|traceId|traceID|TraceId|TraceID)[^A-Za-z0-9]{0,5}(?P<trace_id>[0-9a-fA-F]{16,})"
+    expression = "(?i)(?:trace_id|traceId|traceID|trace-id|trace\\.id)[^A-Za-z0-9]{0,5}(?P<text_trace_id>[0-9a-fA-F]{16,})"
   }
 
   // span_id аналогично.
   stage.regex {
-    expression = "(?:span_id|spanId|spanID|SpanId|SpanID)[^A-Za-z0-9]{0,5}(?P<span_id>[0-9a-fA-F]{16,})"
+    expression = "(?i)(?:span_id|spanId|spanID|span-id|span\\.id)[^A-Za-z0-9]{0,5}(?P<text_span_id>[0-9a-fA-F]{16,})"
   }
 
   // klog-строки (konnectivity-agent, client-go warnings у calico): уровень — первая буква I/W/E/F.
@@ -127,9 +148,68 @@ loki.process "pods" {
     expression = "^(?P<klog_level>[IWEF])[0-9]{4} [0-9:.]+ +[0-9]+ [A-Za-z0-9_.-]+:[0-9]+\\]"
   }
 
+  stage.regex {
+    expression = "^[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9:.]+ .* \\[(?P<forgejo_level>[TDIWEF])\\] "
+  }
+
+  stage.regex {
+    expression = "^(?P<ruby_level>[TDIWEF]), \\["
+  }
+
+  stage.regex {
+    expression = "^\\[(?P<bracket_level>[A-Za-z]+)\\s*\\]"
+  }
+
+  stage.regex {
+    expression = "^\\[[^\\]]+\\]\\s+\\[(?P<bracket_after_level>[A-Za-z]+)\\s*\\]"
+  }
+
+  stage.regex {
+    expression = "^(?i)[0-9]{4}[-/][0-9]{2}[-/][0-9]{2}[ T][0-9:.]+(?:Z|[+-][0-9]{2}:?[0-9]{2})?\\s+\\[(?P<timestamp_bracket_level>TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERROR|ERR|CRITICAL|CRIT|FATAL|ALERT|EMERG|PANIC|NOTE)\\s*\\]"
+  }
+
+  stage.regex {
+    expression = "^(?i)[0-9]{4}[-/][0-9]{2}[-/][0-9]{2}[ T][0-9:.]+(?:Z|[+-][0-9]{2}:?[0-9]{2})?\\s+(?:\\[[^\\]]+\\]\\s+)?(?P<timestamp_level>TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERROR|ERR|CRITICAL|CRIT|FATAL|ALERT|EMERG|PANIC)\\b"
+  }
+
+  stage.regex {
+    expression = "^(?i)(?P<leading_level>TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERROR|ERR|CRITICAL|CRIT|FATAL|ALERT|EMERG|PANIC)\\s+-\\s+"
+  }
+
+  stage.regex {
+    expression = "^(?i)(?P<leading_timestamp_level>TRACE|DEBUG|INFO|NOTICE|WARN(?:ING)?|ERROR|ERR|CRITICAL|CRIT|FATAL|ALERT|EMERG|PANIC)\\s+[0-9]{4}[-/][0-9]{2}[-/][0-9]{2}"
+  }
+
+  stage.regex {
+    expression = "^[0-9]+:[A-Za-z] [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4} [0-9:.]+ (?P<redis_level>[-.*#]) "
+  }
+
+  stage.regex {
+    expression = "^[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]+: (?P<falco_level>[A-Za-z]+)\\b"
+  }
+
+  stage.regex {
+    expression = "\\[php:(?P<php_level>[A-Za-z]+)\\]"
+  }
+
   stage.template {
     source   = "level"
-    template = `{{- if .Value -}}{{- $l := lower (printf "%v" .Value) -}}{{- if eq $l "warning" -}}warn{{- else if eq $l "err" -}}error{{- else if or (eq $l "crit") (eq $l "critical") (eq $l "emerg") (eq $l "alert") (eq $l "panic") (eq $l "dpanic") -}}fatal{{- else if or (eq $l "notice") (eq $l "informational") -}}info{{- else -}}{{ $l }}{{- end -}}{{- else if .klog_level -}}{{- if eq .klog_level "I" -}}info{{- else if eq .klog_level "W" -}}warn{{- else if eq .klog_level "E" -}}error{{- else if eq .klog_level "F" -}}fatal{{- end -}}{{- end -}}`
+    template = `{{- $raw := "" -}}{{- if .json_level -}}{{- $raw = printf "%v" .json_level -}}{{- else if .logfmt_level -}}{{- $raw = .logfmt_level -}}{{- else if .logfmt_severity -}}{{- $raw = .logfmt_severity -}}{{- else if .logfmt_severity_text -}}{{- $raw = .logfmt_severity_text -}}{{- else if .logfmt_lvl -}}{{- $raw = .logfmt_lvl -}}{{- else if .logfmt_levelname -}}{{- $raw = .logfmt_levelname -}}{{- else if .logfmt_level_name -}}{{- $raw = .logfmt_level_name -}}{{- else if .logfmt_log_level -}}{{- $raw = .logfmt_log_level -}}{{- else if .logfmt_at_level -}}{{- $raw = .logfmt_at_level -}}{{- else if .klog_level -}}{{- $raw = .klog_level -}}{{- else if .forgejo_level -}}{{- $raw = .forgejo_level -}}{{- else if .ruby_level -}}{{- $raw = .ruby_level -}}{{- else if .bracket_level -}}{{- $raw = .bracket_level -}}{{- else if .bracket_after_level -}}{{- $raw = .bracket_after_level -}}{{- else if .timestamp_level -}}{{- $raw = .timestamp_level -}}{{- else if .timestamp_bracket_level -}}{{- $raw = .timestamp_bracket_level -}}{{- else if .leading_level -}}{{- $raw = .leading_level -}}{{- else if .leading_timestamp_level -}}{{- $raw = .leading_timestamp_level -}}{{- else if .redis_level -}}{{- $raw = .redis_level -}}{{- else if .falco_level -}}{{- $raw = .falco_level -}}{{- else if .php_level -}}{{- $raw = .php_level -}}{{- end -}}{{- $l := lower (trim $raw) -}}{{- if or (eq $l "trace") (eq $l "trc") (eq $l "t") (eq $l "10") -}}trace{{- else if or (eq $l "debug") (eq $l "dbg") (eq $l "d") (eq $l "verbose") (eq $l "20") (eq $l "-") (eq $l ".") -}}debug{{- else if or (eq $l "info") (eq $l "inf") (eq $l "informational") (eq $l "notice") (eq $l "note") (eq $l "i") (eq $l "30") (eq $l "*") -}}info{{- else if or (eq $l "warn") (eq $l "warning") (eq $l "wrn") (eq $l "w") (eq $l "40") (eq $l "#") -}}warn{{- else if or (eq $l "error") (eq $l "err") (eq $l "e") (eq $l "50") -}}error{{- else if or (eq $l "fatal") (eq $l "ftl") (eq $l "crit") (eq $l "critical") (eq $l "emerg") (eq $l "emergency") (eq $l "alert") (eq $l "panic") (eq $l "dpanic") (eq $l "f") (eq $l "60") -}}fatal{{- end -}}`
+  }
+
+  stage.template {
+    source   = "trace_id"
+    template = `{{- $v := "" -}}{{- if .json_trace_id -}}{{- $v = printf "%v" .json_trace_id -}}{{- else if .logfmt_trace_id -}}{{- $v = .logfmt_trace_id -}}{{- else if .logfmt_traceId -}}{{- $v = .logfmt_traceId -}}{{- else if .logfmt_traceID -}}{{- $v = .logfmt_traceID -}}{{- else if .logfmt_TraceId -}}{{- $v = .logfmt_TraceId -}}{{- else if .logfmt_TraceID -}}{{- $v = .logfmt_TraceID -}}{{- else if .text_trace_id -}}{{- $v = .text_trace_id -}}{{- end -}}{{- $v -}}`
+  }
+
+  stage.template {
+    source   = "span_id"
+    template = `{{- $v := "" -}}{{- if .json_span_id -}}{{- $v = printf "%v" .json_span_id -}}{{- else if .logfmt_span_id -}}{{- $v = .logfmt_span_id -}}{{- else if .logfmt_spanId -}}{{- $v = .logfmt_spanId -}}{{- else if .logfmt_spanID -}}{{- $v = .logfmt_spanID -}}{{- else if .logfmt_SpanId -}}{{- $v = .logfmt_SpanId -}}{{- else if .logfmt_SpanID -}}{{- $v = .logfmt_SpanID -}}{{- else if .text_span_id -}}{{- $v = .text_span_id -}}{{- end -}}{{- $v -}}`
+  }
+
+  stage.template {
+    source   = "logger"
+    template = `{{- $v := "" -}}{{- if .json_logger -}}{{- $v = printf "%v" .json_logger -}}{{- else if .logfmt_logger -}}{{- $v = .logfmt_logger -}}{{- else if .logfmt_component -}}{{- $v = .logfmt_component -}}{{- else if .logfmt_module -}}{{- $v = .logfmt_module -}}{{- end -}}{{- $v -}}`
   }
 
   // Строки Gatus: пары key=value; ... (logfmt их не берёт из-за ';' и пробелов в значениях).
@@ -143,6 +223,7 @@ loki.process "pods" {
       level      = "",
       trace_id   = "",
       span_id    = "",
+      logger     = "",
       group      = "",
       endpoint   = "",
       key        = "",
@@ -163,8 +244,38 @@ loki.relabel "journal" {
   }
 
   rule {
-    source_labels = ["__journal__priority_keyword"]
+    source_labels = ["__journal_priority"]
+    regex         = "0|1|2"
     target_label  = "level"
+    replacement   = "fatal"
+  }
+
+  rule {
+    source_labels = ["__journal_priority"]
+    regex         = "3"
+    target_label  = "level"
+    replacement   = "error"
+  }
+
+  rule {
+    source_labels = ["__journal_priority"]
+    regex         = "4"
+    target_label  = "level"
+    replacement   = "warn"
+  }
+
+  rule {
+    source_labels = ["__journal_priority"]
+    regex         = "5|6"
+    target_label  = "level"
+    replacement   = "info"
+  }
+
+  rule {
+    source_labels = ["__journal_priority"]
+    regex         = "7"
+    target_label  = "level"
+    replacement   = "debug"
   }
 
   rule {
@@ -181,6 +292,8 @@ loki.relabel "journal" {
 
 loki.process "journal" {
   forward_to = [loki.write.loki.receiver]
+
+  stage.decolorize {}
 
   stage.replace {
     expression = "(?i)(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|secret[_-]?key|client[_-]?secret|cookie[_-]?secret|private[_-]?key|authorization)[\"']?\\s*[:=]\\s*[\"']?([^\"'\\s,}]+)"
@@ -205,6 +318,21 @@ loki.process "journal" {
   stage.replace {
     expression = "://[^:/@[:space:]]+:[^@[:space:]]+@"
     replace    = "://***@"
+  }
+
+  stage.regex {
+    expression = "(?i)(?:trace_id|traceId|traceID|trace-id|trace\\.id)[^A-Za-z0-9]{0,5}(?P<trace_id>[0-9a-fA-F]{16,})"
+  }
+
+  stage.regex {
+    expression = "(?i)(?:span_id|spanId|spanID|span-id|span\\.id)[^A-Za-z0-9]{0,5}(?P<span_id>[0-9a-fA-F]{16,})"
+  }
+
+  stage.structured_metadata {
+    values = {
+      trace_id = "",
+      span_id  = "",
+    }
   }
 }
 

@@ -18,21 +18,44 @@ privileged и hostPath, метаданные пода приходят штат�
 `loki.process "pods"` → `loki.write` в `loki.monitoring.svc:3100`. Логи узла —
 `loki.source.journal` → `loki.process "journal"` → `loki.write`.
 
-`loki.process` сначала редактирует секреты (значения после
-password/token/…, Bearer, JWT), затем разбирает строки: `level`/`trace_id`/
-`span_id` и поля Gatus/klog уходят в structured metadata. Для журнала остаётся
-только редакция секретов: строки systemd не разбираются, а `level`, `unit` и
-`node` приходят лейблами из `loki.relabel "journal"` (`node` — из `NODE_NAME`).
+`loki.process` сначала убирает ANSI-последовательности и редактирует секреты
+(значения после password/token/…, Bearer, JWT), затем разбирает строки:
+`level`/`trace_id`/`span_id`, `logger` и поля Gatus/klog уходят в structured
+metadata. Для журнала — decolorize, редакция секретов и `trace_id`/`span_id` в
+structured metadata; `level`, `unit` и `node` приходят лейблами из
+`loki.relabel "journal"` (`level` — из числового PRIORITY journald, `node` — из
+`NODE_NAME`).
 
 ## Уровни логов
 
 Поле `level` в structured metadata приводится к каноническому набору
 `trace | debug | info | warn | error | fatal`. Регистр опускается, синонимы
 сворачиваются: `warning` → `warn`, `err` → `error`, `crit`/`critical`/`emerg`/
-`alert`/`panic`/`dpanic` → `fatal`, `notice`/`informational` → `info`. Klog-строки
-получают `level` из первой буквы (`I` → `info`, `W` → `warn`, `E` → `error`,
-`F` → `fatal`), кроме неё в metadata остаётся `klog_level`. Строки без уровня
-поля `level` не получают.
+`alert`/`panic`/`dpanic`/`ftl` → `fatal`, `notice`/`note`/`informational` → `info`.
+Нераспознанные значения не попадают в `level`.
+
+Источники уровня:
+
+- JSON: `level`, `severity`, `severity_text`, `lvl`, `levelname`, `level_name`,
+  `log_level`, `log.level`, `@level`; числовые уровни pino `10/20/30/40/50/60`
+  → `trace/debug/info/warn/error/fatal`. `trace_id`/`span_id` берутся также из
+  вариантов написания (`traceId`, `TraceID`, `trace.id`), `extra.*` и
+  `span.id`; `logger` — из `logger`/`component`/`module`/`log.logger`/`@module`.
+- logfmt: `level`, `severity`, `severity_text`, `lvl`, `levelname`,
+  `level_name`, `log_level`, `@level`, `traceId`/`traceID` и аналоги span;
+  `logger` — из `logger`/`component`/`module`.
+- plain text: Gitea/Forgejo `[I]`, Jellyfin `[INF]`, Python `[INFO]`,
+  Home Assistant/logrus `timestamp LEVEL` и `timestamp [LEVEL]`, Ruby/Rails/
+  Sidekiq `I, [...]`, 3x-ui `INFO - ...` и `INFO timestamp`, MariaDB `[Note]`,
+  Redis/Valkey-маркеры `#`→`warn`, `*`→`info`, `-`/`.`→`debug`, Falco
+  `Notice`, PHP `[php:warn]`.
+- klog: первая буква `I`/`W`/`E`/`F` → `info`/`warn`/`error`/`fatal`, кроме неё
+  в metadata остаётся `klog_level`.
+- journald: PRIORITY `0–2` → `fatal`, `3` → `error`, `4` → `warn`, `5–6` →
+  `info`, `7` → `debug`.
+
+Строки без уровня поля `level` не получают; access-логи envoy/nginx/oauth2-proxy/
+element-web и прочие сообщения без severity остаются без него.
 
 Запросы Loki и алерты фильтруют по каноническим значениям без `(?i)`:
 ошибки — `level=~"error|fatal"`, предупреждения и ошибки —
