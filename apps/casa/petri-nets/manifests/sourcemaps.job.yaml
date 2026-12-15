@@ -28,10 +28,10 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: export
-          image: "ghcr.io/artemiy111/timed-petri-nets:latest@sha256:088e0b4ea4f19e3e6d132d920d24a946030a36cbea46d8901051e5886380654d"
+          image: "ghcr.io/artemiy111/timed-petri-nets:latest@sha256:ef2a212720e1b807c0bff9348aef8c27ae1c964fc08dd394b44051188d36dcd5"
           command: ["/bin/sh", "-c"]
           args:
-            - cp -r /app/.next/static /shared/static && printf '%s' "$SENTRY_RELEASE" > /shared/release
+            - cp -r /app/.output/public /shared/static && printf '%s' "$SENTRY_RELEASE" > /shared/release
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -67,7 +67,7 @@ spec:
                 || echo "release $release already exists, continuing"
               sentry-cli --url http://glitchtip.glitchtip.svc.cluster.local \
                 sourcemaps upload /shared/static \
-                --url-prefix '~/_next/static' \
+                --url-prefix '~/' \
                 --release "$release" \
                 --org biplane \
                 --project timed-petry-nets-simulator \
