@@ -17,6 +17,16 @@ LogQL-правило из `alerts-logs.yaml` осталось в Grafana: vmaler
 PromQL. Пока старые правила не удалены, определения есть в двух местах — цена
 сравнения движков.
 
+## Размещение правил
+
+`VMRule` лежит в манифестах приложения-владельца и в его namespace; все они
+несут лейбл `monitoring: enabled`, а VMAlert выбирает их во всех namespace
+(`ruleNamespaceSelector: {}`) — так же, как vmagent выбирает scrape-объекты.
+Сертификаты — `platform/casa/cert-manager`, логи и серии Loki — `apps/casa/loki`,
+ФС узла — `apps/casa/node-exporter` (`monitoring-system`), трейсы Tempo —
+`apps/casa/tempo`, VictoriaMetrics/vmagent/PVC — `apps/casa/victoria-metrics`.
+В каталоге vmalert остался только recording rule.
+
 ## Отличия при переносе
 
 - цепочка `A → reduce → threshold` стала одним PromQL;

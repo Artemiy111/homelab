@@ -1,0 +1,42 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+  labels:
+    monitoring: enabled
+spec:
+  groups:
+  - name: certificates
+    rules:
+    - alert: Certificate expires in less than 14 days
+      expr: max((certmanager_certificate_expiration_timestamp_seconds - time() < bool
+        14 * 86400) and on (namespace, name) (certmanager_certificate_expiration_timestamp_seconds
+        > 0) and on (namespace, name) (certmanager_certificate_renewal_timestamp_seconds
+        < time())) > 0
+      for: 1h
+      labels:
+        severity: warning
+        source: vmalert
+      annotations:
+        summary: Сертификат истекает менее чем через 14 дней
+        description: 'Время продления (renewalTime) уже прошло, а срок сертификата
+          истекает менее чем через 14 дней: cert-manager не смог продлить сертификат.
+          Сертификаты на грани: {{ $value }}. Проверить Certificate и CertificateRequest
+          в его namespace, состояние ACME-челленджа и не исчерпан ли rate limit Let''s
+          Encrypt (инцидент #0002). Если сертификат уже истёк, HTTPS-сервисы отдают
+          недоверенный сертификат.'
+        runbook: platform/casa/cert-manager/README.md
+    - alert: Certificate already expired
+      expr: max(certmanager_certificate_expiration_timestamp_seconds - time() < bool
+        0) > 0
+      for: 5m
+      labels:
+        severity: critical
+        source: vmalert
+      annotations:
+        summary: Сертификат уже истёк
+        description: 'Срок действия сертификата истёк, HTTPS-сервисы отдают недоверенный
+          сертификат пользователям. Истёкшие: {{ $value }}. Это уже не предупреждение,
+          а отказ: чинить немедленно.'
+        runbook: platform/casa/cert-manager/README.md

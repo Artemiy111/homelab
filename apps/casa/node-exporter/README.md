@@ -11,3 +11,8 @@
 vmagent обнаруживает каждый под через `VMServiceScrape` и Service. Под и
 сервисы живут в namespace `monitoring-system` (`privileged`, из-за hostPath
 хоста), а не в `monitoring`.
+
+## Алёрты
+
+`VMRule` в `manifests/vmrules.yaml` — «Мало свободного места на узле»
+(`source="vmalert"`).

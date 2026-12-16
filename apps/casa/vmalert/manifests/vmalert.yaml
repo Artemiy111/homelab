@@ -15,10 +15,8 @@ spec:
   evaluationInterval: 1m
   ruleSelector:
     matchLabels:
-      app: vmalert
-  ruleNamespaceSelector:
-    matchLabels:
-      kubernetes.io/metadata.name: monitoring
+      monitoring: enabled
+  ruleNamespaceSelector: {}
   securityContext:
     runAsNonRoot: true
     runAsUser: 10001

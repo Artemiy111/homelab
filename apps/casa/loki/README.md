@@ -14,3 +14,8 @@ Alloy (DaemonSet) ──push──> loki:3100 <── Grafana
 retention удаляет старые данные через compactor. PVC `loki-data` на Longhorn,
 класс `longhorn-retain`; размер — в манифесте, расширение на месте — в
 `RUNBOOK.md`.
+
+## Алёрты
+
+`VMRule` в `manifests/vmrules.yaml` — остановка потока логов и рост активных
+серий (`source="vmalert"`).

@@ -1,0 +1,36 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: loki
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  groups:
+  - name: loki
+    rules:
+    - alert: Логи не пишутся
+      expr: (sum(rate(loki_distributor_lines_received_total{is_internal_stream="false"}[10m]))
+        == bool 0) > 0
+      for: 10m
+      labels:
+        severity: critical
+        source: vmalert
+      annotations:
+        summary: Loki не принимает логи
+        description: За 10 минут в Loki не пришло ни одной строки. Обычно это остановка
+          Alloy или сбой записи. Проверить `kubectl -n monitoring get pods -l app=alloy`
+          и `up{job=~"loki|alloy"}`.
+        runbook: apps/casa/alloy/README.md
+    - alert: Много активных серий в Loki
+      expr: (sum(loki_ingester_memory_streams{job="loki"}) > 10000) > 0
+      for: 10m
+      labels:
+        severity: warning
+        source: vmalert
+      annotations:
+        summary: Активных серий в Loki больше 10000 (норма порядка 165)
+        description: 'Рост кардинальности — главный способ положить Loki: новый лейбл
+          с высокой уникальностью в приложении создаёт поток серий. Проверить, какое
+          приложение добавило лейблы.'
+        runbook: apps/casa/loki/README.md

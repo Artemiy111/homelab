@@ -19,9 +19,10 @@ curl --resolve vm.${DOMAIN}:443:<node1-ip> \
 
 ## Алёрты
 
-Правила живут в Grafana (группа `victoria-metrics`), доставляются в ntfy.
-Пороги и обоснование — в `apps/casa/grafana/README.md`, раздел
-«Алёрты». Ниже — что делать, когда алерт уже сработал.
+Правила живут в `VMRule` в `manifests/vmrules.yaml` (vmalert) и дублируются в
+Grafana (группы `victoria-metrics` и `storage`); доставка в ntfy. Пороги и
+обоснование — в `apps/casa/grafana/README.md`, раздел «Алёрты». Ниже — что
+делать, когда алерт уже сработал.
 
 ### `pvc-low-free-space` / `pvc-will-fill-in-3-days`
 

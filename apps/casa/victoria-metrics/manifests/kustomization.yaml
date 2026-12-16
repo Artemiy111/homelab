@@ -13,4 +13,5 @@ resources:
   - vmnodescrape.yaml
   - vmpodscrape.yaml
   - vmstaticscrape.yaml
+  - vmrules.yaml
   - vmdata.pvc.yaml

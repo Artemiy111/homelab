@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - vmscrapeservice.yaml
+  - vmrules.yaml
   - tempo.deployment.yaml
   - tempo.pvc.yaml
   - tempo.service.yaml

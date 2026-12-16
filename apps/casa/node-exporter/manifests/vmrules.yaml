@@ -1,0 +1,27 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: node-exporter
+  namespace: monitoring-system
+  labels:
+    monitoring: enabled
+spec:
+  groups:
+  - name: node-exporter
+    rules:
+    - alert: Мало свободного места на узле
+      expr: ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"})
+        < 0.15 and node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} >
+        10e9) > 0
+      for: 30m
+      labels:
+        severity: critical
+        source: vmalert
+      annotations:
+        summary: Меньше 15% свободного места на узле {{ $labels.instance }} ({{ $labels.mountpoint
+          }})
+        description: 'Доля свободного места на файловой системе упала ниже 15%. Проверить
+          крупнейшие тома: `longhorn_volume_actual_size_bytes` в VictoriaMetrics,
+          топ — zot-data, immich-library, victoriametrics-vmdata. Действия: расширить
+          PVC, сократить retention либо почистить неиспользуемые тома.'
+        runbook: apps/casa/grafana/manifests/config/dashboards/storage-capacity.json

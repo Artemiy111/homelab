@@ -70,5 +70,7 @@ monitoring/vso-vmagent`; один путь `kv/<владелец>/@monitoring/<�
 
 ## Алёрты
 
-Правила — в Grafana (группа `victoria-metrics`), доставка в ntfy. Пороги и
-обоснование — `apps/casa/grafana/README.md`, раздел «Алёрты».
+Правила vmalert — `VMRule` в `manifests/vmrules.yaml` (группы `storage` и
+`victoria-metrics`), с `source="vmalert"`. Дубли в Grafana — группы `storage` и
+`victoria-metrics`; пороги и обоснование — `apps/casa/grafana/README.md`,
+раздел «Алёрты».

@@ -17,3 +17,8 @@ Envoy Gateway ──OTLP/gRPC:4317──> otel-collector ──OTLP/gRPC:4317─
 
 Для production принято хранить трейсы в S3 (есть RustFS): это переживает потерю
 узла. Переезд — отдельная задача.
+
+## Алёрты
+
+`VMRule` в `manifests/vmrules.yaml` — «Трейсы не поступают в Tempo»
+(`source="vmalert"`).

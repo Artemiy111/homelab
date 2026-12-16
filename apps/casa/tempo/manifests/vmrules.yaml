@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: tempo
+  namespace: monitoring
+  labels:
+    monitoring: enabled
+spec:
+  groups:
+  - name: tempo
+    rules:
+    - alert: Трейсы не поступают в Tempo
+      expr: (sum(rate(tempo_distributor_spans_received_total{job="tempo"}[10m])) ==
+        bool 0) > 0
+      for: 15m
+      labels:
+        severity: warning
+        source: vmalert
+      annotations:
+        summary: В Tempo не поступают трейсы
+        description: 'Tempo и OTel Collector живы, но поток спанов пуст. Источники
+          трейсов: Envoy Gateway (ingress) и Beyla (сервисы namespace element). После #542
+          именно поломка Beyla делает внутренние трейсы пустыми незаметно. Проверить
+          up{job="beyla"} и логи подов beyla.'
+        runbook: apps/casa/beyla/README.md
