@@ -331,7 +331,7 @@ URL `https://ntfy.sh/<тема>?template=alertmanager`, а не только т�
 | `node-disk-low` | logs | Мало свободного места на корневом разделе узла |
 | `pvc-will-fill-in-3-days` | storage | По прогнозу том заполнится в ближайшие дни |
 | `pvc-low-free-space` | storage | Свободного места на томе меньше порога |
-| `certificate-expiring-in-14-days` | certificates | Срок сертификата подходит к концу |
+| `certificate-expiring-in-14-days` | certificates | Продление просрочено, а срок сертификата подходит к концу |
 | `certificate-expired` | certificates | Сертификат истёк |
 | `trivy-critical-vulnerabilities` | trivy | Критические уязвимости в образах кластера |
 

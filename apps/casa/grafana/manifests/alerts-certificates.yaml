@@ -49,6 +49,8 @@ spec:
               (certmanager_certificate_expiration_timestamp_seconds - time() < bool 14 * 86400)
               and on (namespace, name)
               (certmanager_certificate_expiration_timestamp_seconds > 0)
+              and on (namespace, name)
+              (certmanager_certificate_renewal_timestamp_seconds < time())
             instant: true
             intervalMs: 1000
             maxDataPoints: 43200
@@ -119,8 +121,9 @@ spec:
       annotations:
         summary: "Сертификат истекает менее чем через 14 дней"
         description: >-
-          cert-manager не смог продлить сертификат, либо продление не
-          настроено. Сертификаты на грани: {{ $values.A }}.
+          Время продления (renewalTime) уже прошло, а срок сертификата
+          истекает менее чем через 14 дней: cert-manager не смог продлить
+          сертификат. Сертификаты на грани: {{ $values.A }}.
           Проверить Certificate и CertificateRequest в его namespace, состояние
           ACME-челленджа и не исчерпан ли rate limit Let's Encrypt
           (инцидент #0002). Если сертификат уже истёк, HTTPS-сервисы отдают
