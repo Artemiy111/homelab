@@ -11,6 +11,17 @@
 `gitlab.rb` `gitlab_rails['initial_root_password'] = File.read('/run/secrets/...')`
 и смонтировать Secret из Vault.
 
+## Включение и выключение
+
+Состояние задаётся в `manifests/deployment.yaml`: `replicas: 0` — выключена,
+`1` — включена. Меняется через PR, Argo применяет сам; ручной `kubectl scale`
+selfHeal вернёт обратно. Включать, только когда на узле есть свободные ~5Gi
+памяти (issue #727). После включения первый старт занимает 5–15 минут.
+
+```sh
+kubectl -n gitlab get deploy gitlab
+```
+
 ## Ресурсы
 
 При проблемах с памятью — посмотреть `kubectl -n gitlab top pod` и
