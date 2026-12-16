@@ -62,6 +62,17 @@ Renovate присылает PR с новым тегом и дайджестом.
 образ при старте (`prisma migrate deploy`), отката миграций нет — перед мажорным
 обновлением сделать дамп базы.
 
+Meilisearch не накатывает миграцию базы индекса сам: без `MEILI_UPGRADE_DB=true`
+под после обновления образа уходит в `CrashLoopBackOff` с `Your database version
+(y) is incompatible with your current engine version (x)`. Флаг выставлен в
+манифесте постоянно, поэтому обновления `1.x` применяются на старте; миграция
+необратима, откат образа возможен только через дамп индекса. Если индекс нужен
+рабочим сразу, проверить логи после rollout:
+
+```sh
+kubectl -n linkwarden logs deploy/linkwarden-meilisearch --since=10m
+```
+
 ```sh
 kubectl -n linkwarden rollout status deploy/linkwarden
 kubectl -n linkwarden rollout status deploy/linkwarden-meilisearch

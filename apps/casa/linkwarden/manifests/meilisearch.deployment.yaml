@@ -41,6 +41,8 @@ spec:
               value: production
             - name: MEILI_NO_ANALYTICS
               value: "true"
+            - name: MEILI_UPGRADE_DB
+              value: "true"
             - name: MEILI_MAX_INDEXING_MEMORY
               value: "268435456"
             - name: MEILI_MAX_INDEXING_THREADS
