@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: export
-          image: "ghcr.io/artemiy111/timed-petri-nets:latest@sha256:ef2a212720e1b807c0bff9348aef8c27ae1c964fc08dd394b44051188d36dcd5"
+          image: "ghcr.io/artemiy111/timed-petri-nets:0.1.4@sha256:f594728c206024a5eaf47cbfab0e7e04ca7178399ddca5392868663f2cf372f6"
           command: ["/bin/sh", "-c"]
           args:
             - cp -r /app/.output/public /shared/static && printf '%s' "$SENTRY_RELEASE" > /shared/release
