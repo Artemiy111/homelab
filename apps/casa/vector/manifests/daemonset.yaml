@@ -3,6 +3,8 @@ kind: DaemonSet
 metadata:
   name: vector
   namespace: monitoring-system
+  annotations:
+    ignore-check.kube-linter.io/run-as-non-root: "kubernetes_logs читает /var/log/pods, каталог и файлы принадлежат root"
 spec:
   revisionHistoryLimit: 1
   selector:
@@ -13,14 +15,10 @@ spec:
       labels:
         app: vector
     spec:
-      hostUsers: false
+      hostUsers: true
       serviceAccountName: vector
       enableServiceLinks: false
       securityContext:
-        fsGroup: 10001
-        runAsUser: 10001
-        runAsGroup: 10001
-        runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -61,6 +59,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
+            runAsUser: 0
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:

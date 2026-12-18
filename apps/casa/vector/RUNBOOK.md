@@ -51,10 +51,12 @@ vector vrl -i events.json '.message = strip_ansi_escape_codes(string!(.message))
 
 ## Известные сбои
 
-- **Под в CrashLoopBackOff, в логах `Permission denied` на `/var/log/pods`** —
-  пользователь 10001 не может читать файлы логов на ноде. Проверить права:
-  `kubectl -n monitoring-system exec ds/vector -- ls -l /var/log/pods | head`.
-  Варианты: изменить `securityContext` (root) или отказаться от Vector в пользу
-  API-чтения.
+- **Событий нет (`component_id="pods"` в метрике `vector_component_sent_events_total`
+  равен 0), ошибок в логах пода нет** — Vector не читает `/var/log/pods`.
+  Проверить: `kubectl -n monitoring-system exec ds/vector -- ls /var/log/pods`.
+  `Permission denied` означает, что под снова не root или включён `hostUsers: false`
+  (UID 10001 из user namespace не владелец каталога `root:root 750`). Рабочая
+  конфигурация — `runAsUser: 0` и `hostUsers: true`; не менять без замены
+  источника на API-чтение.
 - **`vector tap` не подключается** — проверить, что API включён в конфиге и
   порт-форвард жив: `curl -s http://127.0.0.1:8686/health`.
