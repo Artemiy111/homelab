@@ -14,7 +14,7 @@ spec:
         app: vector
     spec:
       hostUsers: false
-      automountServiceAccountToken: false
+      serviceAccountName: vector
       enableServiceLinks: false
       securityContext:
         fsGroup: 10001
@@ -29,6 +29,11 @@ spec:
           args:
             - --config
             - /etc/vector/vector.yaml
+          env:
+            - name: VECTOR_SELF_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
           ports:
             - name: api
               containerPort: 8686
@@ -62,20 +67,26 @@ spec:
               drop: ["ALL"]
           resources:
             requests:
-              cpu: 50m
-              memory: 64Mi
+              cpu: 100m
+              memory: 128Mi
             limits:
               cpu: "1"
-              memory: 256Mi
+              memory: 512Mi
           volumeMounts:
             - name: config
               mountPath: /etc/vector
               readOnly: true
             - name: data
               mountPath: /var/lib/vector
+            - name: pods
+              mountPath: /var/log/pods
+              readOnly: true
       volumes:
         - name: config
           configMap:
             name: vector-config
         - name: data
           emptyDir: {}
+        - name: pods
+          hostPath:
+            path: /var/log/pods

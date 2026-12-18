@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: monitoring-system
 resources:
   - vmscrapeservice.yaml
+  - rbac.yaml
   - daemonset.yaml
   - service.yaml
 configMapGenerator:

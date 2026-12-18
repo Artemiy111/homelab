@@ -5,7 +5,19 @@ api:
 sources:
   internal_metrics:
     type: internal_metrics
+  pods:
+    type: kubernetes_logs
+    read_from: end
+transforms:
+  strip_ansi:
+    type: remap
+    inputs: [pods]
+    source: |
+      .message = strip_ansi_escape_codes(string!(.message))
 sinks:
+  discard:
+    type: blackhole
+    inputs: [strip_ansi]
   prometheus_exporter:
     type: prometheus_exporter
     inputs: [internal_metrics]
