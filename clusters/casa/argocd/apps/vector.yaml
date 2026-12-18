@@ -6,7 +6,7 @@ metadata:
   name: vector
   namespace: argocd
 spec:
-  project: homelab
+  project: homelab-cluster-readers
   sources:
     - repoURL: https://github.com/Artemiy111/homelab.git
       targetRevision: main

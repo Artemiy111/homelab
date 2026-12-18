@@ -380,10 +380,10 @@ kubectl -n <ns> get pods
 
 ### Проект сервиса
 
-`homelab` либо `homelab-cluster-readers`. Второй нужен шести сервисам, читающим
-кластер целиком, — `alloy`, `alloy-profiler`, `beyla`, `homepage`,
-`victoria-metrics`, `elk`. Список имён и причина — в разделе
-«Проект `homelab-cluster-readers`».
+`homelab` либо `homelab-cluster-readers`. Второй нужен восьми сервисам, читающим
+кластер целиком, — `alloy`, `alloy-profiler`, `beyla`, `homepage`, `opencost`,
+`trivy-operator-dashboard`, `victoria-metrics`, `vector`. Список имён и
+причина — в разделе «Проект `homelab-cluster-readers`».
 
 ### Отключённый сервис
 
@@ -504,10 +504,11 @@ kubectl -n argocd get application \
 
 ### Проект `homelab-cluster-readers`
 
-Шесть приложений читают кластер целиком — `alloy`, `alloy-profiler`, `beyla`,
-`victoria-metrics`, `homepage`, `elk`. Первым пяти и `elk` нужен
-`ClusterRole`, а проект `homelab` разрешает только `Namespace`, поэтому они
-живут в отдельном проекте `homelab-cluster-readers`.
+Восемь приложений читают кластер целиком — `alloy`, `alloy-profiler`, `beyla`,
+`homepage`, `opencost`, `trivy-operator-dashboard`, `victoria-metrics`,
+`vector`. Им нужны `ClusterRole`/`ClusterRoleBinding`, а проект `homelab`
+разрешает только `Namespace`, поэтому они живут в отдельном проекте
+`homelab-cluster-readers`.
 
 Отдельно про `Namespace`: сервис, который приносит `namespace.yaml` в своих
 манифестах, требует и права создать `Namespace`. В этом проекте такой один —
@@ -517,10 +518,10 @@ whitelist содержит `Namespace` с именем `homepage`, а не ви�
 
 Почему отдельный, а не расширить `homelab`: добавление `ClusterRole` в его
 whitelist дало бы право всем ~45 сервисам проекта, включая те, которые его не
-запрашивали. Здесь право есть ровно у шести.
+запрашивали. Здесь право есть ровно у этих восьми.
 
-Whitelist перечисляет не вид целиком, а конкретные имена — двенадцать записей
-по шесть пар `ClusterRole`/`ClusterRoleBinding`. Схема
+Whitelist перечисляет не вид целиком, а конкретные имена — пары
+`ClusterRole`/`ClusterRoleBinding` на сервис. Схема
 `ClusterResourceRestrictionItem` допускает `name` с glob-паттернами, а без
 `name` совпадает всё в группе и виде. Поэтому сервис не сможет создать
 посторонний `ClusterRole`, даже если тот появится в манифесте по ошибке.

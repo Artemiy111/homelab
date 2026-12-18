@@ -13,8 +13,9 @@ spec:
   # alloy и alloy-profiler читают логи всех подов, vmagent — метрики ноды,
   # beyla — eBPF-профили, opencost — состояние объектов кластера ради расчёта
   # стоимости, trivy-operator-dashboard — отчёты trivy-operator во всех
-  # namespace'ах. Шестой, elk, добавляется в волне 3 — filebeat читает
-  # логи всех подов тоже, поэтому его запись добавлена заранее.
+  # namespace'ах, vector — логи подов и метаданные узлов. Шестой, elk,
+  # добавляется в волне 3 — filebeat читает логи всех подов тоже, поэтому его
+  # запись добавлена заранее.
   # Перечислены конкретные имена, а не вид целиком: схема
   # ClusterResourceRestrictionItem допускает name с glob-паттернами, а без name
   # совпадает всё в группе и виде. Так сервис не сможет создать посторонний
@@ -87,3 +88,9 @@ spec:
     - group: rbac.authorization.k8s.io
       kind: ClusterRoleBinding
       name: vmagent-discovery
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: vector-logs
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: vector-logs
