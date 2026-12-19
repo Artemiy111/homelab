@@ -23,6 +23,11 @@ Stalwart — MTА, SMTP, IMAP и JMAP в одном контейнере. Bulwar
 браузера, и внутренний хостнейм там недоступен. Публичный адрес проходит CSP
 (`connect-src 'self' https:`).
 
+Браузер обращается к JMAP на другом origin, поэтому в Stalwart включён
+permissive CORS (`stalwart_http.mail` в Terraform-модуле). Без него Bulwark
+показывает «does not allow sign-ins from this website», а запросы к `/jmap`
+падают с `CORS Missing Allow Origin`.
+
 ## DNS и сертификаты
 
 HTTPS для `mailserver.*` и `mail.*` — wildcard cert-manager на Envoy Gateway.

@@ -1,4 +1,9 @@
 import {
+  to = stalwart_http.mail
+  id = "singleton"
+}
+
+import {
   to = stalwart_domain.mail
   id = "b"
 }

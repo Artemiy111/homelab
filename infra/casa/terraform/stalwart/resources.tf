@@ -1,3 +1,7 @@
+resource "stalwart_http" "mail" {
+  use_permissive_cors = true
+}
+
 resource "stalwart_domain" "mail" {
   name = local.domain
 }

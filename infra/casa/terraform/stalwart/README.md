@@ -1,11 +1,12 @@
 # Stalwart (Terraform)
 
-Домен, сертификат, системные настройки, метрики и OTLP-трассировщик Stalwart.
-Почтовые ящики, пользователи и остальные настройки остаются в базе Stalwart;
-модуль ими не управляет.
+Домен, сертификат, системные настройки, HTTP/CORS, метрики и OTLP-трассировщик
+Stalwart. Почтовые ящики, пользователи и остальные настройки остаются в базе
+Stalwart; модуль ими не управляет.
 
 | Ресурс | Что фиксирует |
 | --- | --- |
+| `stalwart_http.mail` | permissive CORS для браузерных JMAP-клиентов (Bulwark) |
 | `stalwart_domain.mail` | почтовый домен `local.domain` |
 | `stalwart_certificate.mail` | пути к сертификату и ключу в `/etc/stalwart-tls` |
 | `stalwart_metrics.mail` | Prometheus с Basic Auth из файла и OTLP-экспорт метрик |
@@ -50,6 +51,7 @@ Endpoint в блоке `provider` собран из `local.domain`; `STALWART_UR
 
 | Ресурс | Id |
 | --- | --- |
+| `stalwart_http.mail` | `singleton` |
 | `stalwart_domain.mail` | `b` |
 | `stalwart_certificate.mail` | `jucmg7tuaaab` |
 | `stalwart_metrics.mail` | `singleton` |
