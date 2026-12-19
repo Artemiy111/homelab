@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "scripts/status-badges.sh",
   "services": 57,
-  "manifests": 681,
+  "manifests": 682,
   "images": {
     "pinned": 103,
     "total": 103,

@@ -134,6 +134,9 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: tls
+              mountPath: /etc/stalwart-tls
+              readOnly: true
       volumes:
         - name: etc
           persistentVolumeClaim:
@@ -146,3 +149,7 @@ spec:
             sizeLimit: 256Mi
         - name: tmp
           emptyDir: {}
+        - name: tls
+          secret:
+            secretName: mailserver-tls
+            optional: true

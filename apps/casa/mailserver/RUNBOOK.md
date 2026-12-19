@@ -14,3 +14,7 @@
 проверьте сертификаты SMTP/IMAP и опубликованные DNS-записи, включая DKIM.
 Ключи DKIM новой базы отличаются от прежних. Учётная запись восстановления
 использует `STALWART_RECOVERY_ADMIN` из секрета Vault.
+
+Сертификат `mailserver-tls` выпускает cert-manager. После его обновления
+перезапустите Deployment `mailserver`, чтобы Stalwart перечитал файлы
+сертификата из `/etc/stalwart-tls`.
