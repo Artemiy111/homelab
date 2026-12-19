@@ -1,5 +1,5 @@
 resource "stalwart_domain" "mail" {
-  name = var.domain
+  name = local.domain
 }
 
 resource "stalwart_certificate" "mail" {
@@ -47,5 +47,5 @@ resource "stalwart_tracer_otel_http" "otel" {
 resource "stalwart_system_settings" "mail" {
   default_certificate_id = stalwart_certificate.mail.id
   default_domain_id      = stalwart_domain.mail.id
-  default_hostname       = "mail.${var.domain}"
+  default_hostname       = "mail.${local.domain}"
 }

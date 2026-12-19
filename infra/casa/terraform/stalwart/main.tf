@@ -27,10 +27,11 @@ terraform {
 }
 
 provider "stalwart" {
-  endpoint = "https://mailserver.${var.domain}"
+  endpoint = "https://mailserver.${local.domain}"
 }
 
 locals {
+  domain        = "biplane.casa"
   otel_endpoint = "http://otel-collector.monitoring.svc.cluster.local:4318"
 
   otel_events = [

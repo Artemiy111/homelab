@@ -6,7 +6,7 @@
 
 | Ресурс | Что фиксирует |
 | --- | --- |
-| `stalwart_domain.mail` | почтовый домен `var.domain` |
+| `stalwart_domain.mail` | почтовый домен `local.domain` |
 | `stalwart_certificate.mail` | пути к сертификату и ключу в `/etc/stalwart-tls` |
 | `stalwart_metrics.mail` | Prometheus с Basic Auth из файла и OTLP-экспорт метрик |
 | `stalwart_tracer_otel_http.otel` | OTLP-экспорт трассировок и список событий |
@@ -32,17 +32,8 @@ terraform init
 terraform plan
 ```
 
-Endpoint в блоке `provider` собран из `var.domain`; `STALWART_URL` задавать не
-нужно.
-
-## Значения
-
-```hcl
-domain = "example.com"
-```
-
-`domain` — корневой домен стенда, как в `apps/casa/mailserver`. Реальное
-значение лежит в `terraform.tfvars` (gitignored).
+Endpoint в блоке `provider` собран из `local.domain`; `STALWART_URL` задавать не
+нужно. Домен объявлен в `locals` в `main.tf`, отдельного `terraform.tfvars` нет.
 
 ## Секреты
 
