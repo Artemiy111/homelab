@@ -137,6 +137,9 @@ spec:
             - name: tls
               mountPath: /etc/stalwart-tls
               readOnly: true
+            - name: metrics-auth
+              mountPath: /var/run/secrets/stalwart-metrics
+              readOnly: true
       volumes:
         - name: etc
           persistentVolumeClaim:
@@ -153,3 +156,10 @@ spec:
           secret:
             secretName: mailserver-tls
             optional: true
+        - name: metrics-auth
+          secret:
+            secretName: mailserver-metrics
+            defaultMode: 0440
+            items:
+              - key: STALWART_METRICS_PASSWORD
+                path: password

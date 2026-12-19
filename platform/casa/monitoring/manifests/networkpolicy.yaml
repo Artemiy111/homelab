@@ -93,6 +93,12 @@ spec:
           podSelector:
             matchLabels:
               app: petri-nets
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mailserver
+          podSelector:
+            matchLabels:
+              app: mailserver
       ports:
         - port: 4317
           protocol: TCP

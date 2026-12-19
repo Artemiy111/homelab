@@ -18,3 +18,19 @@
 Сертификат `mailserver-tls` выпускает cert-manager. После его обновления
 перезапустите Deployment `mailserver`, чтобы Stalwart перечитал файлы
 сертификата из `/etc/stalwart-tls`.
+
+## Телеметрия
+
+Метрики собирает vmagent с `/metrics/prometheus` по Basic Auth. Пароль берётся
+из файла `/var/run/secrets/stalwart-metrics/password`, смонтированного из
+`mailserver-metrics`. Логи Stalwart на уровне `info` собирает Alloy из stdout;
+трассировки отправляются по OTLP/HTTP в
+`http://otel-collector.monitoring.svc.cluster.local:4318` и далее в Tempo.
+Экспорт метрик и логов по OTLP отключён, чтобы не дублировать существующие потоки.
+
+Настройки хранятся в базе Stalwart. В Metrics → Prometheus задайте тип `Enabled`,
+пользователя `metrics` и пароль типа `File` с указанным путём. В Tracers добавьте
+`OtelHttp` с адресом коллектора, включёнными spans и выключенными logs. После
+изменения настроек и ротации пароля выполните reload настроек Stalwart и проверьте
+цель `stalwart` в vmagent. История метрик и трассировок в интерфейсе Stalwart
+доступна только в Enterprise; кластер хранит их в VictoriaMetrics и Tempo.
