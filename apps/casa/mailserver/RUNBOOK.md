@@ -34,3 +34,11 @@
 изменения настроек и ротации пароля выполните reload настроек Stalwart и проверьте
 цель `stalwart` в vmagent. История метрик и трассировок в интерфейсе Stalwart
 доступна только в Enterprise; кластер хранит их в VictoriaMetrics и Tempo.
+
+Для трассировок уровень OTLP-трейсера — `debug` с политикой `include`. В список
+входят `smtp.connection-start`, `smtp.connection-end`, `smtp.ehlo`, `smtp.error`,
+`imap.connection-start`, `imap.connection-end`, `imap.noop`,
+`http.connection-start`, `http.connection-end`, `http.error`,
+`delivery.attempt-start`, `delivery.attempt-end`, `delivery.delivered` и
+`delivery.connect-error`. Это позволяет формировать spans, не включая сырые
+команды и тела запросов. В Tempo сервис обозначен как `stalwart`.
