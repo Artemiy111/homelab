@@ -15,6 +15,7 @@ git не попадает. Здесь — модули стенда `casa`; то
 ```text
 clusters/casa/forgejo/terraform.tfstate
 clusters/casa/rustfs/terraform.tfstate
+clusters/casa/stalwart/terraform.tfstate
 clusters/casa/technitium/terraform.tfstate
 clusters/casa/uptime-kuma/terraform.tfstate
 clusters/casa/vault/terraform.tfstate
@@ -90,6 +91,7 @@ cd infra/casa/terraform/vault && terraform state push terraform.tfstate.restore
 | `zitadel/` | Организация, проект, OIDC-приложения, роли, членства, гранты и политика логина Zitadel | `infra/casa/terraform/zitadel/README.md` |
 | `technitium/` | DNS-записи зоны стенда и bootstrap-зоны `cloudflare-dns.com` | `infra/casa/terraform/technitium/README.md` |
 | `rustfs/` | Бакеты `mirror` и `terraform-state`, их policy и служебные настройки | `infra/casa/terraform/rustfs/README.md` |
+| `stalwart/` | Домен, сертификат, системные настройки, метрики и OTLP-трассировщик Stalwart | `infra/casa/terraform/stalwart/README.md` |
 
 ## Запуск
 
@@ -121,4 +123,5 @@ state. Ключ готовится один раз в консоли Zitadel, п
 администратора Vault в state не лежит, и по той же причине уведомления
 Uptime Kuma остались за пределами Terraform. В `infra/casa/terraform/zitadel` секрет
 `client_secret` приложений намеренно не импортируется: он остаётся в Vault,
-а в state его нет.
+а в state его нет. В `stalwart` сертификат, приватный ключ и пароль метрик
+заданы путями к файлам, а не значениями.
