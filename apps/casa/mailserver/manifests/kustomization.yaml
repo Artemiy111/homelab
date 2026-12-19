@@ -2,6 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: mailserver
 resources:
+  - config-apply.job.yaml
+  - config-reload.job.yaml
   - certificate.yaml
   - vmscrapeservice.yaml
   - scrape-basic-auth-users.secret.yaml
@@ -17,3 +19,8 @@ resources:
   - route.yaml
   - vaultauth.yaml
   - vaultstaticsecret.yaml
+
+configMapGenerator:
+  - name: mailserver-config-plan
+    files:
+      - config/plan.ndjson

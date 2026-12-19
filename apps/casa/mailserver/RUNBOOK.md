@@ -28,23 +28,24 @@ VictoriaMetrics и Tempo. Логи Stalwart на уровне `info` собир�
 Basic Auth, но не сохраняет его метрики повторно. Пароль берётся из файла
 `/var/run/secrets/stalwart-metrics/password`, смонтированного из `mailserver-metrics`.
 
-Настройки хранятся в базе Stalwart. В Metrics → Prometheus задайте тип `Enabled`,
-пользователя `metrics` и пароль типа `File` с указанным путём. В Tracers добавьте
-`OtelHttp` с адресом коллектора, включёнными spans и выключенными logs. После
-изменения настроек и ротации пароля выполните reload настроек Stalwart и проверьте
-цель `stalwart` в vmagent. История метрик и трассировок в интерфейсе Stalwart
+Почтовый домен, имя сервера, настройки метрик, OTLP-трейсера и сертификата объявлены в
+`manifests/config/plan.ndjson`. Argo CD после полной синхронизации запускает
+`stalwart-cli apply` и затем `ReloadSettings`. План обновляет выбранные объекты
+в базе Stalwart и не управляет почтовыми ящиками. Пароль администратора
+передаётся задаче из Secret `mailserver-admin`; значения паролей в плане нет.
+
+Проверка: статус Application `mailserver`, задачи `mailserver-config-apply` и
+`mailserver-config-reload`, цель `stalwart` в vmagent и метрики в VictoriaMetrics.
+Ошибки задач видны в их статусе и логах. После ротации пароля метрик выполните
+`ReloadSettings`: смонтированный Secret обновляется отдельно от конфигурации.
+Частичная синхронизация Argo CD не запускает PostSync hooks. Изменения в UI
+не определяются Argo CD как drift; для повторного применения выполните полную
+синхронизацию Application. При смене адреса OTLP удалите старый трассировщик
+вручную: адрес является ключом его поиска в плане.
+
+OTLP-трейсер использует `debug` и список событий из плана; сырые команды и тела
+запросов в него не включены. История метрик и трассировок в интерфейсе Stalwart
 доступна только в Enterprise; кластер хранит их в VictoriaMetrics и Tempo.
-
-В Metrics → OpenTelemetry Collector выберите `HTTP` и укажите адрес коллектора
-без суффикса `/v1/metrics`. Интервал экспорта — 60 секунд.
-
-Для трассировок уровень OTLP-трейсера — `debug` с политикой `include`. В список
-входят `smtp.connection-start`, `smtp.connection-end`, `smtp.ehlo`, `smtp.error`,
-`imap.connection-start`, `imap.connection-end`, `imap.noop`,
-`http.connection-start`, `http.connection-end`, `http.error`,
-`delivery.attempt-start`, `delivery.attempt-end`, `delivery.delivered` и
-`delivery.connect-error`. Это позволяет формировать spans, не включая сырые
-команды и тела запросов. В Tempo сервис обозначен как `stalwart`.
 
 В VictoriaMetrics метрики OTLP имеют `job="mailserver/stalwart"`.
 Проверка доступности endpoint остаётся с `job="stalwart"` и метрикой `up`.

@@ -29,6 +29,8 @@ while IFS= read -r image; do
       identity='^https://github\.com/meilisearch/meilisearch/\.github/workflows/publish-docker-images\.yml@refs/tags/v[^/]+$' ;;
     stalwartlabs/stalwart|stalwartlabs/stalwart:*|stalwartlabs/stalwart@*|docker.io/stalwartlabs/stalwart|docker.io/stalwartlabs/stalwart:*|docker.io/stalwartlabs/stalwart@*)
       identity='^https://github\.com/stalwartlabs/stalwart/\.github/workflows/ci\.yml@refs/tags/v[^/]+$' ;;
+    ghcr.io/stalwartlabs/cli|ghcr.io/stalwartlabs/cli:*|ghcr.io/stalwartlabs/cli@*)
+      identity='^https://github\.com/stalwartlabs/cli/\.github/workflows/.+@refs/tags/v[^/]+$' ;;
     ghcr.io/element-hq/matrix-authentication-service|ghcr.io/element-hq/matrix-authentication-service:*|ghcr.io/element-hq/matrix-authentication-service@*)
       identity='^https://github\.com/element-hq/matrix-authentication-service/\.github/workflows/build\.yaml@refs/tags/v[^/]+$' ;;
     ghcr.io/home-assistant/home-assistant|ghcr.io/home-assistant/home-assistant:*|ghcr.io/home-assistant/home-assistant@*)
