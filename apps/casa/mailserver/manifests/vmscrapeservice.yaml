@@ -24,3 +24,7 @@ spec:
       relabelConfigs:
         - target_label: job
           replacement: stalwart
+      metricRelabelConfigs:
+        - action: drop
+          sourceLabels: [__name__]
+          regex: ".+"
