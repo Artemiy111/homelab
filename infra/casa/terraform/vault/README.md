@@ -1,7 +1,8 @@
 # Vault (Terraform)
 
-Политики, роли и метод аутентификации `kubernetes` в HashiCorp Vault. Сам сервер
-— `apps/casa/vault/`; здесь только доступы: какое приложение что читает.
+Политики, роли и методы аутентификации `kubernetes` и `oidc` в HashiCorp Vault.
+Сам сервер — `apps/casa/vault/`; здесь только доступы: какое приложение что читает
+и кто может войти.
 
 ## Что управляется
 
@@ -12,27 +13,46 @@
 | `policies.tf` | политика `terraform` — то, чем запускается сам модуль, и чтение кредов провайдеров из `kv/.../@terraform/...` |
 | `policies-db.tf` | политики `db/<app>` для CNPG: те же пути, что у приложения, но отдельным токеном оператора |
 | `policies/` | политики приложений `app/<app>` |
+| `oidc.tf` | метод `auth/oidc` через Zitadel и роль `terraform` с проверкой claim `vault_policy` |
 
 ## Запуск
 
-Токен выдаётся из кластера и живёт 24 часа:
+На macOS — войти через Zitadel и запустить Terraform:
 
-```sh
-vault token create -policy=terraform -period=24h -orphan -display-name=terraform-macos
-```
-
-На macOS — логин и запуск:
-
-```sh
-vault login -address="https://vault.<домен>"
+```sh macOS
+vault login -address="https://vault.<домен>" -method=oidc role=terraform
 
 cd infra/casa/terraform/vault
 terraform init
 terraform plan
 ```
 
-Переменные окружения не нужны: адрес Vault объявлен в `locals.tf`, токен
-`terraform` берётся из `~/.vault-token`.
+Если OIDC недоступен, токен политики `terraform` живёт 24 часа и выпускается
+из кластера с правами администратора:
+
+```sh
+vault token create -policy=terraform -period=24h -orphan -display-name=terraform-macos
+```
+
+Для state и `rustfs` нужны `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY` из
+`kv/rustfs/credentials`; адрес Vault объявлен в `locals.tf`, токен берётся из
+`~/.vault-token`.
+
+## OIDC-вход через Zitadel
+
+Приложение `Vault` и роль проекта `terraform` создаются в
+`infra/casa/terraform/zitadel/`; action `addRole` выставляет claim
+`vault_policy = "terraform"` пользователям с этой ролью. В Vault роль `terraform`
+пускает только токены с таким claim и выдаёт политику `terraform` на 1 час (до
+24 часов).
+
+Client ID и secret приложения `Vault` лежат в Vault по пути `kv/vault/oidc`
+(ключи `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`). Модуль читает их ephemeral-
+ресурсом и передаёт в write-only атрибуты `oidc_client_id_wo` и
+`oidc_client_secret_wo`, поэтому в Terraform state они не попадают. При ротации
+секрета в Zitadel обновить `kv/vault/oidc` и увеличить
+`oidc_client_secret_wo_version` в `oidc.tf`; при смене client ID — также
+`oidc_client_id_wo_version`. После этого — `terraform plan` и `apply`.
 
 ## Новый секрет приложения
 

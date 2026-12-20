@@ -84,21 +84,37 @@ hand-written значение в конфиге не совпало с тем, �
 придумано значение там, где сервер ничего не отдаёт. Подробности в «Ловушках
 провайдера».
 
+## Приложение Vault и роль terraform
+
+Приложение `Vault` (`applications.tf`) пускает Vault UI по
+`https://vault.<домен>/ui/vault/auth/oidc/oidc/callback` и CLI по
+`http://localhost:8250/oidc/callback`. `id_token_userinfo_assertion = true`
+кладёт claims из action в ID token, который проверяет Vault.
+
+Роль проекта `terraform` (`iam.tf`) выдана `homelab_admin` вместе с `admin`.
+Action `addRole` (`actions.tf`) выставляет claim `vault_policy = "terraform"`,
+только если у пользователя есть роль `terraform`; по этому claim роль Vault
+`terraform` пускает в OIDC-вход. Приложение и роль Vault используют
+`OIDC_AUTH_METHOD_TYPE_BASIC`, поэтому client ID и secret должны быть в Vault:
+`kv/vault/oidc` (ключи `OIDC_CLIENT_ID` и `OIDC_CLIENT_SECRET`).
+
 ## client_secret приложений
 
 `client_secret` в `import`-блоки не попадает: это коммит секрета в публичное
 зеркало. Импорт идёт без него, и это безопасно — приложения продолжают работать,
 секрет не ротируется. Секрета просто нет в state и нет в output.
 
-Секрет остаётся в Vault (`kv/oauth2-proxy/oidc` и подобные пути), оттуда его
-доставляет External Secrets Operator. Если конкретный секрет потеряется,
-генерируется новый через *Generate client secret* в консоли, обновляется в
-Vault, приложение перечитывает его при рестарте.
+Секрет остаётся в Vault (`kv/oauth2-proxy/oidc`, `kv/vault/oidc` и подобные
+пути), оттуда его доставляет External Secrets Operator. Если конкретный секрет
+потеряется, генерируется новый через *Generate client secret* в консоли,
+обновляется в Vault, приложение перечитывает его при рестарте.
 
-Приложение, созданное `apply` (а не импортом — например `forgejo`), получает
+Приложение, созданное `apply` (а не импортом — например `vault`), получает
 секрет от ZITADEL, и провайдер записывает его в state. Это локальный
 untracked-файл (`*.tfstate` в `.gitignore`), в публичное зеркало он не
-попадает; в Vault значение кладёт человек из вывода `apply`.
+попадает; в Vault значение кладёт человек из вывода `apply`. Для `vault` это
+`kv/vault/oidc`; после переноса обновляется
+`infra/casa/terraform/vault/oidc.tf` и применяется Vault-модуль.
 
 ## Ловушки провайдера
 

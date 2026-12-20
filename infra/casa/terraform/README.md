@@ -86,7 +86,7 @@ cd infra/casa/terraform/vault && terraform state push terraform.tfstate.restore
 | Модуль | Что описывает | Документация |
 | --- | --- | --- |
 | `forgejo/` | Защита ветки `main` репозитория `homelab` | `infra/casa/terraform/forgejo/README.md` |
-| `vault/` | Политики, роли и kubernetes-auth в HashiCorp Vault | `infra/casa/terraform/vault/README.md` |
+| `vault/` | Политики, роли, kubernetes-auth и OIDC-вход через Zitadel в HashiCorp Vault | `infra/casa/terraform/vault/README.md` |
 | `uptime-kuma/` | Мониторы, теги, status page и настройки Uptime Kuma | `infra/casa/terraform/uptime-kuma/README.md` |
 | `zitadel/` | Организация, проект, OIDC-приложения, роли, членства, гранты и политика логина Zitadel | `infra/casa/terraform/zitadel/README.md` |
 | `technitium/` | DNS-записи зоны стенда и bootstrap-зоны `cloudflare-dns.com` | `infra/casa/terraform/technitium/README.md` |
@@ -128,6 +128,11 @@ Uptime Kuma проверяют разные креды.
 state. Ключ готовится один раз в консоли Zitadel, путь и роли описаны в
 `infra/casa/terraform/zitadel/README.md`.
 
+Vault входит в Zitadel по OIDC: приложение `Vault` и роль проекта `terraform`
+описаны в `zitadel/`, client ID и secret лежат в Vault `kv/vault/oidc`, а метод
+`oidc` и роль `terraform` — в `infra/casa/terraform/vault/oidc.tf`. Вход
+человеком: `vault login -method=oidc role=terraform`.
+
 ## Параметры
 
 Параметры конкретного модуля лежат в неотслеживаемом `infra/casa/terraform/<модуль>/terraform.tfvars`
@@ -139,7 +144,10 @@ state. Ключ готовится один раз в консоли Zitadel, п
 через блок `provider`: аргументы блока в state не сохраняются. Ресурсы, чьи
 атрибуты содержат секреты, в этом репозитории не заводятся — пароль
 администратора Vault в state не лежит, и по той же причине уведомления
-Uptime Kuma остались за пределами Terraform. В `infra/casa/terraform/zitadel` секрет
-`client_secret` приложений намеренно не импортируется: он остаётся в Vault,
-а в state его нет. В `stalwart` сертификат, приватный ключ и пароль метрик
-заданы путями к файлам, а не значениями.
+Uptime Kuma остались за пределами Terraform. У импортированных OIDC-приложений
+Zitadel `client_secret` намеренно не импортируется: он остаётся в Vault, а в
+state его нет. Приложения, созданные Terraform (например `Vault`), получают
+секрет от Zitadel и он оказывается в state; для `Vault` он переносится в
+`kv/vault/oidc`, а Vault читает его ephemeral-ресурсом через write-only
+атрибуты. В `stalwart` сертификат, приватный ключ и пароль метрик заданы путями
+к файлам, а не значениями.

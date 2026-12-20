@@ -43,3 +43,11 @@ vault secrets enable -path=kv kv-v2
 export VAULT_ADDR='http://127.0.0.1:8200'
 vault login
 ```
+
+Вход через Zitadel по OIDC (политика `terraform`, если у пользователя есть
+роль проекта `terraform`):
+
+```sh
+export VAULT_ADDR='https://vault.example.com'
+vault login -method=oidc role=terraform
+```

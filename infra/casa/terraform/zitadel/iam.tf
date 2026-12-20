@@ -57,11 +57,23 @@ resource "zitadel_project_role" "admin" {
   }
 }
 
+resource "zitadel_project_role" "terraform" {
+  project_id   = zitadel_project_v2.homelab.id
+  org_id       = zitadel_organization.homelab.id
+  role_key     = "terraform"
+  display_name = "Terraform"
+  group        = "default"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "zitadel_user_grant" "homelab_admin" {
   org_id     = zitadel_organization.homelab.id
   user_id    = local.users.homelab_admin
   project_id = zitadel_project_v2.homelab.id
-  role_keys  = ["admin"]
+  role_keys  = ["admin", "terraform"]
 
   lifecycle {
     prevent_destroy = true

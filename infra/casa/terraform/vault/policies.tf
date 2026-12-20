@@ -85,6 +85,34 @@ resource "vault_policy" "terraform" {
     path "kv/metadata/mailserver/admin" {
       capabilities = ["read", "list"]
     }
+
+    path "sys/auth" {
+      capabilities = ["read", "list"]
+    }
+
+    path "sys/auth/oidc" {
+      capabilities = ["create", "read", "update", "delete", "sudo"]
+    }
+
+    path "sys/auth/oidc/tune" {
+      capabilities = ["read", "update", "sudo"]
+    }
+
+    path "auth/oidc/config" {
+      capabilities = ["create", "read", "update", "delete"]
+    }
+
+    path "auth/oidc/role/*" {
+      capabilities = ["create", "read", "update", "delete", "list"]
+    }
+
+    path "kv/data/vault/oidc" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/vault/oidc" {
+      capabilities = ["read", "list"]
+    }
   EOT
 }
 

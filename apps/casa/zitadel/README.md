@@ -33,6 +33,10 @@ Postgres поднимается кластером CloudNativePG: суперпо
 (`infra/casa/terraform/zitadel/applications.tf`). client_id и client_secret лежат в Vault:
 `kv/oauth2-proxy/oidc`. Новые клиенты заводить через Terraform, а не в консоли.
 
+Для входа в Vault через Zitadel там же заведены приложение `Vault` и роль
+проекта `terraform`; client_id и client_secret лежат в Vault
+`kv/vault/oidc`, вход — `vault login -method=oidc role=terraform`.
+
 ## Содержимое инстанса
 
 Организация `homelab`, проект, OIDC-приложения, роли, членства, гранты и
