@@ -77,6 +77,14 @@ resource "vault_policy" "terraform" {
     path "kv/metadata/tailscale/api-key" {
       capabilities = ["read", "list"]
     }
+
+    path "kv/data/mailserver/admin" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/mailserver/admin" {
+      capabilities = ["read", "list"]
+    }
   EOT
 }
 

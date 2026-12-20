@@ -116,6 +116,7 @@ Uptime Kuma проверяют разные креды.
 | `technitium` | `kv/technitium/@terraform/api-token` | `TECHNITIUM_API_TOKEN` → `TECHNITIUM_API_TOKEN` |
 | `uptime-kuma` | `kv/uptime-kuma/@terraform/sync` | `UPTIME_KUMA_USERNAME` → `UPTIMEKUMA_USERNAME`, `UPTIME_KUMA_PASSWORD` → `UPTIMEKUMA_PASSWORD` |
 | `tailscale` | `kv/tailscale/api-key` | `TAILSCALE_API_KEY` → `TAILSCALE_API_KEY` |
+| `stalwart` | `kv/mailserver/admin` | `STALWART_USER=admin`, `STALWART_ADMIN_PASS` → `STALWART_PASSWORD` |
 
 `kv/rustfs/credentials` общий: RustFS не умеет IAM, и это же значение читает
 сам сервис. Одно значение не дублируется под `@terraform`.
