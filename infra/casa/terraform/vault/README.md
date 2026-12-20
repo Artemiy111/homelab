@@ -26,13 +26,13 @@ vault token create -policy=terraform -period=24h -orphan -display-name=terraform
 ```sh
 vault login -address="https://vault.<домен>"
 
-./scripts/tf.sh vault init
-./scripts/tf.sh vault plan
+cd infra/casa/terraform/vault
+terraform init
+terraform plan
 ```
 
-Или из каталога модуля после `cd infra/casa/terraform/vault`: `terraform init` и
-`terraform plan`. Переменные окружения не нужны: адрес Vault объявлен в
-`locals.tf`, токен `terraform` берётся из `~/.vault-token`.
+Переменные окружения не нужны: адрес Vault объявлен в `locals.tf`, токен
+`terraform` берётся из `~/.vault-token`.
 
 ## Новый секрет приложения
 

@@ -11,21 +11,31 @@ macOS нужен маршрут в домашнюю сеть (Tailscale). Учё
 Kuma не должна быть с 2FA: провайдер её не поддерживает.
 
 ```sh macOS
-./scripts/tf.sh uptime-kuma init
-./scripts/tf.sh uptime-kuma plan
-./scripts/tf.sh uptime-kuma apply
+cd infra/casa/terraform/uptime-kuma
+terraform init
+terraform plan
+terraform apply
 ```
 
 `terraform.tfvars` читается при каждом plan и apply, поэтому параметры вводятся
-один раз и интерактивных вопросов Terraform не задаёт. Обёртка берёт реквизиты
-из Vault по пути `kv/uptime-kuma/@terraform/sync` (ключи `UPTIME_KUMA_USERNAME` и
+один раз и интерактивных вопросов Terraform не задаёт. Вводить заново в каждом
+новом терминале нужно только реквизиты: это переменные окружения, и
+`~/.vault-token` живёт 24 часа, так что `vault login` всё равно приходится
+делать заново. Реквизиты лежат в Vault по пути
+`kv/uptime-kuma/@terraform/sync` (ключи `UPTIME_KUMA_USERNAME` и
 `UPTIME_KUMA_PASSWORD`).
 
 Имена переменных окружения у провайдера другие, без подчёркивания после
 `UPTIME`: `UPTIMEKUMA_USERNAME` и `UPTIMEKUMA_PASSWORD`. Ключи в Vault
 подчёркивание сохраняют — это два разных пространства имён, и путать их
 опасно: с именами с подчёркиванием провайдер молча остаётся без логина.
-Обёртка `scripts/tf.sh` переименовывает их сама.
+Без попадания в историю оболочки:
+
+```sh macOS
+export UPTIMEKUMA_USERNAME=…
+read -rs UPTIMEKUMA_PASSWORD && echo
+export UPTIMEKUMA_PASSWORD
+```
 
 С пустыми реквизитами провайдер не сообщает об этом: клиент пропускает логин и
 ждёт списки мониторов, которых без логина не будет. Ошибка выглядит как

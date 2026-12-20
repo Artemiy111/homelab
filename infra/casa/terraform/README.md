@@ -99,20 +99,9 @@ cd infra/casa/terraform/vault && terraform state push terraform.tfstate.restore
 таблице выше. Общего «залогиниться один раз» нет: Vault, Technitium, Zitadel и
 Uptime Kuma проверяют разные креды.
 
-Запуск через `scripts/tf.sh <module> <command>` подставляет креды из Vault в
-окружение процесса Terraform, не печатая значения:
-
-```sh macOS
-./scripts/tf.sh technitium plan
-./scripts/tf.sh forgejo plan
-./scripts/tf.sh uptime-kuma plan
-```
-
-Обёртка берёт `VAULT_ADDR` из окружения или `https://vault.biplane.casa` и токен
-Vault из `VAULT_TOKEN` или `~/.vault-token`. Переменные `AWS_ACCESS_KEY_ID` и
-`AWS_SECRET_ACCESS_KEY` (раздел «State» выше) нужны всем модулям: без них
-`init` и `plan` падают на чтении state ещё до того, как дело дойдёт до
-провайдера модуля; обёртка экспортирует их сама.
+Одно требование общее для всех: `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY`
+(раздел «State» выше). Без них `init` и `plan` падают на чтении state ещё до
+того, как дело дойдёт до провайдера модуля.
 
 ## Креды провайдеров
 
@@ -127,7 +116,6 @@ Vault из `VAULT_TOKEN` или `~/.vault-token`. Переменные `AWS_ACCE
 | `technitium` | `kv/technitium/@terraform/api-token` | `TECHNITIUM_API_TOKEN` → `TECHNITIUM_API_TOKEN` |
 | `uptime-kuma` | `kv/uptime-kuma/@terraform/sync` | `UPTIME_KUMA_USERNAME` → `UPTIMEKUMA_USERNAME`, `UPTIME_KUMA_PASSWORD` → `UPTIMEKUMA_PASSWORD` |
 | `tailscale` | `kv/tailscale/api-key` | `TAILSCALE_API_KEY` → `TAILSCALE_API_KEY` |
-| `stalwart` | `kv/mailserver/admin` | `STALWART_USER=admin`, `STALWART_ADMIN_PASS` → `STALWART_PASSWORD` |
 
 `kv/rustfs/credentials` общий: RustFS не умеет IAM, и это же значение читает
 сам сервис. Одно значение не дублируется под `@terraform`.

@@ -8,8 +8,12 @@ DNS-записи зоны стенда и bootstrap-зоны `cloudflare-dns.com
 ## Запуск
 
 ```sh
-./scripts/tf.sh technitium init
-./scripts/tf.sh technitium plan
+read -rs TECHNITIUM_API_TOKEN
+export TECHNITIUM_API_TOKEN
+
+cd infra/casa/terraform/technitium
+terraform init
+terraform plan
 ```
 
 ## Доступ провайдера
