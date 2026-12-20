@@ -98,6 +98,14 @@ resource "vault_policy" "terraform" {
       capabilities = ["read", "update", "sudo"]
     }
 
+    path "sys/mounts/auth/oidc" {
+      capabilities = ["create", "read", "update", "delete", "sudo"]
+    }
+
+    path "sys/mounts/auth/oidc/tune" {
+      capabilities = ["read", "update", "sudo"]
+    }
+
     path "auth/oidc/config" {
       capabilities = ["create", "read", "update", "delete"]
     }
