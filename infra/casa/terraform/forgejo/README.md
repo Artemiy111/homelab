@@ -18,14 +18,9 @@ pull-зеркалами экшенов в организациях `actions`, `o
 
 С macOS: провайдер ходит в `https://forgejo.<домен>` напрямую.
 
-Токен вводится командой ниже: ввод не отображается и не попадает в историю.
-
 ```sh macOS
-cd infra/casa/terraform/forgejo
-read -rs FORGEJO_API_TOKEN && echo
-export FORGEJO_API_TOKEN
-terraform init
-terraform plan
+./scripts/tf.sh forgejo init
+./scripts/tf.sh forgejo plan
 ```
 
 ## Доступ провайдера

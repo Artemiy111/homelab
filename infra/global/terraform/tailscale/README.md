@@ -13,21 +13,14 @@ Tailnet общий на аккаунт, а не на стенд, поэтому 
 Провайдер ходит в API Tailscale напрямую, маршрут в домашнюю сеть не нужен.
 
 ```sh macOS
-cd infra/global/terraform/tailscale
-terraform init
-terraform plan
+./scripts/tf.sh tailscale init
+./scripts/tf.sh tailscale plan
 ```
 
 API key создаётся в admin console (Settings → Keys → Generate access token) и
 передаётся провайдеру через окружение: `TAILSCALE_API_KEY`. Значение хранится в
 Vault по пути `kv/tailscale/api-key`, ключ `TAILSCALE_API_KEY`. Аргументы блока
 `provider` Terraform в state не сохраняет, поэтому ключ в state не попадает.
-Без попадания в историю оболочки:
-
-```sh macOS
-read -rs TAILSCALE_API_KEY && echo
-export TAILSCALE_API_KEY
-```
 
 `read -rs` читает молча (ввод не отображается), приглашение не печатается, и
 работает и в zsh, и в bash: у zsh флаг `-p` означает чтение из coprocess, а не

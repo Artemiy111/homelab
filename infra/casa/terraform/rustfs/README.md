@@ -10,9 +10,8 @@ S3 API: AWS-провайдер против кастомного эндпоин�
 маршрут в домашнюю сеть (Tailscale).
 
 ```sh macOS
-cd infra/casa/terraform/rustfs
-terraform init
-terraform plan
+./scripts/tf.sh rustfs init
+./scripts/tf.sh rustfs plan
 ```
 
 ## Доступ провайдера
@@ -20,14 +19,7 @@ terraform plan
 Креды — root RustFS из Vault (`kv/rustfs/credentials`, ключи `RUSTFS_ACCESS_KEY` и
 `RUSTFS_SECRET_KEY`); отдельного IAM-пользователя RustFS не отдаёт. Провайдер
 берёт их из окружения, в блок `provider` они не пишутся, поэтому в state не
-попадают. Ввод без истории оболочки:
-
-```sh macOS
-read -rs AWS_ACCESS_KEY_ID && echo
-export AWS_ACCESS_KEY_ID
-read -rs AWS_SECRET_ACCESS_KEY && echo
-export AWS_SECRET_ACCESS_KEY
-```
+попадают. Обёртка `scripts/tf.sh` экспортирует их сама из Vault.
 
 Провайдер настроен на workaround'ы S3-совместимого сервера:
 `s3_use_path_style = true` (RustFS без virtual-host) и skip-флаги, чтобы

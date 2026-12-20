@@ -22,15 +22,11 @@ Stalwart; модуль ими не управляет.
 `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY` — из Vault
 `kv/rustfs/credentials`, ключи `RUSTFS_ACCESS_KEY` и `RUSTFS_SECRET_KEY`.
 `STALWART_USER=admin`, `STALWART_PASSWORD` — из Vault `kv/mailserver/admin`,
-ключ `STALWART_ADMIN_PASS`. Пароль вводится без истории оболочки:
+ключ `STALWART_ADMIN_PASS`. Обёртка подставляет их сама:
 
 ```sh macOS
-cd infra/casa/terraform/stalwart
-export STALWART_USER=admin
-read -rs STALWART_PASSWORD && echo
-export STALWART_PASSWORD
-terraform init
-terraform plan
+./scripts/tf.sh stalwart init
+./scripts/tf.sh stalwart plan
 ```
 
 Endpoint в блоке `provider` собран из `local.domain`; `STALWART_URL` задавать не
