@@ -19,7 +19,8 @@ terraform plan
 ```
 
 API key создаётся в admin console (Settings → Keys → Generate access token) и
-передаётся провайдеру через окружение: `TAILSCALE_API_KEY`. Аргументы блока
+передаётся провайдеру через окружение: `TAILSCALE_API_KEY`. Значение хранится в
+Vault по пути `kv/tailscale/api-key`, ключ `TAILSCALE_API_KEY`. Аргументы блока
 `provider` Terraform в state не сохраняет, поэтому ключ в state не попадает.
 Без попадания в историю оболочки:
 

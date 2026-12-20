@@ -103,6 +103,23 @@ Uptime Kuma проверяют разные креды.
 (раздел «State» выше). Без них `init` и `plan` падают на чтении state ещё до
 того, как дело дойдёт до провайдера модуля.
 
+## Креды провайдеров
+
+Значения лежат в Vault; кред, выпущенный для Terraform, — в сегменте
+`@terraform` по `docs/adr/0006-vault-secret-path-layout.md`. Политика
+`terraform` в `infra/casa/terraform/vault/policies.tf` читает эти пути.
+
+| Модуль | Путь в Vault | Ключи → переменные окружения |
+| --- | --- | --- |
+| все модули (state и `rustfs`) | `kv/rustfs/credentials` | `RUSTFS_ACCESS_KEY` → `AWS_ACCESS_KEY_ID`, `RUSTFS_SECRET_KEY` → `AWS_SECRET_ACCESS_KEY` |
+| `forgejo` | `kv/forgejo/@terraform/token` | `FORGEJO_API_TOKEN` → `FORGEJO_API_TOKEN` |
+| `technitium` | `kv/technitium/@terraform/api-token` | `TECHNITIUM_API_TOKEN` → `TECHNITIUM_API_TOKEN` |
+| `uptime-kuma` | `kv/uptime-kuma/@terraform/sync` | `UPTIME_KUMA_USERNAME` → `UPTIMEKUMA_USERNAME`, `UPTIME_KUMA_PASSWORD` → `UPTIMEKUMA_PASSWORD` |
+| `tailscale` | `kv/tailscale/api-key` | `TAILSCALE_API_KEY` → `TAILSCALE_API_KEY` |
+
+`kv/rustfs/credentials` общий: RustFS не умеет IAM, и это же значение читает
+сам сервис. Одно значение не дублируется под `@terraform`.
+
 ## Доступ к Zitadel
 
 Провайдер получает путь к JSON-ключу service account (private key JWT), а не сам

@@ -35,7 +35,9 @@ terraform plan
 здесь вообще нет (см. «Чего модуль не делает»).
 
 Токен заводится один раз в веб-интерфейсе: **Settings → Applications → Access
-tokens → Generate new token**. Достаточно скоупа `write:repository`.
+tokens → Generate new token**. Достаточно скоупов `write:repository` и
+`write:organization`. Значение хранится в Vault по пути
+`kv/forgejo/@terraform/token`, ключ `FORGEJO_API_TOKEN`.
 
 Самоподписанный сертификат Forgejo-клиент игнорировать не умеет — хост должен
 отдавать сертификат, которому доверяет macOS. Публичный домен стенда этому

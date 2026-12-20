@@ -9,7 +9,7 @@
 | --- | --- |
 | `k8s.tf` | метод `auth/kubernetes` — Vault проверяет токен ServiceAccount через API кластера |
 | `roles.tf` | роль на приложение: ServiceAccount `vso-<app>` в своём namespace и политика `app/<app>` |
-| `policies.tf` | политика `terraform` — то, чем запускается сам модуль |
+| `policies.tf` | политика `terraform` — то, чем запускается сам модуль, и чтение кредов провайдеров из `kv/.../@terraform/...` |
 | `policies-db.tf` | политики `db/<app>` для CNPG: те же пути, что у приложения, но отдельным токеном оператора |
 | `policies/` | политики приложений `app/<app>` |
 

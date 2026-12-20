@@ -37,6 +37,46 @@ resource "vault_policy" "terraform" {
     path "kv/metadata/rustfs/credentials" {
       capabilities = ["read", "list"]
     }
+
+    path "kv/data/technitium/@terraform/api-token" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/technitium/@terraform/api-token" {
+      capabilities = ["read", "list"]
+    }
+
+    path "kv/data/forgejo/@terraform/token" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/forgejo/@terraform/token" {
+      capabilities = ["read", "list"]
+    }
+
+    path "kv/data/mailserver/@terraform/api-token" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/mailserver/@terraform/api-token" {
+      capabilities = ["read", "list"]
+    }
+
+    path "kv/data/uptime-kuma/@terraform/sync" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/uptime-kuma/@terraform/sync" {
+      capabilities = ["read", "list"]
+    }
+
+    path "kv/data/tailscale/api-key" {
+      capabilities = ["read"]
+    }
+
+    path "kv/metadata/tailscale/api-key" {
+      capabilities = ["read", "list"]
+    }
   EOT
 }
 

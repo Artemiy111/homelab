@@ -25,7 +25,8 @@ Technitium рекомендует не выпускать токен для `adm
    View/Modify на нужные зоны.
 2. Меню пользователя (справа сверху) → **Create API Token** — имя `terraform`.
    Токен показывается **один раз**, сохранить его.
-3. Значение — в Vault, рядом с админским паролем (`kv/technitium/secret`).
+3. Значение — в Vault по пути `kv/technitium/@terraform/api-token`, ключ
+   `TECHNITIUM_API_TOKEN`.
 
 ## Что управляется
 

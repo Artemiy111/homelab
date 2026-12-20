@@ -21,8 +21,9 @@ terraform apply
 один раз и интерактивных вопросов Terraform не задаёт. Вводить заново в каждом
 новом терминале нужно только реквизиты: это переменные окружения, и
 `~/.vault-token` живёт 24 часа, так что `vault login` всё равно приходится
-делать заново. Реквизиты лежат в Vault по пути `kv/uptime-kuma/sync` (ключи
-`UPTIME_KUMA_USERNAME` и `UPTIME_KUMA_PASSWORD`).
+делать заново. Реквизиты лежат в Vault по пути
+`kv/uptime-kuma/@terraform/sync` (ключи `UPTIME_KUMA_USERNAME` и
+`UPTIME_KUMA_PASSWORD`).
 
 Имена переменных окружения у провайдера другие, без подчёркивания после
 `UPTIME`: `UPTIMEKUMA_USERNAME` и `UPTIMEKUMA_PASSWORD`. Ключи в Vault
