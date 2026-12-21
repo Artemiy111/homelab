@@ -92,9 +92,10 @@ hand-written значение в конфиге не совпало с тем, �
 кладёт claims из action в ID token, который проверяет Vault.
 
 Роль проекта `terraform` (`iam.tf`) выдана `homelab_admin` вместе с `admin`.
-Action `addRole` (`actions.tf`) выставляет claim `vault_policy = "terraform"`,
-только если у пользователя есть роль `terraform`; по этому claim роль Vault
-`terraform` пускает в OIDC-вход. Приложение и роль Vault используют
+Action `addRole` (`actions.tf`) на триггере `PRE_USERINFO_CREATION` в потоке
+`CUSTOMISE_TOKEN` выставляет claim `vault_policy = "terraform"`, только если у
+пользователя есть роль `terraform`; по этому claim роль Vault `terraform`
+пускает в OIDC-вход. Приложение и роль Vault используют
 `OIDC_AUTH_METHOD_TYPE_BASIC`, поэтому client ID и secret должны быть в Vault:
 `kv/vault/oidc` (ключи `OIDC_CLIENT_ID` и `OIDC_CLIENT_SECRET`).
 

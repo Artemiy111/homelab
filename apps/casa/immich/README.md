@@ -43,7 +43,8 @@ pgvector, которого в `minimal` нет.
 
 `roleClaim: role` заставляет Immich читать claim `role` из токена. Claim кладёт
 action `addRole` (`infra/casa/terraform/zitadel/actions.tf`) на триггере
-`POST_AUTHENTICATION`. `admin` даёт админ-права, `user` — обычный доступ;
+`PRE_USERINFO_CREATION` в потоке `CUSTOMISE_TOKEN`. `admin` даёт админ-права,
+`user` — обычный доступ;
 `autoRegister` создаёт пользователя при первом входе.
 
 ## Ревизия ML-моделей

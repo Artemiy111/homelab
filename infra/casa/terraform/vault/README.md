@@ -41,7 +41,8 @@ vault token create -policy=terraform -period=24h -orphan -display-name=terraform
 ## OIDC-вход через Zitadel
 
 Приложение `Vault` и роль проекта `terraform` создаются в
-`infra/casa/terraform/zitadel/`; action `addRole` выставляет claim
+`infra/casa/terraform/zitadel/`; action `addRole` на триггере
+`PRE_USERINFO_CREATION` в потоке `CUSTOMISE_TOKEN` выставляет claim
 `vault_policy = "terraform"` пользователям с этой ролью. В Vault роль `terraform`
 пускает только токены с таким claim и выдаёт политику `terraform` на 1 час (до
 24 часов).

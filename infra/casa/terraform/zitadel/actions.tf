@@ -35,3 +35,10 @@ resource "zitadel_trigger_actions" "add_role_internal_auth" {
   trigger_type = "TRIGGER_TYPE_POST_AUTHENTICATION"
   action_ids   = [zitadel_action.add_role.id]
 }
+
+resource "zitadel_trigger_actions" "add_role_customise_token" {
+  org_id       = zitadel_organization.homelab.id
+  flow_type    = "FLOW_TYPE_CUSTOMISE_TOKEN"
+  trigger_type = "TRIGGER_TYPE_PRE_USERINFO_CREATION"
+  action_ids   = [zitadel_action.add_role.id]
+}
