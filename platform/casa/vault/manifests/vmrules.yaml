@@ -11,9 +11,11 @@ spec:
     rules:
     - alert: Vault sealed
       expr: |
-        (min(vault_core_unsealed{job="vault"}) == bool 0) > 0
-        or
-        absent(vault_core_unsealed{job="vault"})
+        max(
+          (vault_core_unsealed{job="vault"} == bool 0)
+          or
+          absent(vault_core_unsealed{job="vault"})
+        ) > 0
       for: 5m
       labels:
         severity: critical
