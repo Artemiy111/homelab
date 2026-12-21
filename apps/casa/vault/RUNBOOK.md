@@ -51,3 +51,10 @@ vault login
 export VAULT_ADDR='https://vault.example.com'
 vault login -method=oidc role=terraform
 ```
+
+Ограниченный административный вход (политика `admin`, если у пользователя есть
+проектная роль `admin` в Zitadel):
+
+```sh
+vault login -method=oidc role=admin
+```

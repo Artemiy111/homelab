@@ -84,7 +84,7 @@ hand-written значение в конфиге не совпало с тем, �
 придумано значение там, где сервер ничего не отдаёт. Подробности в «Ловушках
 провайдера».
 
-## Приложение Vault и роль terraform
+## Приложение Vault и роли
 
 Приложение `Vault` (`applications.tf`) пускает Vault UI по
 `https://vault.<домен>/ui/vault/auth/oidc/oidc/callback` и CLI по
@@ -95,7 +95,9 @@ hand-written значение в конфиге не совпало с тем, �
 Action `addRole` (`actions.tf`) на триггере `PRE_USERINFO_CREATION` в потоке
 `CUSTOMISE_TOKEN` выставляет claim `vault_policy = "terraform"`, только если у
 пользователя есть роль `terraform`; по этому claim роль Vault `terraform`
-пускает в OIDC-вход. Приложение и роль Vault используют
+пускает в OIDC-вход. Он же выставляет claim `role = "admin"` пользователям с
+проектной ролью `admin` — по нему роль Vault `admin` выдаёт ограниченную
+админскую политику. Приложение и роли Vault используют
 `OIDC_AUTH_METHOD_TYPE_BASIC`, поэтому client ID и secret должны быть в Vault:
 `kv/vault/oidc` (ключи `OIDC_CLIENT_ID` и `OIDC_CLIENT_SECRET`).
 

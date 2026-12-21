@@ -10,10 +10,10 @@
 | --- | --- |
 | `k8s.tf` | метод `auth/kubernetes` — Vault проверяет токен ServiceAccount через API кластера |
 | `roles.tf` | роль на приложение: ServiceAccount `vso-<app>` в своём namespace и политика `app/<app>` |
-| `policies.tf` | политика `terraform` — то, чем запускается сам модуль, и чтение кредов провайдеров из `kv/.../@terraform/...` |
+| `policies.tf` | политика `terraform` — то, чем запускается сам модуль, и чтение кредов провайдеров из `kv/.../@terraform/...`; политика `admin` — ограниченное управление Vault |
 | `policies-db.tf` | политики `db/<app>` для CNPG: те же пути, что у приложения, но отдельным токеном оператора |
 | `policies/` | политики приложений `app/<app>` |
-| `oidc.tf` | метод `auth/oidc` через Zitadel и роль `terraform` с проверкой claim `vault_policy` |
+| `oidc.tf` | метод `auth/oidc` через Zitadel и роли `terraform` (claim `vault_policy`) и `admin` (claim `role`) |
 
 ## Запуск
 
@@ -46,6 +46,19 @@ vault token create -policy=terraform -period=24h -orphan -display-name=terraform
 `vault_policy = "terraform"` пользователям с этой ролью. В Vault роль `terraform`
 пускает только токены с таким claim и выдаёт политику `terraform` на 1 час (до
 24 часов).
+
+Тот же action выставляет claim `role = "admin"` пользователям с проектной ролью
+`admin`, а роль Vault `admin` привязана к нему и выдаёт политику `admin` на 30
+минут (до 2 часов). Политика разрешает управление KV, auth-методами и ролями,
+политиками, identity, audit, leases, mounts и OIDC, но не даёт root-only
+операций вроде `sys/seal`, `sys/raw`, `sys/rekey` и `sys/generate-root`. Вход:
+
+```sh
+vault login -method=oidc role=admin
+```
+
+В UI при входе через OIDC нужно выбрать роль `admin`. Любой пользователь с
+проектной ролью `admin` в Zitadel получает эту возможность.
 
 Client ID и secret приложения `Vault` лежат в Vault по пути `kv/vault/oidc`
 (ключи `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`). Модуль читает их ephemeral-

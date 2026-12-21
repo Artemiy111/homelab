@@ -35,7 +35,9 @@ Postgres поднимается кластером CloudNativePG: суперпо
 
 Для входа в Vault через Zitadel там же заведены приложение `Vault` и роль
 проекта `terraform`; client_id и client_secret лежат в Vault
-`kv/vault/oidc`, вход — `vault login -method=oidc role=terraform`.
+`kv/vault/oidc`. Вход с политикой `terraform` — `vault login -method=oidc
+role=terraform`, ограниченный админский вход — `vault login -method=oidc
+role=admin` для пользователей с проектной ролью `admin`.
 
 ## Содержимое инстанса
 

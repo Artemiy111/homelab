@@ -38,3 +38,21 @@ resource "vault_jwt_auth_backend_role" "terraform" {
   token_ttl      = 3600
   token_max_ttl  = 86400
 }
+
+resource "vault_jwt_auth_backend_role" "admin" {
+  backend      = vault_jwt_auth_backend.oidc.path
+  role_name    = "admin"
+  role_type    = "oidc"
+  user_claim   = "sub"
+  bound_claims = { role = "admin" }
+
+  oidc_scopes = ["openid", "profile", "email"]
+  allowed_redirect_uris = [
+    "https://vault.${local.domain}/ui/vault/auth/oidc/oidc/callback",
+    "http://localhost:8250/oidc/callback",
+  ]
+
+  token_policies = ["admin"]
+  token_ttl      = 1800
+  token_max_ttl  = 7200
+}

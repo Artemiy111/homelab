@@ -124,3 +124,89 @@ resource "vault_policy" "terraform" {
   EOT
 }
 
+resource "vault_policy" "admin" {
+  name = "admin"
+
+  policy = <<-EOT
+    path "auth/*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "database/*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "identity/*" {
+      capabilities = ["create", "read", "update", "delete", "list"]
+    }
+
+    path "kv/*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "pki/*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "ssh/*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "sys/audit*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "sys/auth*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "sys/capabilities*" {
+      capabilities = ["update"]
+    }
+
+    path "sys/config*" {
+      capabilities = ["create", "read", "update", "delete", "list"]
+    }
+
+    path "sys/health" {
+      capabilities = ["read"]
+    }
+
+    path "sys/internal/ui/mounts*" {
+      capabilities = ["read"]
+    }
+
+    path "sys/leases*" {
+      capabilities = ["create", "read", "update", "delete", "list"]
+    }
+
+    path "sys/mounts*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "sys/plugins*" {
+      capabilities = ["read", "list"]
+    }
+
+    path "sys/policies/acl*" {
+      capabilities = ["create", "read", "update", "delete", "list"]
+    }
+
+    path "sys/seal-status" {
+      capabilities = ["read"]
+    }
+
+    path "sys/tools*" {
+      capabilities = ["create", "update"]
+    }
+
+    path "sys/wrapping*" {
+      capabilities = ["create", "read", "update", "delete", "list"]
+    }
+
+    path "transit/*" {
+      capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+    }
+  EOT
+}
+
