@@ -1,0 +1,27 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: vault
+  namespace: vault
+  labels:
+    monitoring: enabled
+spec:
+  groups:
+  - name: vault
+    rules:
+    - alert: Vault sealed
+      expr: |
+        (min(vault_core_unsealed{job="vault"}) == bool 0) > 0
+        or
+        absent(vault_core_unsealed{job="vault"})
+      for: 5m
+      labels:
+        severity: critical
+        source: vmalert
+      annotations:
+        summary: Vault sealed — секреты не синхронизируются
+        description: 'Vault запечатан или метрика vault_core_unsealed отсутствует.
+          Пока Vault sealed, VaultStaticSecret не синхронизируются: ротация не доходит
+          до кластера, а удалённый Secret не восстановится. Нужен ручной unseal по
+          RUNBOOK; проверить `vault status` и `up{job="vault"}`.'
+        runbook: apps/casa/vault/RUNBOOK.md

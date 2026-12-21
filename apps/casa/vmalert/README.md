@@ -24,8 +24,9 @@ PromQL. Пока старые правила не удалены, определ
 (`ruleNamespaceSelector: {}`) — так же, как vmagent выбирает scrape-объекты.
 Сертификаты — `platform/casa/cert-manager`, логи и серии Loki — `apps/casa/loki`,
 ФС узла — `apps/casa/node-exporter` (`monitoring-system`), трейсы Tempo —
-`apps/casa/tempo`, VictoriaMetrics/vmagent/PVC — `apps/casa/victoria-metrics`.
-В каталоге vmalert остался только recording rule.
+`apps/casa/tempo`, VictoriaMetrics/vmagent/PVC — `apps/casa/victoria-metrics`,
+Vault — `platform/casa/vault` (без дубля в Grafana). В каталоге vmalert остался
+только recording rule.
 
 ## Отличия при переносе
 
