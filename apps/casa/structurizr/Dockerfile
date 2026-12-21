@@ -12,4 +12,5 @@ ENV PORT=8080
 COPY --from=build /src/structurizr-application/target/structurizr-2026.06.28.war /usr/local/structurizr.war
 COPY --from=build /src/structurizr-themes /usr/local/structurizr-themes
 WORKDIR /usr/local/structurizr
+USER 1000:1000
 ENTRYPOINT ["/bin/sh", "-c", "exec java -Dserver.port=${PORT} -Dio.netty.noUnsafe=true --enable-native-access=ALL-UNNAMED -jar /usr/local/structurizr.war server"]

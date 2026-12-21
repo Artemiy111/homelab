@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths: &paths
+      - ".trivyignore.yaml"
       - "apps/casa/**"
       - "platform/casa/**"
       - "clusters/casa/argocd/**"
@@ -28,13 +29,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.local/trivy
-          key: trivy-0.75.0-openartifact-${{ runner.os }}
+          key: trivy-0.77.0-openartifact-${{ runner.os }}
       - name: Install trivy
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          version="0.75.0"
-          sha256="c6e65abddb348e25f10549df887045629cf28cc72453cd1c63acb717316b3f3f"
+          version="0.77.0"
+          sha256="c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
           repository="http://openartifact.openartifact.svc.cluster.local:8080/repos/raw/raw-proxy-github"
           release_path="aquasecurity/trivy/releases/download/v${version}"
           archive="trivy_${version}_Linux-64bit.tar.gz"
@@ -47,11 +48,9 @@ jobs:
           printf '%s  %s\n' "$sha256" "$archive_path" | sha256sum -c -
           tar -xzf "$archive_path" -C "$workdir" trivy
           install -m 0755 "$workdir/trivy" "$HOME/.local/trivy/trivy"
-      # Report-only: exit-code 0, job на находках не падает — сначала смотрим
-      # набор, гейт включается отдельным PR (issue #1072).
       # TRIVY_SKIP_CHECK_UPDATE берёт встроенный набор политик, без похода за
       # бандлом проверок в ghcr.io.
-      - name: Report Terraform
+      - name: Gate Terraform
         env:
           TRIVY_SKIP_CHECK_UPDATE: "true"
         run: |
@@ -60,23 +59,36 @@ jobs:
           "$trivy" --version
           "$trivy" config \
             --cache-dir "${{ github.workspace }}/.cache/trivy" \
+            --ignorefile "${{ github.workspace }}/.trivyignore.yaml" \
             --severity HIGH,CRITICAL \
-            --exit-code 0 \
+            --exit-code 1 \
             --quiet \
             infra/casa/terraform
-      # `trivy config` принимает один DIR, поэтому каталоги перебираются
-      # циклом: лишний позиционный аргумент молча игнорируется, и часть дерева
-      # выпала бы из скана, оставшись зелёной.
-      - name: Report manifests
+      - name: Gate application manifests
         env:
           TRIVY_SKIP_CHECK_UPDATE: "true"
         run: |
           set -euo pipefail
-          for dir in apps/casa platform/casa clusters/casa/argocd; do
+          "$HOME/.local/trivy/trivy" config \
+            --cache-dir "${{ github.workspace }}/.cache/trivy" \
+            --ignorefile "${{ github.workspace }}/.trivyignore.yaml" \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --quiet \
+            apps/casa
+      - name: Gate platform and cluster manifests
+        env:
+          TRIVY_SKIP_CHECK_UPDATE: "true"
+        run: |
+          set -euo pipefail
+          status=0
+          for dir in platform/casa clusters/casa/argocd; do
             "$HOME/.local/trivy/trivy" config \
               --cache-dir "${{ github.workspace }}/.cache/trivy" \
+              --ignorefile "${{ github.workspace }}/.trivyignore.yaml" \
               --severity HIGH,CRITICAL \
-              --exit-code 0 \
+              --exit-code 1 \
               --quiet \
-              "$dir"
+              "$dir" || status=1
           done
+          exit "$status"

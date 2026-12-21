@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".trivyignore.yaml"
       - "apps/casa/**"
       - "platform/casa/**"
       - "clusters/casa/argocd/**"
@@ -26,12 +27,12 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.local/trivy
-          key: trivy-0.75.0-upstream-${{ runner.os }}
+          key: trivy-0.77.0-upstream-${{ runner.os }}
       - name: Install trivy
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          ver="0.75.0"
+          ver="0.77.0"
           file="trivy_${ver}_Linux-64bit.tar.gz"
           asset="trivy/${ver}/${file}"
           read -r expected url <<<"$(awk -v p="$asset" '$1==p{print $2, $3}' apps/casa/rustfs/manifests/artifacts.tsv)"
@@ -40,11 +41,9 @@ jobs:
           echo "$expected  /tmp/trivy/$file" | sha256sum -c -
           tar -xzf "/tmp/trivy/$file" -C /tmp/trivy trivy
           install -m 0755 "/tmp/trivy/trivy" "$HOME/.local/trivy/trivy"
-      # Report-only: exit-code 0, job на находках не падает — сначала смотрим
-      # набор, гейт включается отдельным PR (issue #1072).
       # TRIVY_SKIP_CHECK_UPDATE берёт встроенный набор политик, без похода за
       # бандлом проверок в ghcr.io.
-      - name: Report Terraform
+      - name: Gate Terraform
         env:
           TRIVY_SKIP_CHECK_UPDATE: "true"
         run: |
@@ -53,23 +52,36 @@ jobs:
           "$trivy" --version
           "$trivy" config \
             --cache-dir "${{ github.workspace }}/.cache/trivy" \
+            --ignorefile "${{ github.workspace }}/.trivyignore.yaml" \
             --severity HIGH,CRITICAL \
-            --exit-code 0 \
+            --exit-code 1 \
             --quiet \
             infra/casa/terraform
-      # `trivy config` принимает один DIR, поэтому каталоги перебираются
-      # циклом: лишний позиционный аргумент молча игнорируется, и часть дерева
-      # выпала бы из скана, оставшись зелёной.
-      - name: Report manifests
+      - name: Gate application manifests
         env:
           TRIVY_SKIP_CHECK_UPDATE: "true"
         run: |
           set -euo pipefail
-          for dir in apps/casa platform/casa clusters/casa/argocd; do
+          "$HOME/.local/trivy/trivy" config \
+            --cache-dir "${{ github.workspace }}/.cache/trivy" \
+            --ignorefile "${{ github.workspace }}/.trivyignore.yaml" \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --quiet \
+            apps/casa
+      - name: Gate platform and cluster manifests
+        env:
+          TRIVY_SKIP_CHECK_UPDATE: "true"
+        run: |
+          set -euo pipefail
+          status=0
+          for dir in platform/casa clusters/casa/argocd; do
             "$HOME/.local/trivy/trivy" config \
               --cache-dir "${{ github.workspace }}/.cache/trivy" \
+              --ignorefile "${{ github.workspace }}/.trivyignore.yaml" \
               --severity HIGH,CRITICAL \
-              --exit-code 0 \
+              --exit-code 1 \
               --quiet \
-              "$dir"
+              "$dir" || status=1
           done
+          exit "$status"

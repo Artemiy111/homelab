@@ -1,0 +1,162 @@
+misconfigurations:
+  - id: KSV-0005
+    paths:
+      - "alloy-profiler/manifests/daemonset.yaml"
+    statement: "SYS_ADMIN is needed for eBPF uprobe and perf events (#559)."
+  - id: KSV-0010
+    paths:
+      - "alloy-profiler/manifests/daemonset.yaml"
+    statement: "Profiling requires visibility of host processes (#559)."
+  - id: KSV-0118
+    paths:
+      - "alloy-profiler/manifests/daemonset.yaml"
+    statement: "Profiling other processes requires root (#1813)."
+  - id: KSV-0119
+    paths:
+      - "alloy-profiler/manifests/daemonset.yaml"
+    statement: "NET_RAW is required for eBPF socket filters (#1789)."
+  - id: KSV-0005
+    paths:
+      - "beyla/manifests/daemonset.yaml"
+    statement: "SYS_ADMIN is required for eBPF uprobes (#542)."
+  - id: KSV-0010
+    paths:
+      - "beyla/manifests/daemonset.yaml"
+    statement: "eBPF instrumentation requires visibility of host processes (#542)."
+  - id: KSV-0118
+    paths:
+      - "beyla/manifests/daemonset.yaml"
+    statement: "eBPF instrumentation requires root for perf events and kernel maps (#1813)."
+  - id: KSV-0119
+    paths:
+      - "beyla/manifests/daemonset.yaml"
+    statement: "NET_RAW is required for eBPF socket filters (#1789)."
+  - id: KSV-0009
+    paths:
+      - "element/chart/templates/livekit.deployment.yaml"
+    statement: "LiveKit publishes its UDP media range on the host (#161)."
+  - id: KSV-0009
+    paths:
+      - "element/chart/templates/turn.deployment.yaml"
+    statement: "TURN publishes its relay port range on the host (#161)."
+  - id: KSV-0009
+    paths:
+      - "talk-hpb/manifests/deployment.yaml"
+    statement: "TURN publishes its relay port range on the host (#161)."
+  - id: KSV-0009
+    paths:
+      - "home-assistant/manifests/deployment.yaml"
+    statement: "Device discovery requires host networking for mDNS, SSDP and DHCP (#161)."
+  - id: KSV-0118
+    paths:
+      - "home-assistant/manifests/deployment.yaml"
+    statement: "The image starts as root and s6-overlay writes to runtime paths (#1813)."
+  - id: KSV-0119
+    paths:
+      - "home-assistant/manifests/deployment.yaml"
+    statement: "NET_RAW is needed for DHCP discovery and ICMP (#1789)."
+  - id: KSV-0017
+    paths:
+      - "forgejo/manifests/runner.deployment.yaml"
+    statement: "Docker-in-Docker needs privileged mode for namespaces and mounts (#161)."
+  - id: KSV-0014
+    paths:
+      - "gitlab/manifests/deployment.yaml"
+    statement: "The omnibus image writes to its installation and supervision directories (#1813)."
+  - id: KSV-0118
+    paths:
+      - "gitlab/manifests/deployment.yaml"
+    statement: "The omnibus image starts as root to configure its components (#1813)."
+  - id: KSV-0014
+    paths:
+      - "paperless/manifests/webserver.deployment.yaml"
+    statement: "The entrypoint installs OCR language packages at startup (#1813)."
+  - id: KSV-0014
+    paths:
+      - "pdf/manifests/deployment.yaml"
+    statement: "The entrypoint creates symlinks and adjusts permissions at startup (#1813)."
+  - id: KSV-0121
+    paths:
+      - "node-exporter/manifests/daemonset.yaml"
+    statement: "Node metrics require read-only host filesystem, proc and sys mounts (#166)."
+  - id: KSV-0024
+    paths:
+      - "samba/manifests/deployment.yaml"
+    statement: "SMB is exposed on the host port for LAN clients."
+  - id: KSV-0017
+    paths:
+      - "amd-gpu-device-plugin/manifests/daemonset.yaml"
+    statement: "The device plugin runs privileged to register with kubelet (#2005)."
+  - id: KSV-0118
+    paths:
+      - "amd-gpu-device-plugin/manifests/daemonset.yaml"
+    statement: "The device plugin needs root to register its kubelet socket (#2005)."
+  - id: KSV-0121
+    paths:
+      - "amd-gpu-device-plugin/manifests/daemonset.yaml"
+    statement: "The device plugin enumerates PCI devices through sysfs (#2005)."
+  - id: KSV-0109
+    paths:
+      - "glitchtip/manifests/bootstrap.configmap.yaml"
+    statement: "The script reads the client secret from an environment variable; it is not stored in the ConfigMap."
+  - id: KSV-0109
+    paths:
+      - "home-assistant/manifests/home-assistant-configuration.yaml"
+    statement: "The client secret is referenced through an environment variable, not stored in the ConfigMap."
+  - id: AWS-0086
+    paths:
+      - "rustfs/buckets.tf"
+    statement: "The RustFS mirror bucket intentionally permits anonymous artifact reads."
+  - id: AWS-0087
+    paths:
+      - "rustfs/buckets.tf"
+    statement: "The RustFS mirror bucket intentionally permits anonymous artifact reads."
+  - id: AWS-0091
+    paths:
+      - "rustfs/buckets.tf"
+    statement: "The RustFS mirror bucket intentionally permits anonymous artifact reads."
+  - id: AWS-0093
+    paths:
+      - "rustfs/buckets.tf"
+    statement: "The RustFS mirror bucket intentionally permits anonymous artifact reads."
+  - id: KSV-0108
+    paths:
+      - "3x-ui/chart/templates/service-xui-egress.yaml"
+    statement: "The forward proxy is published on the node address for clients on the host."
+  - id: KSV-0108
+    paths:
+      - "3x-ui/chart/templates/service-xui-inbound.yaml"
+    statement: "The proxy inbound is published on the node address for router forwarding."
+  - id: KSV-0108
+    paths:
+      - "mailserver/manifests/mailserver-mail.service.yaml"
+    statement: "Mail ports are published on the node address for external clients."
+  - id: KSV-0108
+    paths:
+      - "technitium/manifests/technitium-dns.service.yaml"
+    statement: "DNS is published on the node address for the LAN router."
+  - id: KSV-0014
+    paths:
+      - "3x-ui/chart/templates/deployment.yaml"
+    expired_at: 2027-03-31
+    statement: "Both containers currently have a writable root filesystem; determine the required writable paths and harden them (#2279)."
+  - id: KSV-0118
+    paths:
+      - "3x-ui/chart/templates/deployment.yaml"
+    expired_at: 2027-03-31
+    statement: "Both containers currently run as root; host user namespaces are enabled and non-root operation requires investigation (#2279)."
+  - id: KSV-0119
+    paths:
+      - "3x-ui/chart/templates/deployment.yaml"
+    expired_at: 2027-03-31
+    statement: "NET_RAW is explicitly granted to the 3x-ui container; its necessity must be reviewed (#2279)."
+  - id: AWS-0132
+    paths:
+      - "rustfs/buckets.tf"
+    expired_at: 2027-03-31
+    statement: "This is a self-hosted RustFS bucket, not AWS S3; AWS KMS keys are not configured. The mirror contains public artifacts (#2280)."
+  - id: AWS-0132
+    paths:
+      - "rustfs/state.tf"
+    expired_at: 2027-03-31
+    statement: "This is a self-hosted RustFS bucket, not AWS S3; AWS KMS keys are not configured. Terraform state may contain sensitive data and encryption at rest requires separate work (#2280)."
