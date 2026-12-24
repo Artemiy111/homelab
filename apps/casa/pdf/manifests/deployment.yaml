@@ -11,7 +11,7 @@ spec:
   strategy:
     type: Recreate
   revisionHistoryLimit: 1
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: stirlingpdf
@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: stirlingpdf
-          image: "docker.io/stirlingtools/stirling-pdf:2.14.3@sha256:3b3670fce70b396ec56ba380a3cc7858e0abf83fe13f31c88f7737847763a396"
+          image: "docker.io/stirlingtools/stirling-pdf:3.6.2@sha256:0f41c2a866925e049394adcc1cd00347501038ee30cacddf4b3a74fb0aae9660"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -42,8 +42,6 @@ spec:
               value: "1000"
             - name: PGID
               value: "1000"
-            - name: DISABLE_ADDITIONAL_FEATURES
-              value: "false"
             - name: SECURITY_ENABLELOGIN
               value: "true"
             - name: SECURITY_INITIALLOGIN_USERNAME
@@ -117,6 +115,8 @@ spec:
               mountPath: /pipeline
             - name: custom-files
               mountPath: /customFiles
+            - name: storage
+              mountPath: /storage
       volumes:
         - name: tmp
           emptyDir: {}
@@ -133,3 +133,6 @@ spec:
         - name: custom-files
           persistentVolumeClaim:
             claimName: pdf-custom-files
+        - name: storage
+          persistentVolumeClaim:
+            claimName: pdf-storage
